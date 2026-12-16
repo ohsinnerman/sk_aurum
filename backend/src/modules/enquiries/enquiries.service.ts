@@ -73,8 +73,9 @@ function filterWhere(query: { status?: string; q?: string }): Prisma.EnquiryWher
     ...(query.q
       ? {
           OR: [
-            { name: { contains: query.q, mode: "insensitive" } },
-            { email: { contains: query.q, mode: "insensitive" } },
+            // SQLite/D1 match `contains` with LIKE, which ignores case for ASCII letters.
+            { name: { contains: query.q } },
+            { email: { contains: query.q } },
           ],
         }
       : {}),

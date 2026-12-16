@@ -1,12 +1,14 @@
-import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import Database from "better-sqlite3";
+import { applyMigrations } from "../src/db/migrate.js";
+import { sqlitePath } from "../src/db/node.js";
+import { TEST_DATABASE_URL } from "../src/test-utils/app.js";
 
-export const DEFAULT_TEST_DB_URL = "postgresql://postgres@localhost:5432/skaurum_test";
-
-/** Applies all migrations to the test database once, before any test file runs. */
+/** Recreates the test database from migrations/*.sql once, before any test file runs. */
 export default function setup(): void {
-  const url = process.env.DATABASE_URL_TEST ?? DEFAULT_TEST_DB_URL;
-  execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
-    stdio: "pipe",
-    env: { ...process.env, DATABASE_URL: url },
-  });
+  const file = sqlitePath(TEST_DATABASE_URL);
+  for (const suffix of ["", "-wal", "-shm", "-journal"]) rmSync(file + suffix, { force: true });
+  const db = new Database(file);
+  applyMigrations(db);
+  db.close();
 }

@@ -9,3 +9,4 @@ onlyBuiltDependencies:
   - unrs-resolver
   - "@tailwindcss/oxide"
   - workerd
+  - better-sqlite3

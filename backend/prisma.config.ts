@@ -9,9 +9,11 @@ try {
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
+  // Migrations are plain SQL files in migrations/ (the D1 format, applied by wrangler in production and by
+  // src/db/migrate.ts locally); Prisma's own migrate history is not used.
+  migrations: { seed: "tsx prisma/seed.ts" },
   datasource: {
-    // The fallback keeps `prisma generate` working on a fresh clone without a database.
-    url: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/skaurum",
+    // Local SQLite file (used by `prisma studio` and `db:diff`).
+    url: process.env.DATABASE_URL ?? "file:./data/dev.db",
   },
 });

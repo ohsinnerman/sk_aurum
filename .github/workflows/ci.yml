@@ -1,5 +1,5 @@
-# SK AURUM CI: install -> format -> lint -> typecheck -> backend tests (with Postgres) -> frontend unit tests -> build
-# -> public e2e (Chromium, WebKit, mobile) -> admin and integration e2e (real API + Postgres) -> Lighthouse CI.
+# SK AURUM CI: install -> format -> lint -> typecheck -> backend tests (SQLite, as on D1) -> frontend unit tests -> build
+# -> public e2e (Chromium, WebKit, mobile) -> admin and integration e2e (real API + SQLite) -> Lighthouse CI.
 # Every secret below is an obvious placeholder for CI only. Nothing here is a real credential.
 name: CI
 
@@ -34,23 +34,8 @@ jobs:
 
   backend-test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: skaurum_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/skaurum_test
-      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/skaurum_test
       JWT_ACCESS_SECRET: ci-placeholder-access-secret-0123456789abcdef
       JWT_REFRESH_SECRET: ci-placeholder-refresh-secret-0123456789abcdef
       CSRF_SECRET: ci-placeholder-csrf-secret-0123456789abcdef
@@ -67,7 +52,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter backend db:migrate:deploy
+      # Tests create their own SQLite database from migrations/*.sql (tests/global-setup.ts).
       - run: pnpm --filter backend test:coverage
       # Same suite against fastify-lite, the eval-free Fastify subset the API Worker is bundled with.
       - run: pnpm --filter backend test:lite
@@ -142,24 +127,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build]
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: skaurum
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       NODE_ENV: development
       PORT: 4000
       HOST: 127.0.0.1
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/skaurum
+      # Local SQLite file (backend/data/e2e.db), the same engine as Cloudflare D1.
+      DATABASE_URL: file:./data/e2e.db
       JWT_ACCESS_SECRET: ci-placeholder-access-secret-0123456789abcdef
       JWT_REFRESH_SECRET: ci-placeholder-refresh-secret-0123456789abcdef
       CSRF_SECRET: ci-placeholder-csrf-secret-0123456789abcdef
@@ -176,11 +149,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter backend db:migrate:deploy
+      - run: pnpm --filter backend db:migrate
       - run: pnpm --filter backend db:seed
       - run: pnpm --filter frontend exec playwright install --with-deps chromium
       # playwright.admin.config.ts starts the real API (port 4000) and the production site (port 3000), then runs
-      # admin.spec.ts and integration.spec.ts (the forms write real rows, checked with psql, then deleted).
+      # admin.spec.ts and integration.spec.ts (the forms write real rows, checked in the SQLite file, then deleted).
       - run: pnpm --filter frontend test:e2e:admin
       - uses: actions/upload-artifact@v4
         if: always()

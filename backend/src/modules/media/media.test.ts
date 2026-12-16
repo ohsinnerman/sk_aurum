@@ -292,9 +292,18 @@ describe("media", () => {
     });
 
     it("removes stored files when the database write fails", async () => {
-      vi.spyOn(t.prisma, "$transaction").mockRejectedValueOnce(new Error("db down"));
+      vi.spyOn(t.prisma.mediaAsset, "create").mockRejectedValueOnce(new Error("db down"));
       const res = await upload({ alt: "x" }, await png());
       expect(res.statusCode).toBe(500);
+      expect(t.storage.objects.size).toBe(0);
+    });
+
+    it("removes the asset row again when attaching it to a gallery fails (D1 has no transactions)", async () => {
+      const cat = await t.prisma.category.findUniqueOrThrow({ where: { slug: "electronics" } });
+      vi.spyOn(t.prisma.categoryMedia, "create").mockRejectedValueOnce(new Error("db down"));
+      const res = await upload({ alt: "x", categoryId: cat.id }, await png());
+      expect(res.statusCode).toBe(500);
+      expect(await t.prisma.mediaAsset.count()).toBe(0);
       expect(t.storage.objects.size).toBe(0);
     });
   });

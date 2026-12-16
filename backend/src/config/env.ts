@@ -76,7 +76,11 @@ const schema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   TRUST_PROXY: trustProxySetting,
 
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  /** Local SQLite file for the Node server and CLIs. The Cloudflare Worker uses its D1 binding (DB) instead. */
+  DATABASE_URL: z
+    .string()
+    .regex(/^file:/, "DATABASE_URL must be a SQLite file URL, e.g. file:./data/dev.db")
+    .default("file:./data/dev.db"),
   DATABASE_URL_TEST: optionalString,
 
   CORS_ORIGINS: z

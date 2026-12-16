@@ -170,7 +170,7 @@ describe("retention job", () => {
     const t = await createTestApp({ env: { NODE_ENV: "development" } });
     try {
       const spy = vi.spyOn(t.app.log, "error");
-      vi.spyOn(t.prisma, "$transaction").mockRejectedValue(new Error("db down"));
+      vi.spyOn(t.prisma.enquiry, "deleteMany").mockRejectedValue(new Error("db down"));
       timer = startRetentionSchedule(t.app);
       await vi.advanceTimersByTimeAsync(24 * 3_600_000);
       await vi.waitFor(() => expect(spy).toHaveBeenCalled());

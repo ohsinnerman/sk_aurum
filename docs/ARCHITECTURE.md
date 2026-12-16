@@ -4,55 +4,58 @@ How SK AURUM is put together, how data moves, and why each decision was made. Wr
 
 ## System overview
 
-Two independently deployable packages in one pnpm monorepo. The **site** (Next.js, hosted on Vercel) serves the public pages and the admin UI. The **API** (Fastify, a Docker service) owns the data. They meet in three places: server-side fetches for page content, the browser forms posting enquiries straight to the API, and a same-origin rewrite that carries admin traffic.
+Two independently deployable packages in one pnpm monorepo, both running as Cloudflare Workers. The **site** (Next.js via OpenNext) serves the public pages and the admin UI. The **API** (the Fastify application, run on Workers through fastify-lite) owns the data, which lives in Cloudflare D1. They meet in three places: server-side fetches for page content, the browser forms posting enquiries straight to the API, and a same-origin rewrite that carries admin traffic.
 
 ```mermaid
 flowchart LR
   visitor([Visitor browser])
   owner([Owner browser])
 
-  subgraph Vercel["Vercel: frontend"]
+  subgraph Web["Worker sk-aurum-web (OpenNext)"]
     pages["Public pages<br/>static + ISR"]
     admin["/admin UI"]
     reval["POST /api/revalidate"]
     rewrite["Rewrite /api/v1/*"]
   end
+  webcache[("R2 page cache<br/>D1 tag cache")]
 
-  subgraph Render["Render: API (Docker)"]
-    api["Fastify API<br/>/api/v1, /docs"]
+  subgraph Api["Worker sk-aurum-api"]
+    api["Fastify app on fastify-lite<br/>/api/v1"]
     cache[("In-memory LRU<br/>+ rate-limit counters")]
-    jobs["Daily retention job"]
+    jobs["Daily retention (cron)"]
   end
 
-  db[("PostgreSQL<br/>Neon")]
-  cloud[("Cloudinary<br/>images")]
-  mail["Resend / SMTP"]
+  db[("D1<br/>sk-aurum-db")]
+  r2[("R2<br/>sk-aurum-media")]
+  mail["Resend"]
   fallback[["fallback.json<br/>bundled copy"]]
 
-  visitor -->|"HTML, images"| pages
+  visitor -->|"HTML"| pages
+  visitor -->|"images"| r2
   visitor -->|"POST /enquiries (CORS)"| api
   pages -.->|"build + ISR fetch (60s)"| api
   pages -.->|"API down: use"| fallback
+  pages --- webcache
   owner --> admin
   admin -->|"same-origin /api/v1/*"| rewrite
   rewrite -->|"cookies pass through"| api
   api --> db
   api --> cache
-  api -->|"store, serve"| cloud
+  api -->|"store"| r2
   api -->|"owner notification, acknowledgement"| mail
   api -->|"Publish: POST + x-revalidate-secret"| reval
   jobs --> db
 ```
 
-| Part     | Where it runs                                       | Owns                                                                                          |
-| -------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Site     | Vercel (project root `frontend`)                    | Public pages, SEO files, admin UI, revalidate webhook, the `/api/v1/*` rewrite                |
-| API      | Render, Docker (`backend/Dockerfile`)               | Content, categories, items, media, enquiries, careers, admin auth, settings, audit, retention |
-| Database | Neon PostgreSQL (any PostgreSQL 16)                 | All persistent data except image bytes                                                        |
-| Images   | Cloudinary in production, local disk in development | Uploaded photographs and their variants                                                       |
-| Mail     | Resend or SMTP                                      | Owner notification and optional acknowledgement                                               |
+| Part     | Where it runs                                                  | Owns                                                                                          |
+| -------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Site     | Worker `sk-aurum-web` (`frontend/wrangler.jsonc`)              | Public pages, SEO files, admin UI, revalidate webhook, the `/api/v1/*` rewrite                |
+| API      | Worker `sk-aurum-api` (`backend/wrangler.jsonc`); Node locally | Content, categories, items, media, enquiries, careers, admin auth, settings, audit, retention |
+| Database | D1 `sk-aurum-db`; a SQLite file locally and in tests           | All persistent data except image bytes                                                        |
+| Images   | R2 `sk-aurum-media` in production, local disk in development   | Uploaded photographs and their variants                                                       |
+| Mail     | Resend (console mailer in development)                         | Owner notification and optional acknowledgement                                               |
 
-The brief allows other hosts (Railway, Fly.io); nothing in the code is Render-specific except `render.yaml`.
+Everything except mail is on one Cloudflare account. Steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Repository layout and layering
 
@@ -75,7 +78,7 @@ Public pages are static. Server-side fetchers in `frontend/src/lib/api-client.ts
 ```mermaid
 sequenceDiagram
   participant V as Visitor
-  participant S as Site (Next.js, Vercel)
+  participant S as Site (Next.js Worker)
   participant A as API
   participant F as fallback.json
 
@@ -95,7 +98,7 @@ sequenceDiagram
 Consequences worth knowing:
 
 - A key missing from the API is filled from the bundled copy, so a half-edited CMS never blanks a section.
-- On a free Render plan the API may be asleep when Vercel builds. With a 4 s timeout the build then bakes in fallback copy. That is safe (the fallback is the same approved copy) and heals itself: the next visit after 60 s regenerates the page, and **Publish** forces it immediately.
+- If the API is unreachable while the site is built, a 4 s timeout makes the build bake in fallback copy. That is safe (the fallback is the same approved copy) and heals itself: the next visit after 60 s regenerates the page, and **Publish** forces it immediately.
 - `fallback.json` is **generated**, not hand-written: `pnpm --filter backend fallback:export` writes it from the seed data. Contract tests fail if it drifts from the API shape.
 
 ### 2. Publishing: the revalidation webhook
@@ -157,7 +160,7 @@ Why it is built this way:
 - **Same 201 for bots.** A bot learns nothing about which check caught it.
 - **Idempotency key.** A visitor on a flaky mobile network can retry without creating duplicates; the site sends a fresh UUID per submission.
 - **Save first, mail second.** The database row is the source of truth. A mail outage costs a delayed notification, never a lead. The admin inbox shows a failed-mail flag and a retry action, and the owner can export everything as CSV (formula-injection safe).
-- **Browser posts directly to the API** (cross-origin, allowed by `CORS_ORIGINS`), so the API sees the visitor's real IP via the proxy's `X-Forwarded-For` (see `TRUST_PROXY` in [DEPLOYMENT.md](DEPLOYMENT.md)).
+- **Browser posts directly to the API** (cross-origin, allowed by `CORS_ORIGINS`), so the API sees the visitor's real IP (on Workers, Cloudflare's `CF-Connecting-IP`; on a Node host, `X-Forwarded-For` as configured by `TRUST_PROXY`; see [SECURITY.md](SECURITY.md)).
 
 ### 4. Admin authentication: cookies, CSRF and refresh rotation
 
@@ -190,18 +193,20 @@ Five failed logins lock the account for 15 minutes; the response never reveals w
 
 ```mermaid
 flowchart LR
-  up["Admin uploads a file<br/>(multipart, max 5 MB)"] --> sniff["Sniff magic bytes<br/>JPEG, PNG, WebP, AVIF only"]
+  pick["Admin picks a photo"] --> prep["Browser: rotate upright, max 2400 px,<br/>re-encode WebP/JPEG"]
+  prep --> up["Upload (multipart, max 5 MB)"] --> sniff["Sniff magic bytes<br/>JPEG, PNG, WebP, AVIF only"]
   sniff -->|"anything else"| reject["415 rejected"]
-  sniff --> sharp["Sharp: auto-rotate, strip EXIF/metadata,<br/>re-encode to WebP, cap 2400 px"]
-  sharp --> variants["Variants 640 / 1280 / 2400 px<br/>+ blur placeholder"]
-  variants --> store{"StorageProvider"}
+  sniff -->|"Node"| sharp["Sharp: auto-rotate, strip metadata,<br/>WebP, variants 640 / 1280 / 2400 px"]
+  sniff -->|"Worker"| lite["Strip EXIF/XMP/text chunks,<br/>read size, keep format (AVIF: 415)"]
+  sharp --> store{"StorageProvider"}
+  lite --> store
   store -->|"development"| local["Local disk /uploads"]
-  store -->|"production"| cloud["Cloudinary"]
+  store -->|"production"| cloud["R2 sk-aurum-media"]
   store --> row["MediaAsset row: url, alt (required),<br/>size, blurDataUrl"]
   row --> gallery["Attached to a category or item<br/>sortOrder, first image = cover"]
 ```
 
-Re-encoding through Sharp means nothing the uploader embedded (scripts in metadata, polyglot files) survives, and filenames are randomised. Alt text is required by the API, not just by the UI, so every image on the site has a description.
+On Node, re-encoding through Sharp means nothing the uploader embedded survives; on Workers, the metadata segments are removed and the browser has already re-encoded the image. Filenames are always randomised. Alt text is required by the API, not just by the UI, so every image on the site has a description.
 
 ## Decision records
 
@@ -212,20 +217,20 @@ Short ADRs: context, decision, consequence. Status is "accepted" unless noted.
 - **Context.** The brief asks for a schema-first Node API with OpenAPI, validation and rate limiting, deployed separately from the site.
 - **Decision.** Fastify 5 with `fastify-type-provider-zod`.
 - **Why.** One Zod schema per route gives request validation, response serialisation, TypeScript types and the OpenAPI document, so they cannot drift. The plugin ecosystem covers helmet, CORS, cookies, multipart and rate limiting. It is small and fast on a free-tier CPU.
-- **Consequence.** Express-style middleware recipes do not apply. The in-memory rate limiter is per instance (fine for one instance; a second instance would need Redis).
+- **Consequence.** Express-style middleware recipes do not apply. The in-memory rate limiter is per instance (on Workers, per isolate; see ADR 10). Fastify cannot run on Workers as is (ADR 10).
 
-### ADR 2: Prisma 7 with `@prisma/adapter-pg`
+### ADR 2: Prisma 7 with driver adapters, SQLite engine
 
-- **Context.** Typed PostgreSQL access with real migrations.
-- **Decision.** Prisma 7 pinned to 7.10.1 (npm `latest` is an 8.0 release candidate), generator `prisma-client` with an output path, the connection URL in `prisma.config.ts`, and the `pg` driver adapter at runtime.
-- **Why.** Prisma 7 no longer reads `.env` or embeds a query engine binary, which suits Docker and Neon. Migrations are SQL files reviewed in git.
-- **Consequence.** The generated client lives in `backend/src/generated/prisma` (gitignored) and is created by `postinstall`, so install order matters in Docker (the schema is copied before `pnpm install`). Prisma migrations have no automatic down step; see the rollback notes in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Context.** Typed database access with real, reviewed migrations, the same in production (D1) and locally.
+- **Decision.** Prisma 7 pinned to 7.10.1, generator `prisma-client` with two outputs (`prisma` for Node, `prisma-workers` with `runtime = "workerd"` for the Worker), `provider = "sqlite"`, and driver adapters at runtime: `@prisma/adapter-d1` in the Worker, `@prisma/adapter-better-sqlite3` in Node. Migrations are plain SQL files in `backend/migrations` (the D1 format), written by `db:diff` from the schema and applied by wrangler in production and by `src/db/migrate.ts` locally, both recording them in `d1_migrations`.
+- **Why.** One schema, one migration history, one SQL dialect everywhere; no database server for development or CI.
+- **Consequence.** The generated clients live in `backend/src/generated` (gitignored) and are created by `postinstall`. Migrations have no automatic down step; see the rollback notes in [DEPLOYMENT.md](DEPLOYMENT.md). SQLite stores enums and JSON as text and booleans as 0/1, which only matters for raw SQL.
 
 ### ADR 3: A same-origin rewrite proxy for admin cookies
 
-- **Context.** Admin sessions use `SameSite=Lax` cookies. The site (Vercel) and the API (Render) are on different registrable domains, and browsers do not send Lax cookies on cross-site `fetch` calls, so a direct call from the admin UI to the API would be unauthenticated. `SameSite=None` would work but widens CSRF exposure and is blocked by some browsers' tracking protection.
+- **Context.** Admin sessions use `SameSite=Lax` cookies. The site and the API are on different sites (two `workers.dev` addresses, or `www.` and `api.` of a domain on different registrable domains), and browsers do not send Lax cookies on cross-site `fetch` calls, so a direct call from the admin UI to the API would be unauthenticated. `SameSite=None` would work but widens CSRF exposure and is blocked by some browsers' tracking protection.
 - **Decision.** `next.config.ts` rewrites `/api/v1/*` to the API (`API_URL`, falling back to `NEXT_PUBLIC_API_URL`). The admin UI only ever calls its own origin, so the cookies are first-party.
-- **Consequences.** (1) The API's `CORS_ORIGINS` must contain the exact site origin, because the login endpoints reject any other `Origin`. (2) `REVALIDATE_SECRET` must match on both sides. (3) The API sees Vercel's forwarding rather than the browser directly, which is why `TRUST_PROXY` needs thought (see [SECURITY.md](SECURITY.md)). (4) Admin traffic costs a little Vercel bandwidth. The public forms still post directly to the API.
+- **Consequences.** (1) The API's `CORS_ORIGINS` must contain the exact site origin, because the login endpoints reject any other `Origin`. (2) `REVALIDATE_SECRET` must match on both sides. (3) Admin requests reach the API through the site Worker, so the API counts them under the site Worker's address rather than the admin's (the per-account login lockout still applies). (4) Each admin request is two Worker invocations. The public forms still post directly to the API.
 
 ### ADR 4: The seed is the single source of site copy; `fallback.json` is generated
 
@@ -253,15 +258,27 @@ Short ADRs: context, decision, consequence. Status is "accepted" unless noted.
 - **Why.** Storybook adds a large dependency tree, its own build and CI job and a second Webpack/Vite pipeline for a one-developer, one-client project. The demo route uses the real app's fonts, tokens and providers, so it cannot disagree with production.
 - **Consequence.** No isolated per-component docs site and no Storybook visual-regression tooling. Revisit if the component library grows or more developers join.
 
-### ADR 8: Render, Neon and Cloudinary on free tiers
+### ADR 8: Cloudflare free tier for everything (supersedes Vercel, Render, Neon, Cloudinary)
 
-- **Context.** Budget from the brief: domain ₹700 to ₹1,500 per year, hosting ₹1,500 to ₹3,500 per year.
-- **Decision.** Vercel for the site, Render (Docker) for the API, Neon for PostgreSQL, Cloudinary for images, Resend for mail, all on free plans to start.
-- **Consequences, honestly.** Free web services sleep when idle and cold-start slowly; Render's free tier has no persistent disk (hence Cloudinary); free database and image quotas are limited and change over time; Vercel's Hobby plan is for non-commercial use, so check its terms against the client's business. Details and the upgrade path are in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Context.** Budget from the brief: domain ₹700 to ₹1,500 per year, hosting ₹1,500 to ₹3,500 per year. Vercel's Hobby plan is for non-commercial use, free web services elsewhere sleep when idle, and the employer asked for D1.
+- **Decision.** Site and API as Cloudflare Workers, data in D1, photos in R2, all on the Workers Free plan; Resend for mail.
+- **Consequences, honestly.** No sleeping servers and no cold database, but a 10 ms CPU limit per request (ADR 10) and free quotas that can change. The upgrade path is the $5 Workers Paid plan, with no code changes.
 
 ### ADR 9: Phase 2 e-commerce is designed for, not built
 
 `ProductItem` carries a nullable, unused `priceInPaise`; module folders for customers, cart, orders, payments and shipping are reserved by convention only. Customer accounts will be a model separate from `AdminUser`. See [ROADMAP.md](ROADMAP.md).
+
+### ADR 10: The API on Workers: fastify-lite, PBKDF2, browser-side image resizing
+
+- **Context.** The API should run on the Workers Free plan. Workers forbid runtime code generation (`new Function`), which Fastify's router and serialisers use; native modules (sharp, Argon2) do not load; each request may use 10 ms of CPU.
+- **Decision.** Keep the Fastify application unchanged and bundle it with `backend/cloudflare/lite`, an eval-free implementation of the Fastify API surface the app uses, aliased in `wrangler.jsonc`. The whole test suite also runs against it (`test:lite`). Passwords use PBKDF2-SHA256 (WebCrypto, 25,000 rounds), accepted by the owner. On Workers, uploads are cleaned (metadata stripped) but not resized; the admin UI resizes and re-encodes in the browser first. The app is built during isolate start-up so its CPU does not count against requests.
+- **Consequence.** fastify-lite must follow any Fastify feature the app starts using (the lite suite catches gaps). Rate limits are per isolate. Accepted risks are listed in [SECURITY.md](SECURITY.md).
+
+### ADR 11: D1 without transactions
+
+- **Context.** Prisma's D1 adapter runs `$transaction` calls (batch and interactive) as separate statements: no atomicity, no rollback.
+- **Decision.** No code relies on `$transaction`. Each multi-step write is made safe on its own: a race is decided by one conditional statement (refresh-token rotation claims the old token with `UPDATE ... WHERE revokedAt IS NULL`), or the first step is undone if a later one fails (an enquiry is deleted again if its idempotency key is taken; an uploaded asset is deleted if attaching it to a gallery fails). Independent statements (list + count, reorders, retention deletes) simply run in parallel. Case-insensitive matching uses SQLite's `LIKE` and `lower()`.
+- **Consequence.** New code must follow the same rules; `backend/README.md` explains them. The tests run on SQLite without transactions too, so the compensating paths are exercised (including the concurrent duplicate-enquiry test).
 
 ## Cross-cutting concerns
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EnvError, fastifyTrustProxy, loadEnv } from "./env.js";
 
 const base = {
-  DATABASE_URL: "postgresql://postgres@localhost:5432/skaurum",
+  DATABASE_URL: "file:./data/dev.db",
   JWT_ACCESS_SECRET: "a".repeat(40),
   JWT_REFRESH_SECRET: "b".repeat(40),
   CSRF_SECRET: "c".repeat(40),
@@ -108,7 +108,6 @@ describe("loadEnv", () => {
 
   it("lists every missing variable in one readable error", () => {
     const list = problems({});
-    expect(list.join("\n")).toContain("DATABASE_URL");
     expect(list.join("\n")).toContain("JWT_ACCESS_SECRET");
     expect(list.join("\n")).toContain("REVALIDATE_SECRET");
     expect(() => loadEnv({})).toThrow(/Invalid environment configuration/);

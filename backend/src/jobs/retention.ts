@@ -38,7 +38,7 @@ export async function runRetention(
   const idempotencyCutoff = new Date(now.getTime() - DAY_MS);
   const tokenCutoff = new Date(now.getTime() - REFRESH_TOKEN_GRACE_DAYS * DAY_MS);
 
-  const [enquiries, interests, idempotency, tokens] = await prisma.$transaction([
+  const [enquiries, interests, idempotency, tokens] = await Promise.all([
     prisma.enquiry.deleteMany({ where: { createdAt: { lt: personalCutoff } } }),
     prisma.careerInterest.deleteMany({ where: { createdAt: { lt: personalCutoff } } }),
     prisma.idempotencyRecord.deleteMany({ where: { createdAt: { lt: idempotencyCutoff } } }),
@@ -64,7 +64,7 @@ export async function runRetention(
 }
 
 export const RETENTION_INTERVAL_MS = DAY_MS;
-/** First run shortly after start-up, so hosts that stop idle servers (Cloudflare Containers) still run the job. */
+/** First run shortly after start-up, so a server that is restarted often still runs the job. */
 export const RETENTION_STARTUP_DELAY_MS = 60_000;
 
 /**

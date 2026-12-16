@@ -34,20 +34,22 @@ export function createAuthRepository(prisma: PrismaClient) {
       prisma.refreshToken.findUnique({ where: { tokenHash } }),
 
     /**
-     * Atomically revokes `oldId` (only if still active) and issues its successor in the same
-     * family. Returns null when someone else already consumed the token.
+     * Revokes `oldId` (only if still active) and issues its successor in the same family. Returns null when someone
+     * else already consumed the token. D1 has no transactions: the claim is one conditional UPDATE, so two
+     * concurrent refreshes cannot both win; if a later step fails, the user simply signs in again.
      */
     async rotateRefreshToken(oldId: string, now: Date, next: NewRefreshToken) {
-      return prisma.$transaction(async (tx) => {
-        const claimed = await tx.refreshToken.updateMany({
-          where: { id: oldId, revokedAt: null },
-          data: { revokedAt: now },
-        });
-        if (claimed.count === 0) return null;
-        const created = await tx.refreshToken.create({ data: next });
-        await tx.refreshToken.update({ where: { id: oldId }, data: { replacedById: created.id } });
-        return created;
+      const claimed = await prisma.refreshToken.updateMany({
+        where: { id: oldId, revokedAt: null },
+        data: { revokedAt: now },
       });
+      if (claimed.count === 0) return null;
+      const created = await prisma.refreshToken.create({ data: next });
+      await prisma.refreshToken.update({
+        where: { id: oldId },
+        data: { replacedById: created.id },
+      });
+      return created;
     },
 
     async revokeFamily(familyId: string, now: Date): Promise<number> {

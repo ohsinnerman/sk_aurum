@@ -1,17 +1,18 @@
 import os from "node:os";
 import path from "node:path";
-import { PrismaPg } from "@prisma/adapter-pg";
 import type { FastifyInstance } from "fastify";
 import type { LightMyRequestResponse } from "fastify";
 import { buildApp, type AppDeps } from "../app.js";
 import { loadEnv, type Env } from "../config/env.js";
-import { PrismaClient } from "../generated/prisma/client.js";
+import { createNodePrisma } from "../db/node.js";
+import type { PrismaClient } from "../generated/prisma/client.js";
 import { fixedClock, type Clock } from "../lib/clock.js";
 import { MemoryMailer } from "../lib/mailer/memory.js";
 import { MemoryStorage } from "../lib/storage/memory.js";
 
+/** SQLite file shared by all test files (they run one after another); recreated by tests/global-setup.ts. */
 export const TEST_DATABASE_URL =
-  process.env.DATABASE_URL_TEST ?? "postgresql://postgres@localhost:5432/skaurum_test";
+  process.env.DATABASE_URL_TEST ?? `file:${path.join(os.tmpdir(), "skaurum-test.db")}`;
 
 export const TEST_NOW = "2026-01-15T10:00:00.000Z";
 
@@ -34,9 +35,7 @@ let sharedPrisma: PrismaClient | undefined;
 
 /** One Prisma client per test file (the DB is shared, files run serially). */
 export function getTestPrisma(): PrismaClient {
-  sharedPrisma ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: TEST_DATABASE_URL }),
-  });
+  sharedPrisma ??= createNodePrisma(TEST_DATABASE_URL);
   return sharedPrisma;
 }
 
@@ -47,13 +46,17 @@ export async function disconnectTestPrisma(): Promise<void> {
   }
 }
 
-/** Empties every table (except Prisma's migration ledger). */
+/** Empties every table (except the migration ledger). */
 export async function truncateAll(prisma: PrismaClient): Promise<void> {
-  const rows = await prisma.$queryRaw<Array<{ tablename: string }>>`
-    SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-  if (rows.length === 0) return;
-  const list = rows.map((r) => `"public"."${r.tablename}"`).join(", ");
-  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
+  const rows = await prisma.$queryRaw<Array<{ name: string }>>`
+    SELECT name FROM sqlite_master
+    WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'd1_migrations'`;
+  await prisma.$executeRawUnsafe("PRAGMA foreign_keys = OFF");
+  try {
+    for (const { name } of rows) await prisma.$executeRawUnsafe(`DELETE FROM "${name}"`);
+  } finally {
+    await prisma.$executeRawUnsafe("PRAGMA foreign_keys = ON");
+  }
 }
 
 export interface TestApp {

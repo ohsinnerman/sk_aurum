@@ -7,7 +7,7 @@ const withMedia = {
 export function createItemsRepository(prisma: PrismaClient) {
   return {
     async list(where: Prisma.ProductItemWhereInput, skip: number, take: number) {
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.productItem.findMany({
           where,
           orderBy: [{ categoryId: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
@@ -45,7 +45,8 @@ export function createItemsRepository(prisma: PrismaClient) {
       return rows.map((r) => r.id);
     },
     async setOrder(ids: string[]): Promise<void> {
-      await prisma.$transaction(
+      // Separate updates (D1 has no transactions); saving the order again repairs a partial failure.
+      await Promise.all(
         ids.map((id, index) =>
           prisma.productItem.update({ where: { id }, data: { sortOrder: index + 1 } }),
         ),
@@ -59,7 +60,8 @@ export function createItemsRepository(prisma: PrismaClient) {
       return rows.map((r) => r.mediaId);
     },
     async setGalleryOrder(itemId: string, ids: string[]): Promise<void> {
-      await prisma.$transaction(
+      // Separate updates (D1 has no transactions); saving the order again repairs a partial failure.
+      await Promise.all(
         ids.map((mediaId, index) =>
           prisma.itemMedia.update({
             where: { itemId_mediaId: { itemId, mediaId } },

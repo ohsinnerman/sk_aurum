@@ -8,7 +8,7 @@ Threat model, controls, privacy and retention for SK AURUM. This is an informati
 
 ## Threat model
 
-Scope: the Next.js site, the Fastify API, PostgreSQL, Cloudinary and the mail provider. Out of scope: the visitors' devices, the registrar and the hosts' own platform security.
+Scope: the Next.js site and the API (both Cloudflare Workers), the D1 database, the R2 photo bucket and the mail provider. Out of scope: the visitors' devices, the registrar and the hosts' own platform security.
 
 ### Assets
 
@@ -36,7 +36,7 @@ Scope: the Next.js site, the Fastify API, PostgreSQL, Cloudinary and the mail pr
 | Cross-origin data theft                           | CORS allow-list from `CORS_ORIGINS` only; other origins receive no CORS headers                                                                                                                                                                                                                                              |
 | Revalidation endpoint abuse                       | `POST /api/revalidate` requires `x-revalidate-secret`, compared in constant time; rejected outright if the secret is unset; accepts only three known tags                                                                                                                                                                    |
 | Leaked secret in git or logs                      | Only `.env.example` is committed; the API refuses to start in production with short, placeholder or reused secrets; logs redact cookies, authorization headers, passwords, tokens and email addresses                                                                                                                        |
-| Abuse of free-tier limits (denial of service)     | Global limit of 100 requests per minute per IP; static pages are served from Vercel's CDN regardless of the API; the site renders from bundled fallback copy if the API is down. A determined distributed attack is out of scope for the free tiers                                                                          |
+| Abuse of free-tier limits (denial of service)     | Global limit of 100 requests per minute per IP; static pages are served from Cloudflare's cache regardless of the API; the site renders from bundled fallback copy if the API is down. A determined distributed attack is out of scope for the free tiers                                                                    |
 | Vulnerable dependencies                           | Dependabot weekly for npm and GitHub Actions; run `pnpm audit` before each release (see below)                                                                                                                                                                                                                               |
 | Insider mistakes (an editor deleting things)      | Two roles: OWNER (everything) and EDITOR (content and enquiries, not settings, users, audit log or delete-by-email); every admin write is in the audit log                                                                                                                                                                   |
 | Clickjacking and MIME sniffing                    | `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`; `X-Content-Type-Options: nosniff`                                                                                                                                                                                                                                  |
@@ -67,7 +67,7 @@ State-changing admin requests need the `x-csrf-token` header to equal the `ska_c
 Counters are held in memory: they reset on restart and are not shared between instances (on Cloudflare Workers each
 Worker instance counts separately, so a spread-out attacker gets somewhat more attempts; the per-account lockout lives in
 the database and is global) . On a Node host one instance is the supported setup; a second would need a shared store. On Workers the client IP is
-Cloudflare's `CF-Connecting-IP`, which clients cannot forge. On Node the client IP depends on `TRUST_PROXY`, which is set to the number of proxies in front of the API (see [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-setting)). With a count that matches the real chain, a caller's made-up `X-Forwarded-For` entries are ignored. With `true` (refused in production), a caller can choose the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
+Cloudflare's `CF-Connecting-IP`, which clients cannot forge. On Node the client IP depends on `TRUST_PROXY`, which is set to the number of proxies in front of the API (the README lists the values). With a count that matches the real chain, a caller's made-up `X-Forwarded-For` entries are ignored. With `true` (refused in production), a caller can choose the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
 
 ## Upload pipeline
 
@@ -96,10 +96,10 @@ Cloudflare's `CF-Connecting-IP`, which clients cannot forge. On Node the client 
 
 The site's policy lives in `frontend/next.config.ts` and is sent as a header on every response. There are two policies. Both share a locked-down base: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`, `font-src 'self' data:` (fonts are self-hosted by `next/font`), `manifest-src 'self'` and `worker-src 'self' blob:`.
 
-| Policy | Applies to                 | `img-src`                                                          | `connect-src`                                                        |
-| ------ | -------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Public | everything except `/admin` | `'self' data: blob:`, `https://res.cloudinary.com`, the API origin | `'self'` and the API origin (the public forms post straight to it)   |
-| Admin  | `/admin/*`                 | same as public                                                     | `'self'` only (the admin panel uses the same-origin `/api/v1` proxy) |
+| Policy | Applies to                 | `img-src`                                                                                                                          | `connect-src`                                                        |
+| ------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Public | everything except `/admin` | `'self' data: blob:`, the media origin (`NEXT_PUBLIC_MEDIA_URL`, e.g. the R2 bucket), `https://res.cloudinary.com`, the API origin | `'self'` and the API origin (the public forms post straight to it)   |
+| Admin  | `/admin/*`                 | same as public                                                                                                                     | `'self'` only (the admin panel uses the same-origin `/api/v1` proxy) |
 
 The API origin comes from `NEXT_PUBLIC_API_URL` at **build** time (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
@@ -114,7 +114,7 @@ Decisions and trade-offs:
 
 ## Secrets handling
 
-- Secrets live only in the hosts' environment settings (Render, Vercel). `.env` and `.env.*` are git-ignored; only `.env.example` files with placeholder values are committed.
+- Secrets live only as Cloudflare Worker secrets (`wrangler secret put`), and locally in `backend/.env` and `backend/.dev.vars`. `.env` and `.env.*` are git-ignored; only `.env.example` files with placeholder values are committed.
 - In production the API refuses to start unless `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CSRF_SECRET` and `REVALIDATE_SECRET` are at least 32 characters, none is a placeholder from `.env.example`, the two JWT secrets differ, and `COOKIE_SECURE=true`.
 - `REVALIDATE_SECRET` is shared between the API and the site; rotate it on both at once.
 - Rotating `JWT_*` or `CSRF_SECRET` signs everybody out, which is the desired effect after a suspected leak.
@@ -132,7 +132,7 @@ Decisions and trade-offs:
 
 - **IPs are never stored raw.** They are stored as `sha256(IP_HASH_SALT + IP)`, which lets abuse be correlated without keeping the address. A salted hash of an IPv4 address can still be brute-forced by someone who has the salt and the database, so treat it as pseudonymous personal data, keep the salt secret and do not reuse it elsewhere.
 - No analytics or tracking runs unless `NEXT_PUBLIC_ANALYTICS_PROVIDER` is set, and it is off by default. Fonts come through `next/font`, which downloads them at build time and serves them from the site itself, so visitors' browsers make no request to Google Fonts. No third-party scripts are loaded.
-- **Retention:** enquiries and careers interests older than `ENQUIRY_RETENTION_MONTHS` (default **24**, range 1 to 120) are deleted by a job that runs once a day inside the API process, and can be run by hand with `pnpm --filter backend job:retention`. The same job removes expired idempotency records and long-dead refresh tokens, and records the counts in the audit log. On a free Render plan the API sleeps, so the daily job only runs while it is awake; run `job:retention` periodically (from a developer machine against the production `DATABASE_URL`, or a scheduled task) if the API is often asleep. The audit log itself is not purged by this job.
+- **Retention:** enquiries and careers interests older than `ENQUIRY_RETENTION_MONTHS` (default **24**, range 1 to 120) are deleted by a job that runs once a day (the Worker's cron trigger; inside the process on the Node server), and can be run by hand with `pnpm --filter backend job:retention`. The same job removes expired idempotency records and long-dead refresh tokens, and records the counts in the audit log.
 - **Delete by email:** an OWNER can enter an email address in the admin and delete every enquiry and careers interest for it (the privacy request path). The audit log records only the counts, not the address.
 - **Export:** the owner can export enquiries and careers interests as CSV, which is also how to answer an access request.
 

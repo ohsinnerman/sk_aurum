@@ -31,7 +31,7 @@ export function createAuditRepository(prisma: PrismaClient) {
         ...(opts.entity ? { entity: opts.entity } : {}),
         ...(opts.action ? { action: opts.action } : {}),
       };
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.auditLog.findMany({
           where,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],

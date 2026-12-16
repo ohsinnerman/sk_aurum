@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { buildApp } from "../app.js";
-import { createNodePrisma } from "../db-node.js";
+import { createNodePrisma } from "../db/node.js";
 import { AppError, conflict } from "../lib/errors.js";
 import { createTestApp, errBody, testEnv, type TestApp } from "../test-utils/app.js";
 import { loginRateLimit, routeLimit } from "./rate-limit.js";

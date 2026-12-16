@@ -1,7 +1,6 @@
 // pnpm --filter backend job:retention : runs the data-retention job once and exits.
-import { PrismaPg } from "@prisma/adapter-pg";
 import { loadEnv } from "../config/env.js";
-import { PrismaClient } from "../generated/prisma/client.js";
+import { createNodePrisma } from "../db/node.js";
 import { systemClock } from "../lib/clock.js";
 import { runRetention } from "../jobs/retention.js";
 
@@ -12,7 +11,7 @@ try {
 }
 
 const env = loadEnv();
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
+const prisma = createNodePrisma(env.DATABASE_URL);
 const log = {
   info: (obj: unknown, msg?: string) => console.log(msg ?? "", JSON.stringify(obj)),
   error: (obj: unknown, msg?: string) => console.error(msg ?? "", obj),

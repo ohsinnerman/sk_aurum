@@ -40,20 +40,24 @@ export function createEnquiriesRepository(prisma: PrismaClient) {
       prisma.idempotencyRecord.deleteMany({ where: { key } }).then(() => undefined),
 
     /**
-     * Saves the enquiry and, when a key is given, the idempotency record in one transaction. A
-     * concurrent request with the same key fails on the primary key, rolling the enquiry back.
+     * Saves the enquiry and, when a key is given, the idempotency record. A concurrent request with the same key
+     * fails on the record's primary key; D1 has no transactions, so its enquiry is then deleted again before the
+     * error is passed on (the caller replays the winner's response).
      */
-    createEnquiry(data: NewEnquiry, idempotency?: (id: string) => IdempotencyInput) {
-      return prisma.$transaction(async (tx) => {
-        const enquiry = await tx.enquiry.create({ data });
-        if (idempotency) {
-          const rec = idempotency(enquiry.id);
-          await tx.idempotencyRecord.create({
+    async createEnquiry(data: NewEnquiry, idempotency?: (id: string) => IdempotencyInput) {
+      const enquiry = await prisma.enquiry.create({ data });
+      if (idempotency) {
+        const rec = idempotency(enquiry.id);
+        try {
+          await prisma.idempotencyRecord.create({
             data: { key: rec.key, scope: rec.scope, responseJson: rec.responseJson as never },
           });
+        } catch (err) {
+          await prisma.enquiry.delete({ where: { id: enquiry.id } }).catch(() => undefined);
+          throw err;
         }
-        return enquiry;
-      });
+      }
+      return enquiry;
     },
 
     async recordMailAttempt(id: string, failed: boolean): Promise<void> {
@@ -73,7 +77,7 @@ export function createEnquiriesRepository(prisma: PrismaClient) {
 
     // ---- admin ----
     async list(where: Prisma.EnquiryWhereInput, skip: number, take: number) {
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.enquiry.findMany({
           where,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -96,13 +100,17 @@ export function createEnquiriesRepository(prisma: PrismaClient) {
     updateStatus: (id: string, status: Prisma.EnquiryUpdateInput["status"]) =>
       prisma.enquiry.update({ where: { id }, data: { status }, include: withCategory }),
 
+    /**
+     * Privacy deletion, matching the address in any letter case. Two separate statements (D1 has no transactions);
+     * both are idempotent, so a failure in between is fixed by running the request again.
+     */
     async deleteByEmail(email: string) {
-      const where = { email: { equals: email, mode: "insensitive" as const } };
-      return prisma.$transaction(async (tx) => {
-        const enquiries = await tx.enquiry.deleteMany({ where });
-        const interests = await tx.careerInterest.deleteMany({ where });
-        return { enquiries: enquiries.count, interests: interests.count };
-      });
+      const address = email.toLowerCase();
+      const enquiries =
+        await prisma.$executeRaw`DELETE FROM "Enquiry" WHERE lower("email") = ${address}`;
+      const interests =
+        await prisma.$executeRaw`DELETE FROM "CareerInterest" WHERE lower("email") = ${address}`;
+      return { enquiries, interests };
     },
   };
 }

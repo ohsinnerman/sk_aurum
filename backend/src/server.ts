@@ -1,5 +1,5 @@
 import { buildApp } from "./app.js";
-import { createNodePrisma } from "./db-node.js";
+import { createNodePrisma } from "./db/node.js";
 import { EnvError, loadEnv } from "./config/env.js";
 import { startRetentionSchedule } from "./jobs/retention.js";
 

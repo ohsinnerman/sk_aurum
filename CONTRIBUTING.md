@@ -13,12 +13,12 @@ Thanks for helping. This is a small client project with a deliberately simple wo
 
 ## Branching
 
-| Branch              | Purpose                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `main`              | Always deployable. Vercel and Render deploy from it. CI must pass before anything is merged |
-| `feat/<short-name>` | A feature or a phase of work, for example `feat/backend-api`                                |
-| `fix/<short-name>`  | A bug fix                                                                                   |
-| `docs/<short-name>` | Documentation only                                                                          |
+| Branch              | Purpose                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `main`              | Always deployable; the owner deploys it to Cloudflare. CI must pass before anything is merged |
+| `feat/<short-name>` | A feature or a phase of work, for example `feat/backend-api`                                  |
+| `fix/<short-name>`  | A bug fix                                                                                     |
+| `docs/<short-name>` | Documentation only                                                                            |
 
 Keep branches short-lived. Rebase or merge `main` into your branch before opening a pull request.
 
@@ -71,7 +71,7 @@ Describe what changed and why, and attach before and after screenshots for visua
 
 ## Agent roles
 
-Much of this repository was built by AI agents working to written specs. If you use agents on it, keep the same separation of duties. The environment notes every agent must read first are in [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md) (toolchain pins, the local PostgreSQL, network limits, file ownership), and the running status is in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+Much of this repository was built by AI agents working to written specs. If you use agents on it, keep the same separation of duties. The environment notes every agent must read first are in [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md) (toolchain pins, the local database, network limits, file ownership), and the running status is in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 | Role        | Does                                                                                | Does not                                          |
 | ----------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |

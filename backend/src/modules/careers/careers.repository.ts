@@ -29,7 +29,7 @@ export function createCareersRepository(prisma: PrismaClient) {
 
     // ---- admin ----
     async listOpenings(skip: number, take: number) {
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.careerOpening.findMany({
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           skip,
@@ -59,7 +59,7 @@ export function createCareersRepository(prisma: PrismaClient) {
     deleteOpening: (id: string) => prisma.careerOpening.delete({ where: { id } }),
 
     async listInterests(skip: number, take: number) {
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.careerInterest.findMany({
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           skip,

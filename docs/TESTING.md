@@ -8,29 +8,27 @@ What is tested, how to run each suite, and what the targets are. Every command h
 
 The brief asks for everything to be tested, in layers that fail for different reasons:
 
-| Layer               | Question it answers                                                          | Speed          | Where it runs                                    |
-| ------------------- | ---------------------------------------------------------------------------- | -------------- | ------------------------------------------------ |
-| Backend unit        | Does this function or service behave (hashing, sanitising, tokens, mailers)? | seconds        | `pnpm --filter backend test`                     |
-| Backend integration | Does every endpoint behave over real HTTP and a real PostgreSQL?             | under a minute | same command (`fastify.inject`)                  |
-| Backend security    | Do injection, XSS, CSRF, lockout, upload spoofing and similar attacks fail?  | included       | `backend/tests/security`                         |
-| Backend contract    | Do responses match the OpenAPI schema, and does the frontend match the API?  | included       | `backend/tests/contract`                         |
-| Frontend unit       | Do components, forms, hooks and utilities work (also with animation off)?    | seconds        | `pnpm --filter frontend test`                    |
-| Public e2e          | Does the real built site work in a real browser?                             | minutes        | Playwright, chromium (+ WebKit and mobile in CI) |
-| Admin e2e           | Does login, edit, upload and publish work against the real API?              | minutes        | Playwright with its own config                   |
-| Accessibility       | Zero serious or critical axe violations; keyboard-only use works             | minutes        | Playwright + axe                                 |
-| Performance         | Do Lighthouse scores and Core Web Vitals stay within budget?                 | minutes        | Lighthouse CI                                    |
+| Layer               | Question it answers                                                                 | Speed          | Where it runs                                    |
+| ------------------- | ----------------------------------------------------------------------------------- | -------------- | ------------------------------------------------ |
+| Backend unit        | Does this function or service behave (hashing, sanitising, tokens, mailers)?        | seconds        | `pnpm --filter backend test`                     |
+| Backend integration | Does every endpoint behave over real HTTP and a real SQLite database (D1's engine)? | under a minute | same command (`fastify.inject`)                  |
+| Backend security    | Do injection, XSS, CSRF, lockout, upload spoofing and similar attacks fail?         | included       | `backend/tests/security`                         |
+| Backend contract    | Do responses match the OpenAPI schema, and does the frontend match the API?         | included       | `backend/tests/contract`                         |
+| Frontend unit       | Do components, forms, hooks and utilities work (also with animation off)?           | seconds        | `pnpm --filter frontend test`                    |
+| Public e2e          | Does the real built site work in a real browser?                                    | minutes        | Playwright, chromium (+ WebKit and mobile in CI) |
+| Admin e2e           | Does login, edit, upload and publish work against the real API?                     | minutes        | Playwright with its own config                   |
+| Accessibility       | Zero serious or critical axe violations; keyboard-only use works                    | minutes        | Playwright + axe                                 |
+| Performance         | Do Lighthouse scores and Core Web Vitals stay within budget?                        | minutes        | Lighthouse CI                                    |
 
-Principles: tests hit **real PostgreSQL**, not mocks, because the interesting bugs are in queries and constraints; the mailer, storage and clock are injected and replaced by in-memory fakes; motion components are tested for **behaviour with animation disabled** (the reduced-motion path), never for pixels.
+Principles: tests hit a **real SQLite database** (the engine Cloudflare D1 runs), not mocks, because the interesting bugs are in queries and constraints; like D1, no code path depends on transactions; the mailer, storage and clock are injected and replaced by in-memory fakes; motion components are tested for **behaviour with animation disabled** (the reduced-motion path), never for pixels.
 
 ## Prerequisites
 
-| Need                   | How                                                                                                                                                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Install                | `pnpm install`                                                                                                                                                                                                                                         |
-| PostgreSQL 16          | `docker compose up -d db`, or a local server                                                                                                                                                                                                           |
-| Test database variable | `export DATABASE_URL_TEST=postgresql://postgres:postgres@localhost:5432/skaurum_test` (match your server's user and password). Tests do **not** read `backend/.env`. Unset, they use `postgresql://postgres@localhost:5432/skaurum_test` (no password) |
-| Test database          | You do not have to create it: the test run applies migrations with `prisma migrate deploy`, which creates a missing database. **The suite wipes and reuses it; never point it at real data.**                                                          |
-| Playwright browsers    | CI installs them (`playwright install --with-deps chromium webkit`). On the build machine for this project a Chromium is preinstalled and `playwright install` must not be run (see [AGENT_HANDOFF.md](AGENT_HANDOFF.md)). WebKit runs only in CI      |
+| Need                | How                                                                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install             | `pnpm install`                                                                                                                                                                                                                                    |
+| Test database       | Nothing to set up: `tests/global-setup.ts` recreates a SQLite file in the system temp folder from `backend/migrations/*.sql` on every run. Override the path with `DATABASE_URL_TEST=file:/path/to/test.db`; **the suite wipes it**               |
+| Playwright browsers | CI installs them (`playwright install --with-deps chromium webkit`). On the build machine for this project a Chromium is preinstalled and `playwright install` must not be run (see [AGENT_HANDOFF.md](AGENT_HANDOFF.md)). WebKit runs only in CI |
 
 ## Backend
 
@@ -39,7 +37,11 @@ pnpm --filter backend lint
 pnpm --filter backend typecheck
 pnpm --filter backend test                # all suites
 pnpm --filter backend test:coverage       # same, with coverage and thresholds
+pnpm --filter backend test:lite           # same suite on fastify-lite (the API Worker's core)
 ```
+
+The Worker itself (real workerd runtime, local D1) is checked by hand with `pnpm --filter backend cf:dev` after
+`d1:migrate:local` and `d1:seed --local`.
 
 All backend test files share one database, so Vitest runs them one after another (`fileParallelism: false`). A full run with coverage took about 45 seconds when this was written.
 
@@ -98,7 +100,7 @@ WebKit runs only in CI (`playwright install --with-deps chromium webkit`); the b
 The admin panel needs a real API and database, so it has its own config that starts both:
 
 ```bash
-# PostgreSQL running, backend/.env present (dev database migrated, seeded, with an admin user)
+# backend/.env present; local database migrated and seeded (db:migrate, db:seed)
 pnpm --filter frontend test:e2e:admin
 ```
 
@@ -145,14 +147,14 @@ A Husky pre-commit hook runs Prettier on staged files.
 
 `.github/workflows/ci.yml` runs on every push and pull request to `main`. `main` should be protected so that CI must pass before merging.
 
-| CI job                                        | Local equivalent                                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Install, format, lint, typecheck              | `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck` |
-| Backend tests with a PostgreSQL service       | `pnpm --filter backend test:coverage` (coverage uploaded as an artifact)             |
-| Frontend unit tests                           | `pnpm --filter frontend test`                                                        |
-| Build both packages                           | `pnpm build`                                                                         |
-| Public e2e (chromium, WebKit, mobile) and axe | `pnpm --filter frontend test:e2e` (the HTML report is uploaded as an artifact)       |
-| Admin and integration e2e                     | `pnpm --filter frontend test:e2e:admin`                                              |
-| Lighthouse CI                                 | `pnpm --filter frontend lhci` (reports uploaded as artifacts)                        |
+| CI job                                                | Local equivalent                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Install, format, lint, typecheck                      | `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck` |
+| Backend tests (SQLite), then the same on fastify-lite | `pnpm --filter backend test:coverage`, `pnpm --filter backend test:lite`             |
+| Frontend unit tests                                   | `pnpm --filter frontend test`                                                        |
+| Build both packages and both Worker bundles           | `pnpm build`, `pnpm --filter frontend cf:build`, `pnpm --filter backend cf:build`    |
+| Public e2e (chromium, WebKit, mobile) and axe         | `pnpm --filter frontend test:e2e` (the HTML report is uploaded as an artifact)       |
+| Admin and integration e2e                             | `pnpm --filter frontend test:e2e:admin`                                              |
+| Lighthouse CI                                         | `pnpm --filter frontend lhci` (reports uploaded as artifacts)                        |
 
 If a job fails in CI but passes locally, the usual causes are a different Node version (use `.nvmrc`), a stale database, a missing environment variable, or WebKit behaviour that cannot be reproduced on the build machine.

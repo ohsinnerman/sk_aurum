@@ -1,5 +1,6 @@
-// SK AURUM data model. Prisma 7: the connection URL lives in prisma.config.ts and the
-// runtime client connects through @prisma/adapter-pg (see src/plugins/db.ts).
+// SK AURUM data model, stored in Cloudflare D1 (SQLite). The runtime client connects through a driver adapter:
+// @prisma/adapter-d1 in the Worker, @prisma/adapter-better-sqlite3 in Node (local server, tests, CLIs).
+// Schema changes: edit this file, then `pnpm --filter backend db:diff <name>` writes the next migrations/*.sql.
 
 generator client {
   provider = "prisma-client"
@@ -14,7 +15,7 @@ generator workers {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum AdminRole {

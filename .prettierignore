@@ -2,7 +2,7 @@ pnpm-lock.yaml
 .next
 dist
 coverage
-backend/prisma/migrations
+backend/migrations
 backend/src/generated
 SK_AURUM_CLAUDE_CODE_PROMPT.md
 .claude/

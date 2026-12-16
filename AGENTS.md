@@ -5,16 +5,17 @@ SK AURUM: a brand showcase website for an Indian consumer-products brand. It has
 ## Layout
 
 - `frontend/`: Next.js 16 (App Router), React 19, Tailwind v4, GSAP/motion/Lenis. Fonts: Playfair Display (headlines) + Manrope (body).
-- `backend/`: Fastify 5 API, Prisma 7 + PostgreSQL, Zod 4, PBKDF2-SHA256 (WebCrypto) + JWT cookies, sharp image pipeline (Node) or the pure-JS one on Workers. `backend/cloudflare/lite` is an eval-free Fastify subset the API Worker is bundled with; run `pnpm --filter backend test:lite` after changing anything the API relies on from Fastify or its plugins.
+- `backend/`: Fastify 5 API, Prisma 7 + SQLite (Cloudflare D1 in production; a local file in development and tests), Zod 4, PBKDF2-SHA256 (WebCrypto) + JWT cookies, sharp image pipeline (Node) or the pure-JS one on Workers. `backend/cloudflare/lite` is an eval-free Fastify subset the API Worker is bundled with; run `pnpm --filter backend test:lite` after changing anything the API relies on from Fastify or its plugins.
 - pnpm 10 workspace, Node 22.
 
 ## Commands (run from the repo root)
 
 ```bash
 pnpm install
-pnpm dev                                   # site :3000, API :4000 (needs Postgres; see README Quick start)
+pnpm --filter backend db:migrate && pnpm --filter backend db:seed   # local SQLite database, once
+pnpm dev                                   # site :3000, API :4000
 pnpm --filter frontend lint && pnpm --filter frontend typecheck && pnpm --filter frontend test
-pnpm --filter backend lint && pnpm --filter backend typecheck && pnpm --filter backend test   # needs DATABASE_URL_TEST
+pnpm --filter backend lint && pnpm --filter backend typecheck && pnpm --filter backend test && pnpm --filter backend test:lite
 pnpm --filter frontend exec playwright test --project=chromium --trace off                    # browser tests
 ```
 
@@ -39,4 +40,4 @@ Run the relevant lint, typecheck and tests before every commit.
 
 ## Hosting
 
-Cloudflare (decided, Free plan): website on Workers via OpenNext (`frontend/wrangler.jsonc`); API as a plain Worker (`backend/wrangler.jsonc`, `backend/cloudflare/api-worker.ts`) bundled with fastify-lite (`backend/cloudflare/lite`, aliased in place of `fastify` and `@fastify/*`); photos in R2 (`STORAGE_PROVIDER=r2`); database on Neon Postgres (pooled string for the Worker). The owner accepted PBKDF2 (25k rounds) instead of Argon2id and browser-side image resizing to fit the 10 ms CPU limit (see `docs/SECURITY.md`, "Accepted risks"). Paid alternatives: the Node API in a Container (`backend/wrangler.container.jsonc`) or on Render (`render.yaml`). Steps: `docs/DEPLOYMENT_CLOUDFLARE.md`. Vercel + Render remains documented as an alternative.
+Cloudflare only (decided, Free plan): website on Workers via OpenNext (`frontend/wrangler.jsonc`); API as a plain Worker (`backend/wrangler.jsonc`, `backend/cloudflare/api-worker.ts`) bundled with fastify-lite (`backend/cloudflare/lite`, aliased in place of `fastify` and `@fastify/*`); database in **D1** (binding `DB`, migrations in `backend/migrations`); photos in R2 (`STORAGE_PROVIDER=r2`). The owner accepted PBKDF2 (25k rounds) instead of Argon2id and browser-side image resizing to fit the 10 ms CPU limit (see `docs/SECURITY.md`, "Accepted risks"). **D1 has no transactions:** never rely on `prisma.$transaction` for correctness (see `backend/README.md`, "Database changes"). Steps: `docs/DEPLOYMENT.md`.

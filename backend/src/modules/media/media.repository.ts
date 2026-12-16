@@ -17,18 +17,21 @@ export function createMediaRepository(prisma: PrismaClient) {
     categoryExists: async (id: string) => (await prisma.category.count({ where: { id } })) > 0,
     itemExists: async (id: string) => (await prisma.productItem.count({ where: { id } })) > 0,
 
-    /** Creates the asset and, when given, attaches it at the end of a gallery (one transaction). */
+    /**
+     * Creates the asset and, when given, attaches it at the end of a gallery. D1 has no transactions, so if
+     * attaching fails the new asset row is removed again before the error is passed on.
+     */
     async create(data: NewAsset, attach: { categoryId?: string; itemId?: string }) {
-      return prisma.$transaction(async (tx) => {
-        const asset = await tx.mediaAsset.create({
-          data: { ...data, variants: data.variants as never },
-        });
+      const asset = await prisma.mediaAsset.create({
+        data: { ...data, variants: data.variants as never },
+      });
+      try {
         if (attach.categoryId) {
-          const max = await tx.categoryMedia.aggregate({
+          const max = await prisma.categoryMedia.aggregate({
             where: { categoryId: attach.categoryId },
             _max: { sortOrder: true },
           });
-          await tx.categoryMedia.create({
+          await prisma.categoryMedia.create({
             data: {
               categoryId: attach.categoryId,
               mediaId: asset.id,
@@ -37,11 +40,11 @@ export function createMediaRepository(prisma: PrismaClient) {
           });
         }
         if (attach.itemId) {
-          const max = await tx.itemMedia.aggregate({
+          const max = await prisma.itemMedia.aggregate({
             where: { itemId: attach.itemId },
             _max: { sortOrder: true },
           });
-          await tx.itemMedia.create({
+          await prisma.itemMedia.create({
             data: {
               itemId: attach.itemId,
               mediaId: asset.id,
@@ -49,8 +52,12 @@ export function createMediaRepository(prisma: PrismaClient) {
             },
           });
         }
-        return asset;
-      });
+      } catch (err) {
+        // Gallery links cascade with the asset.
+        await prisma.mediaAsset.delete({ where: { id: asset.id } }).catch(() => undefined);
+        throw err;
+      }
+      return asset;
     },
 
     findById: (id: string) => prisma.mediaAsset.findUnique({ where: { id } }),
@@ -58,7 +65,7 @@ export function createMediaRepository(prisma: PrismaClient) {
       prisma.mediaAsset.update({ where: { id }, data: { alt } }),
 
     async list(where: Prisma.MediaAssetWhereInput, skip: number, take: number) {
-      const [rows, total] = await prisma.$transaction([
+      const [rows, total] = await Promise.all([
         prisma.mediaAsset.findMany({
           where,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],

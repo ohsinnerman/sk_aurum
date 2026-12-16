@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { sql } from "./db";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -11,7 +12,6 @@ import { deflateSync } from "node:zlib";
 test.skip(!process.env.ADMIN_E2E, "Needs the real API: use playwright.admin.config.ts");
 
 const root = resolve(__dirname, "../../..");
-const DB = process.env.DATABASE_URL ?? "postgresql://postgres@localhost:5432/skaurum";
 const unique = randomBytes(4).toString("hex");
 const EMAIL = `e2e-${unique}@example.com`;
 const PASSWORD = `E2e-${randomBytes(6).toString("hex")}-Aa1!`;
@@ -66,9 +66,7 @@ test.beforeAll(() => {
 
 test.afterAll(() => {
   // Refresh tokens cascade. Audit rows keep the e-mail text only.
-  execFileSync("psql", [DB, "-c", `DELETE FROM "AdminUser" WHERE email = '${EMAIL}'`], {
-    stdio: "pipe",
-  });
+  sql(`DELETE FROM "AdminUser" WHERE email = '${EMAIL}'`);
 });
 
 test("login, edit tagline, upload image, publish, log out", async ({ page }) => {

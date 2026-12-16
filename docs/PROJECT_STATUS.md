@@ -18,20 +18,20 @@ Last updated: 2026-12-16, at release `v0.1.0`. Read this first when resuming in 
 | 5-6   | Backend: Fastify, Prisma 7, public + admin API, auth, media pipeline, retention                                           | 389 tests, ~98% line coverage                               |
 | 7     | Admin panel, same-origin `/api/v1` rewrite, `/api/revalidate`                                                             | admin e2e against the real API                              |
 | 8     | axe on every page, keyboard, SEO, CSP, real-API integration, Lighthouse, full CI                                          | Lighthouse mobile: Perf 93-99, A11y 96-100, BP 100, SEO 100 |
-| 9     | README and all docs, `render.yaml`, `scripts/smoke.sh`                                                                    | smoke script 19/19 locally                                  |
+| 9     | README and all docs, `scripts/smoke.sh`                                                                                   | smoke script 19/19 locally                                  |
 | fixes | Proxy-trust rate-limit bypass (hop count), intermittent hydration #418 (explicit `<head>` removed), CI integration config | regression tests; 15 clean cold starts                      |
 
 ## Not done / waiting on someone
 
-- **Deployment** (Phase 10): not deployed. Steps in `docs/DEPLOYMENT.md` (site on Vercel, API on Render, Neon Postgres, Cloudinary, Resend). Needs the owner's accounts.
-- **Backend on Vercel**: requested then paused by the client. Spec `docs/agent-specs/B3-vercel-backend.md`; partial, unreviewed work on branch `wip/vercel-backend` (not on `main`).
+- **Deployment** (Phase 10): not deployed. Everything runs on Cloudflare (Free plan): site and API Workers, D1 database, R2 photos; Resend for mail. Steps in `docs/DEPLOYMENT.md`. Needs the owner's accounts.
+- **Backend on Vercel**: dropped (the API runs on Cloudflare Workers). Branch `wip/vercel-backend` is obsolete.
 - **Client assets**: `docs/CLIENT_ASSETS_NEEDED.md` (logo, product photos, socials, founder photo and bio, address/GST/CIN after incorporation, lawyer review of the privacy policy draft).
-- **Open questions from the client**: Neon vs Supabase (either works; Supabase Storage would need a small storage adapter).
-- **Known limits**: captcha not wired (`CAPTCHA_PROVIDER` reserved); in-memory rate limits; crop-before-upload not built; the Dockerfile has never been built (no Docker in the build environment), so the first Render build is its first test.
+- **Database**: Cloudflare D1, as the employer requested (Neon/Postgres support removed).
+- **Known limits**: captcha not wired (`CAPTCHA_PROVIDER` reserved); rate limits are in memory per Worker instance; crop-before-upload not built; D1 has no transactions (the code is written for it); PBKDF2 instead of Argon2id (accepted, see `docs/SECURITY.md`).
 - **Dependabot PRs** bumping GitHub Actions versions are open and unreviewed.
 
 ## How to resume
 
-1. Pull `main`. For local work: Postgres at `postgresql://postgres@localhost:5432` (dbs `skaurum`, `skaurum_test`); see `docs/AGENT_HANDOFF.md`.
+1. Pull `main`. For local work: `pnpm --filter backend db:migrate && pnpm --filter backend db:seed` (SQLite file, no server); see `docs/AGENT_HANDOFF.md`.
 2. Verify: `pnpm --filter backend lint typecheck`, `DATABASE_URL_TEST=... pnpm --filter backend test:coverage`, `pnpm --filter frontend lint typecheck test build`, `pnpm format:check`.
-3. To continue the Vercel backend: relaunch a code writer with `docs/agent-specs/B3-vercel-backend.md` in resume mode from branch `wip/vercel-backend`.
+3. Deployment: `docs/DEPLOYMENT.md` (the owner deploys).

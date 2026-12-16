@@ -65,7 +65,8 @@ export function createCategoriesRepository(prisma: PrismaClient) {
       return rows.map((r) => r.id);
     },
     async setOrder(ids: string[]): Promise<void> {
-      await prisma.$transaction(
+      // Separate updates (D1 has no transactions); saving the order again repairs a partial failure.
+      await Promise.all(
         ids.map((id, index) =>
           prisma.category.update({ where: { id }, data: { sortOrder: index + 1 } }),
         ),
@@ -80,7 +81,8 @@ export function createCategoriesRepository(prisma: PrismaClient) {
       return rows.map((r) => r.mediaId);
     },
     async setGalleryOrder(categoryId: string, ids: string[]): Promise<void> {
-      await prisma.$transaction(
+      // Separate updates (D1 has no transactions); saving the order again repairs a partial failure.
+      await Promise.all(
         ids.map((mediaId, index) =>
           prisma.categoryMedia.update({
             where: { categoryId_mediaId: { categoryId, mediaId } },

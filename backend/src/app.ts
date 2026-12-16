@@ -25,7 +25,7 @@ import "./types/fastify.js";
 
 export interface AppDeps {
   env: Env;
-  /** Created by the entry point: Node (src/db-node.ts) or the Cloudflare Worker (prisma-workers client). */
+  /** Created by the entry point: Node (src/db/node.ts) or the Cloudflare Worker (prisma-workers client). */
   prisma: PrismaClient;
   /** Disconnect `prisma` when the app closes. */
   ownsPrisma?: boolean;

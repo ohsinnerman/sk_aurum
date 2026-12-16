@@ -36,7 +36,7 @@ export async function createAdminAccount(
   }
   const passwordHash = await hashPassword(input.password);
   if (existing) {
-    await prisma.$transaction([
+    await Promise.all([
       prisma.adminUser.update({
         where: { id: existing.id },
         data: { passwordHash, failedAttempts: 0, lockedUntil: null },

@@ -12,6 +12,12 @@ coverage/
 .DS_Store
 *.log
 /backend/uploads/
+# Local SQLite databases (dev server, e2e)
+/backend/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 /backend/src/generated/
 /frontend/test-results/
 /frontend/playwright-report/
