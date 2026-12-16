@@ -25,6 +25,7 @@ export function createStorage(env: Env): StorageProvider {
       secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "",
       bucket: env.R2_BUCKET ?? "",
       publicBaseUrl: env.R2_PUBLIC_BASE_URL ?? "",
+      endpoint: env.R2_ENDPOINT,
     });
   }
   return new LocalStorage(env.UPLOAD_DIR, env.PUBLIC_UPLOAD_BASE_URL);

@@ -27,7 +27,8 @@ export class CloudinaryStorage implements StorageProvider {
   private readonly folder: string;
 
   constructor(private readonly opts: CloudinaryOptions) {
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    // Wrapped: Workers throw "Illegal invocation" when the global fetch is called as a method of another object.
+    this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
     this.now = opts.nowSeconds ?? (() => Math.floor(Date.now() / 1000));
     this.folder = opts.folder ?? "sk-aurum";
   }

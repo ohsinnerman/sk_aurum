@@ -69,6 +69,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter backend db:migrate:deploy
       - run: pnpm --filter backend test:coverage
+      # Same suite against fastify-lite, the eval-free Fastify subset the API Worker is bundled with.
+      - run: pnpm --filter backend test:lite
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -107,6 +109,10 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://localhost:4000
       - run: pnpm --filter frontend exec wrangler deploy --dry-run --outdir .wrangler/dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
+      # API Worker bundle (fastify-lite aliases, Prisma workerd client); must stay under the Free plan's 3 MB gzip limit.
+      - run: pnpm --filter backend cf:build
         env:
           WRANGLER_SEND_METRICS: "false"
 

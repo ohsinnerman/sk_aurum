@@ -22,7 +22,7 @@ Screenshots are not captured yet. Add them under `docs/img/` and link them here:
 | Admin UI | Same Next.js app under `/admin`, TanStack Query, React Hook Form, Zod              | One deploy, light theme, mobile usable                                     |
 | API      | Fastify 5, Zod schemas (`fastify-type-provider-zod`), OpenAPI at `/docs`           | Schema-first: validation, types and docs come from one definition          |
 | Database | PostgreSQL 16, Prisma 7 with `@prisma/adapter-pg`                                  | Boring and proven; Neon free tier fits the budget                          |
-| Auth     | Argon2id, JWT access cookie, rotating refresh cookie, double-submit CSRF           | Admin only; no customer accounts in phase 1                                |
+| Auth     | PBKDF2-SHA256, JWT access cookie, rotating refresh cookie, double-submit CSRF      | Admin only; no customer accounts in phase 1                                |
 | Media    | Sharp re-encode, EXIF stripped, 640/1280/2400px variants; local disk or Cloudinary | Safe uploads; Cloudinary because free hosts have no persistent disk        |
 | Mail     | Console (dev), Resend or SMTP via Nodemailer                                       | Behind a `Mailer` interface; a mail failure never loses an enquiry         |
 | Tests    | Vitest, Playwright, axe, Lighthouse CI                                             | See [docs/TESTING.md](docs/TESTING.md)                                     |
@@ -158,7 +158,7 @@ sk_aurum/
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                   | How the pieces fit, data flows, and why each decision was made                |
 | [docs/API.md](docs/API.md)                                                     | Every endpoint (generated), plus the live `/docs` page on the API             |
-| [docs/DEPLOYMENT_CLOUDFLARE.md](docs/DEPLOYMENT_CLOUDFLARE.md)                 | Cloudflare (recommended): Workers, Container API, R2, D1, Neon                |
+| [docs/DEPLOYMENT_CLOUDFLARE.md](docs/DEPLOYMENT_CLOUDFLARE.md)                 | Cloudflare (recommended, Free plan): site and API Workers, R2, D1, Neon       |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                                       | Alternative: Vercel, Render, Neon, Cloudinary, domain, rollback, manual steps |
 | [docs/SECURITY.md](docs/SECURITY.md)                                           | Threat model, controls, privacy and retention                                 |
 | [docs/TESTING.md](docs/TESTING.md)                                             | Every test suite and how to run it                                            |

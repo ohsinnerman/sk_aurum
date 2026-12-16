@@ -24,7 +24,7 @@ Scope: the Next.js site, the Fastify API, PostgreSQL, Cloudinary and the mail pr
 
 | Threat                                            | Control                                                                                                                                                                                                                                                                                                                      |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Password guessing and credential stuffing         | Argon2id hashing (19 MiB, 2 passes); lockout after 5 failures for 15 minutes per account; login limited to 5 attempts per 15 minutes per IP and email; identical error and timing for unknown, locked and wrong-password cases                                                                                               |
+| Password guessing and credential stuffing         | PBKDF2-SHA256 hashing (25,000 rounds, 16-byte salt; see "Accepted risks"); lockout after 5 failures for 15 minutes per account; login limited to 5 attempts per 15 minutes per IP and email; identical error and timing for unknown, locked and wrong-password cases                                                         |
 | Stolen or replayed session                        | 15-minute JWT in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie; refresh token rotated on every use and stored only as a hash; reuse of a spent refresh token revokes the whole session family; logout revokes server-side                                                                                                   |
 | Cross-site request forgery                        | `SameSite=Lax` cookies plus a double-submit CSRF token bound to the session; login, refresh and logout also reject any `Origin` not in `CORS_ORIGINS`                                                                                                                                                                        |
 | Cross-site scripting (stored or reflected)        | All free text is stripped of HTML before it is stored; Markdown is rendered by a small built-in parser that never interprets raw HTML and only allows `http(s)`, `mailto`, `tel` and site-relative links; React escapes output; Content Security Policy headers (see below); API returns JSON only with `default-src 'none'` |
@@ -47,6 +47,9 @@ Scope: the Next.js site, the Fastify API, PostgreSQL, Cloudinary and the mail pr
 - **Access token:** a signed JWT (HS256, issuer and audience checked) in cookie `ska_at`, valid for `ACCESS_TOKEN_TTL` (15 minutes), carrying the user id, role and session id.
 - **Refresh token:** 32 random bytes in cookie `ska_rt`, scoped to path `/api/v1/admin/auth`, valid `REFRESH_TOKEN_TTL_DAYS` (7). Only its SHA-256 is stored. Each refresh issues a new token and revokes the old one; presenting a revoked token revokes the whole family (it means a copy was stolen).
 - **Cookies** are `HttpOnly` (except the CSRF cookie, which the UI must read), `SameSite=Lax`, and `Secure` when `COOKIE_SECURE=true`, which production requires. Because the site and API are on different domains, the admin UI reaches the API through a same-origin rewrite so these first-party cookies are actually sent (see [ARCHITECTURE.md](ARCHITECTURE.md), ADR 3).
+- **Password hashing** is PBKDF2-SHA256 through WebCrypto, 25,000 rounds with a 16-byte random salt, stored as
+  `pbkdf2-sha256$<rounds>$<salt>$<hash>` and compared in constant time. The round count is stored per hash, so it can be
+  raised later without resetting passwords (old hashes keep verifying).
 - **No 2FA yet.** Time-based one-time passwords were a stretch goal in the brief and are not built; use a long unique password. Listed in [ROADMAP.md](ROADMAP.md).
 
 ## CSRF
@@ -61,14 +64,21 @@ State-changing admin requests need the `x-csrf-token` header to equal the `ska_c
 | `POST /enquiries`, `/careers/interest` | 5 per hour       | client IP            |
 | `POST /admin/auth/login`               | 5 per 15 minutes | client IP plus email |
 
-Counters are held in memory: they reset on restart and are not shared between instances (one instance is the supported setup; a second would need a shared store). The client IP depends on `TRUST_PROXY`, which is set to the number of proxies in front of the API (see [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-setting)). With a count that matches the real chain, a caller's made-up `X-Forwarded-For` entries are ignored. With `true` (refused in production), a caller can choose the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
+Counters are held in memory: they reset on restart and are not shared between instances (on Cloudflare Workers each
+Worker instance counts separately, so a spread-out attacker gets somewhat more attempts; the per-account lockout lives in
+the database and is global) . On a Node host one instance is the supported setup; a second would need a shared store. On Workers the client IP is
+Cloudflare's `CF-Connecting-IP`, which clients cannot forge. On Node the client IP depends on `TRUST_PROXY`, which is set to the number of proxies in front of the API (see [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-setting)). With a count that matches the real chain, a caller's made-up `X-Forwarded-For` entries are ignored. With `true` (refused in production), a caller can choose the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
 
 ## Upload pipeline
 
 1. Only the admin can upload, with CSRF. Single file, 5 MB maximum, multipart limits on fields and parts.
 2. The first bytes decide the type (JPEG, PNG, WebP, AVIF). A renamed `.exe` or an HTML file with an image extension gets 415.
-3. Sharp decodes it (input capped at 64 megapixels), auto-rotates, **drops all metadata including EXIF and GPS**, and re-encodes to WebP at most 2400 px on the long edge, plus 640 and 1280 px variants and a tiny blur placeholder.
-4. It is stored under a random name through the `StorageProvider` (local disk in development, Cloudinary in production).
+3. On Node, sharp decodes it (input capped at 64 megapixels), auto-rotates, **drops all metadata including EXIF and GPS**, and re-encodes to WebP at most 2400 px on the long edge, plus 640 and 1280 px variants and a tiny blur placeholder.
+   On Cloudflare Workers (no native code) the file is parsed rather than decoded: dimensions are read from the headers
+   (64-megapixel cap), **EXIF, XMP, comments and text chunks are removed** from JPEG, PNG and WebP, and the image is
+   stored in its own format without resizing; AVIF is refused (415). The admin panel already rotates, shrinks and
+   re-encodes photos in the browser before upload (`frontend/src/lib/admin/image-prep.ts`).
+4. It is stored under a random name through the `StorageProvider` (local disk in development; R2 or Cloudinary in production).
 5. Alt text is mandatory and stored with the asset.
 6. Deleting an asset removes the row and the stored files.
 
@@ -116,7 +126,7 @@ Decisions and trade-offs:
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | Enquiry          | name, email, optional phone, message, chosen category, consent-to-acknowledge flag, status, mail-failure flag, user agent, **IP hash**, time | To answer the enquiry and spot abuse               |
 | Careers interest | name, email, role of interest, message, optional résumé link, IP hash, time                                                                  | To follow up on interest in working with the brand |
-| Admin users      | email, Argon2id password hash, role, failed-attempt counter, lock time                                                                       | Authentication                                     |
+| Admin users      | email, PBKDF2-SHA256 password hash, role, failed-attempt counter, lock time                                                                  | Authentication                                     |
 | Sessions         | hashed refresh token, family id, expiry, user agent, IP hash                                                                                 | Rotation and theft detection                       |
 | Audit log        | who (id, email), what action, which record, a change summary, time                                                                           | Accountability for admin changes                   |
 
@@ -132,6 +142,16 @@ Decisions and trade-offs:
 - Run `pnpm audit` before each release and read the result; it needs network access to the registry and its findings should be judged, not blindly "fixed" (many are in dev-only tooling).
 - Versions that must not float (Prisma, TypeScript, Playwright) are pinned and explained in [AGENT_HANDOFF.md](AGENT_HANDOFF.md).
 - The lockfile is committed and CI installs with `--frozen-lockfile`.
+
+## Accepted risks
+
+- **PBKDF2 with 25,000 rounds instead of Argon2id** (decided with the owner so the API can run on the Cloudflare
+  Workers Free plan, which allows 10 ms of CPU per request). Against online guessing nothing changes: the 5-failure
+  account lockout and the login rate limit apply as before. The difference only matters if the database were stolen:
+  a weak password would then be cheaper to crack offline than with Argon2id. Mitigation: admin passwords must be long
+  and unique (16+ characters recommended; 12 is the enforced minimum), there are only one or two admin accounts, and
+  the round count can be raised (stored per hash) if the API moves to a paid plan or a Node host.
+- **Per-instance rate limits on Workers** (see Rate limits).
 
 ## What is not covered yet
 

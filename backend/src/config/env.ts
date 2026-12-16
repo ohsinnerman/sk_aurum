@@ -121,6 +121,8 @@ const schema = z.object({
   R2_SECRET_ACCESS_KEY: optionalString,
   R2_BUCKET: optionalString,
   R2_PUBLIC_BASE_URL: optionalString,
+  /** Optional S3 endpoint override (local testing against an S3-compatible server). Default: R2 for the account. */
+  R2_ENDPOINT: optionalString,
 
   FRONTEND_REVALIDATE_URL: z.string().url().default("http://localhost:3000/api/revalidate"),
   REVALIDATE_SECRET: z.string().min(1, "REVALIDATE_SECRET is required"),

@@ -169,7 +169,7 @@ sequenceDiagram
 
   B->>S: POST /api/v1/admin/auth/login
   S->>A: rewrite (Origin header preserved)
-  A->>A: origin in CORS_ORIGINS? lockout? Argon2id verify
+  A->>A: origin in CORS_ORIGINS? lockout? PBKDF2 verify
   A-->>B: Set-Cookie ska_at (JWT 15 min, HttpOnly)<br/>ska_rt (refresh, HttpOnly, path /api/v1/admin/auth)<br/>ska_csrf (readable)
   B->>S: PUT /api/v1/admin/content/about.body<br/>cookies + x-csrf-token = ska_csrf
   S->>A: rewrite

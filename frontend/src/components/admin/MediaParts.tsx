@@ -23,7 +23,8 @@ export function thumbOf(m: AdminMedia): string {
 
 /**
  * Drag-and-drop zone and file picker. Alt text is required before the Upload button works; type and size are
- * checked here as well as on the server. (Cropping before upload is not implemented: see the F3 report.)
+ * checked here as well as on the server. Before sending, the photo is rotated upright, scaled to 2400 px at most and
+ * re-encoded in the browser (lib/admin/image-prep.ts). Cropping is not implemented.
  */
 export function MediaUploader({
   categoryId,

@@ -9,6 +9,7 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import { adminRequest, apiData, apiList } from "./api";
+import { prepareImage } from "./image-prep";
 import type {
   AdminCategory,
   AdminEnquiry,
@@ -235,13 +236,15 @@ export interface UploadInput {
 export function useUploadMedia() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (v: UploadInput) => {
+    mutationFn: async (v: UploadInput) => {
+      // Rotate, shrink to 2400 px and re-encode in the browser (the Workers API stores images as sent).
+      const file = await prepareImage(v.file);
       const form = new FormData();
       // Text fields first so a streaming server sees them before the file part.
       form.append("alt", v.alt);
       if (v.categoryId) form.append("categoryId", v.categoryId);
       if (v.itemId) form.append("itemId", v.itemId);
-      form.append("file", v.file, v.file.name);
+      form.append("file", file, file.name);
       return apiData<AdminMedia>("/admin/media", { method: "POST", body: form });
     },
     onSuccess: () => invalidate(keys.media, keys.categories, keys.items),

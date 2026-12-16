@@ -1,34 +1,38 @@
-// Cloudflare Worker + Container for the SK AURUM API. Deploy: pnpm --filter backend cf:deploy (needs Docker running
-// locally: wrangler builds backend/Dockerfile and pushes the image to Cloudflare). Requires the Workers Paid plan.
-// Secrets (never put them here): see docs/DEPLOYMENT.md, "wrangler secret put <NAME>" for each.
+// SK AURUM API as a plain Cloudflare Worker: runs on the Workers Free plan (cloudflare/api-worker.ts).
+// Deploy: pnpm --filter backend cf:deploy. Local: pnpm --filter backend cf:dev (reads backend/.dev.vars).
+// Secrets (never put them here): see docs/DEPLOYMENT_CLOUDFLARE.md, "wrangler secret put <NAME>" for each.
+// Paid-plan alternative with the full Node server in a container: wrangler.container.jsonc.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sk-aurum-api",
-  "main": "cloudflare/worker.ts",
+  "main": "cloudflare/api-worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "containers": [
-    {
-      "class_name": "ApiContainer",
-      // Built from the repository root (pnpm workspace + lockfile live there).
-      "image": "./Dockerfile",
-      "image_build_context": "..",
-      "instance_type": "basic",
-      "max_instances": 1,
-    },
-  ],
-  "durable_objects": {
-    "bindings": [{ "name": "API", "class_name": "ApiContainer" }],
+  // Fastify and its plugins compile code at runtime, which Workers forbid: bundle the eval-free
+  // stand-ins instead (cloudflare/lite, tested against the whole suite by `pnpm test:lite`).
+  "alias": {
+    "fastify": "./cloudflare/lite/fastify.ts",
+    "@fastify/cookie": "./cloudflare/lite/cookie.ts",
+    "@fastify/cors": "./cloudflare/lite/cors.ts",
+    "@fastify/helmet": "./cloudflare/lite/helmet.ts",
+    "@fastify/rate-limit": "./cloudflare/lite/rate-limit.ts",
+    "@fastify/multipart": "./cloudflare/lite/multipart.ts",
+    "@fastify/swagger": "./cloudflare/lite/noop.ts",
+    "@fastify/swagger-ui": "./cloudflare/lite/noop.ts",
+    "@fastify/static": "./cloudflare/lite/noop.ts",
+    "sharp": "./cloudflare/lite/sharp-stub.ts",
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApiContainer"] }],
-  // Daily at 02:17 UTC: wakes the API so the enquiry retention job runs.
+  // Optional connection pooling for Postgres. Create one with
+  //   wrangler hyperdrive create sk-aurum-db --connection-string="postgres://..."
+  // then uncomment and paste its id. Without it the Worker connects with DATABASE_URL.
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<hyperdrive id>" }],
+  // Daily at 02:17 UTC: enquiry retention (src/jobs/retention.ts).
   "triggers": { "crons": ["17 2 * * *"] },
-  // Non-secret settings, passed into the container.
+  // Non-secret settings.
   "vars": {
     "NODE_ENV": "production",
     "LOG_LEVEL": "info",
-    "TRUST_PROXY": "1",
     "COOKIE_SECURE": "true",
     "MAIL_PROVIDER": "resend",
     "STORAGE_PROVIDER": "r2",

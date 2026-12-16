@@ -88,11 +88,33 @@ const LEVELS: Record<string, number> = {
   silent: Infinity,
 };
 
-function serializeLogValue(value: unknown): unknown {
+/**
+ * Keys censored anywhere in a log object. Built from pino `redact.paths` by their last segment, so it is stricter
+ * than pino (a redacted key is redacted at every depth, not only at the listed path).
+ */
+type Redact = ReadonlySet<string>;
+
+function redactKeys(paths: unknown): Redact {
+  if (!Array.isArray(paths)) return new Set();
+  return new Set(
+    paths.map((p) => {
+      const last = String(p).split(/[.[]/).pop() ?? "";
+      return last.replace(/^["']|["']\]?$|\]$/g, "").toLowerCase();
+    }),
+  );
+}
+
+function serializeLogValue(value: unknown, redact: Redact, depth = 0): unknown {
   if (value instanceof Error) {
     return { type: value.name, message: value.message, stack: value.stack };
   }
-  return value;
+  if (!value || typeof value !== "object" || depth > 6) return value;
+  if (Array.isArray(value)) return value.map((v) => serializeLogValue(v, redact, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = redact.has(k.toLowerCase()) ? "[REDACTED]" : serializeLogValue(v, redact, depth + 1);
+  }
+  return out;
 }
 
 export interface LiteLogger {
@@ -107,7 +129,11 @@ export interface LiteLogger {
 }
 
 /** One JSON line per call, like pino. Only fields the app passes are written (never request headers). */
-export function createLogger(level = "info", bindings: Record<string, unknown> = {}): LiteLogger {
+export function createLogger(
+  level = "info",
+  bindings: Record<string, unknown> = {},
+  redact: Redact = new Set(),
+): LiteLogger {
   const min = LEVELS[level] ?? LEVELS.info;
   const write = (lvl: string) => {
     return (objOrMsg?: unknown, msg?: string) => {
@@ -115,9 +141,11 @@ export function createLogger(level = "info", bindings: Record<string, unknown> =
       const fields: Record<string, unknown> = {};
       let message = msg;
       if (typeof objOrMsg === "string") message = objOrMsg;
-      else if (objOrMsg instanceof Error) fields.err = serializeLogValue(objOrMsg);
+      else if (objOrMsg instanceof Error) fields.err = serializeLogValue(objOrMsg, redact);
       else if (objOrMsg && typeof objOrMsg === "object") {
-        for (const [k, v] of Object.entries(objOrMsg)) fields[k] = serializeLogValue(v);
+        for (const [k, v] of Object.entries(objOrMsg)) {
+          fields[k] = redact.has(k.toLowerCase()) ? "[REDACTED]" : serializeLogValue(v, redact);
+        }
       }
       const line = JSON.stringify({
         level: lvl,
@@ -138,7 +166,7 @@ export function createLogger(level = "info", bindings: Record<string, unknown> =
     warn: write("warn"),
     error: write("error"),
     fatal: write("fatal"),
-    child: (b) => createLogger(level, { ...bindings, ...b }),
+    child: (b) => createLogger(level, { ...bindings, ...b }, redact),
   };
 }
 
@@ -774,13 +802,11 @@ class Instance implements LiteInstance {
           const nf = instance.findNotFoundHandler();
           if (nf) await callHook(nf, instance, [req, reply]);
           else
-            reply
-              .code(404)
-              .send({
-                message: `Route ${raw.method}:${pathPart} not found`,
-                error: "Not Found",
-                statusCode: 404,
-              });
+            reply.code(404).send({
+              message: `Route ${raw.method}:${pathPart} not found`,
+              error: "Not Found",
+              statusCode: 404,
+            });
         }
       } else {
         await this.runRoute(route, instance, req, reply);
@@ -1147,7 +1173,10 @@ function defaultGenReqId(): string {
 }
 
 export default function Fastify(options: Record<string, any> = {}): LiteInstance {
-  const logOpts = options.logger as { level?: string } | boolean | undefined;
+  const logOpts = options.logger as
+    { level?: string; redact?: { paths?: string[] } | string[] } | boolean | undefined;
+  const redactOpt = typeof logOpts === "object" ? logOpts.redact : undefined;
+  const redact = redactKeys(Array.isArray(redactOpt) ? redactOpt : redactOpt?.paths);
   const level =
     typeof logOpts === "object" ? (logOpts.level ?? "info") : logOpts ? "info" : "silent";
   const instance = new Instance();
@@ -1160,7 +1189,7 @@ export default function Fastify(options: Record<string, any> = {}): LiteInstance
     trust: compileTrust(options.trustProxy),
     bodyLimit: (options.bodyLimit as number | undefined) ?? 1024 * 1024,
     genReqId: (options.genReqId as AnyFn | undefined) ?? defaultGenReqId,
-    log: createLogger(level),
+    log: createLogger(level, {}, redact),
   };
   const hooks = {} as Hooks;
   for (const name of HOOK_NAMES) hooks[name] = [];

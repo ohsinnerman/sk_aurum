@@ -29,7 +29,10 @@
     "prisma:generate": "prisma generate",
     "admin:create": "tsx src/cli/admin-create.ts",
     "cf:typecheck": "tsc -p cloudflare/tsconfig.json",
+    "cf:dev": "wrangler dev",
+    "cf:build": "wrangler deploy --dry-run --outdir .wrangler/dist",
     "cf:deploy": "wrangler deploy",
+    "cf:deploy:container": "wrangler deploy -c wrangler.container.jsonc",
     "job:retention": "tsx src/cli/retention.ts",
     "openapi:export": "tsx src/cli/openapi-export.ts",
     "fallback:export": "tsx scripts/fallback-export.ts"

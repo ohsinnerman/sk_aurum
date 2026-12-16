@@ -35,7 +35,8 @@ export class R2Storage implements StorageProvider {
       service: "s3",
       region: "auto",
     });
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    // Wrapped: Workers throw "Illegal invocation" when the global fetch is called as a method of another object.
+    this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
     this.endpoint = (opts.endpoint ?? `https://${opts.accountId}.r2.cloudflarestorage.com`).replace(
       /\/+$/,
       "",

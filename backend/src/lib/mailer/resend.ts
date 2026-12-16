@@ -12,7 +12,8 @@ export interface ResendOptions {
 export class ResendMailer implements Mailer {
   private readonly fetchImpl: typeof fetch;
   constructor(private readonly opts: ResendOptions) {
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    // Wrapped: Workers throw "Illegal invocation" when the global fetch is called as a method of another object.
+    this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
 
   async send(message: MailMessage): Promise<void> {
