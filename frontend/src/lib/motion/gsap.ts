@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
@@ -40,7 +41,7 @@ let registered = false;
 
 export function registerGsap(): typeof gsap {
   if (!registered && typeof window !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
     gsap.defaults({ ease: EASE.out });
     registered = true;
   }

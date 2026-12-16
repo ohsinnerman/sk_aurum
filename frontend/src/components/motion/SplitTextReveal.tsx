@@ -18,6 +18,9 @@ interface SplitTextRevealProps {
   /** Split into words (default) or characters. */
   by?: "word" | "char";
   className?: string;
+  /** Pass -1 on a page <h1> so route changes can move focus to it. */
+  tabIndex?: number;
+  id?: string;
 }
 
 /** Longest we wait for the preloader before revealing anyway (never leave text hidden). */
@@ -36,6 +39,8 @@ export function SplitTextReveal({
   delay = 0,
   by = "word",
   className,
+  tabIndex,
+  id,
 }: SplitTextRevealProps) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -86,7 +91,7 @@ export function SplitTextReveal({
   }, [reduced, ready, trigger, delay, by]);
 
   return (
-    <Component ref={ref} className={cn(className)}>
+    <Component ref={ref} className={cn(className)} tabIndex={tabIndex} id={id}>
       <span className="sr-only">{textOf(children)}</span>
       <span aria-hidden="true" data-split-visual="">
         {tokenize(children, by)}

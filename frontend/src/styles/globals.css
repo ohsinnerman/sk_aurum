@@ -321,3 +321,20 @@ h1[tabindex="-1"]:focus,
 main:focus {
   outline: none;
 }
+
+/* H8: a slow champagne sweep behind the closing headline. Ink text stays on a pale tint, so it is readable throughout. */
+@keyframes closing-sweep {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+
+/* The category page has its own sticky enquiry bar below 1024px, which already carries WhatsApp. */
+@media (max-width: 1023.98px) {
+  body:has([data-enquiry-bar]) [data-floating-whatsapp] {
+    display: none;
+  }
+}

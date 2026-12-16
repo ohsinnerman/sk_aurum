@@ -10,6 +10,8 @@ interface CategoryPlateProps {
   /** Defaults to the slug (iconKey equals slug in the contract). */
   iconKey?: string;
   className?: string;
+  /** Leave the centre icon out (a parent draws its own animated icon over the plate). */
+  hideIcon?: boolean;
 }
 
 /**
@@ -17,7 +19,13 @@ interface CategoryPlateProps {
  * noise and the category icon in thin deep-gold stroke. Deterministic per slug so each category always looks the same. Replaced by real photos
  * when the client supplies them.
  */
-export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateProps) {
+export function CategoryPlate({
+  slug,
+  name,
+  iconKey,
+  className,
+  hideIcon = false,
+}: CategoryPlateProps) {
   const uid = useId().replace(/:/g, "");
   const h = hashString(slug);
   const angle = 120 + (h % 120); // 120 to 239 degrees
@@ -54,9 +62,11 @@ export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateP
         <rect width="100%" height="100%" filter={`url(#plate-noise-${uid})`} />
       </svg>
       <div aria-hidden="true" className="absolute inset-3 border border-gold-500/70" />
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-        <Icon className="text-gold-700" width="30%" height="30%" strokeWidth={1.25} />
-      </div>
+      {hideIcon ? null : (
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+          <Icon className="text-gold-700" width="30%" height="30%" strokeWidth={1.25} />
+        </div>
+      )}
     </div>
   );
 }

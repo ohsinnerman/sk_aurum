@@ -7,6 +7,17 @@ import { ImageReveal } from "@/components/motion/ImageReveal";
 import { Marquee } from "@/components/motion/Marquee";
 import { ScrubbedParagraph } from "@/components/motion/ScrubbedParagraph";
 import { SplitTextReveal } from "@/components/motion/SplitTextReveal";
+import { HeroBackdrop } from "@/components/motion/HeroBackdrop";
+import { SignatureSVG } from "@/components/motion/SignatureSVG";
+import { Timeline } from "@/components/motion/Timeline";
+import { CareersInterestForm } from "@/components/forms/CareersInterestForm";
+import { ContactForm } from "@/components/forms/ContactForm";
+import { ValueCardGrid } from "@/components/sections/ValueCardGrid";
+import { CategoryPanel } from "@/components/ui/CategoryPanel";
+import { ContactTiles } from "@/components/ui/ContactTiles";
+import { Markdown } from "@/components/ui/Markdown";
+import { TableOfContents } from "@/components/ui/TableOfContents";
+import { Suspense } from "react";
 import { useSmoothScroll } from "@/components/motion/SmoothScrollProvider";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { CategoryPlate } from "@/components/ui/CategoryPlate";
@@ -178,6 +189,96 @@ export function ComponentsDemo() {
             <p className="mt-2 text-ink-500">Secondary text in ink-500.</p>
             <div className="mt-6 h-px bg-gold-500" />
           </div>
+        </div>
+      </Demo>
+
+      <Demo
+        name="HeroBackdrop"
+        note="Canvas light on white after first paint; static CSS gradient for reduced motion, low power and touch."
+      >
+        <div className="relative h-72 overflow-hidden border border-hairline bg-paper-50">
+          <HeroBackdrop />
+        </div>
+      </Demo>
+
+      <Demo
+        name="CategoryPanel"
+        note="Index, name, icon stroke-draw, parallax plate, 6 degree tilt."
+      >
+        <div className="h-[26rem] max-w-4xl">
+          <CategoryPanel
+            index={2}
+            category={{
+              id: "demo",
+              slug: "electronics",
+              name: "Electronics",
+              description: "Mobile phones, computers and electronic accessories.",
+              iconKey: "electronics",
+              sortOrder: 3,
+              seoTitle: null,
+              seoDescription: null,
+              coverImage: null,
+            }}
+          />
+        </div>
+      </Demo>
+
+      <Demo name="ValueCardGrid" note="Five pillars with icon draw-on and a gold line.">
+        <ValueCardGrid
+          items={[
+            "Quality products",
+            "Affordable pricing",
+            "A wide range",
+            "Customer-focused service",
+            "Trust and transparency",
+          ]}
+        />
+      </Demo>
+
+      <Demo name="Timeline" note="Scrubbed gold line; nodes ignite as it reaches them.">
+        <Timeline
+          steps={[
+            { title: "First aim", body: "We aim to do the first thing." },
+            { title: "Second aim", body: "We aim to do the second thing." },
+            { title: "Third aim", body: "We aim to do the third thing." },
+          ]}
+        />
+      </Demo>
+
+      <Demo name="SignatureSVG" note="Stroke-drawn founder signature.">
+        <SignatureSVG />
+      </Demo>
+
+      <Demo name="ContactTiles" note="Call, email, WhatsApp and form tiles.">
+        <ContactTiles />
+      </Demo>
+
+      <Demo
+        name="ContactForm and CareersInterestForm"
+        note="Floating labels, inline errors, honeypot, success state."
+      >
+        <div className="grid gap-16">
+          <Suspense fallback={null}>
+            <ContactForm
+              categories={categorySlugs.map((slug) => ({ slug, name: NAMES[slug] ?? slug }))}
+            />
+          </Suspense>
+          <CareersInterestForm />
+        </div>
+      </Demo>
+
+      <Demo
+        name="Markdown and TableOfContents"
+        note="Safe renderer with heading ids; TOC tracks the active section."
+      >
+        <div className="grid gap-8 lg:grid-cols-[14rem_1fr]">
+          <TableOfContents
+            items={[
+              { id: "one", text: "First" },
+              { id: "two", text: "Second" },
+            ]}
+          />
+          <Markdown source={"## First\n\nSome **text**.\n\n## Second\n\n- one\n- two"} />
         </div>
       </Demo>
 

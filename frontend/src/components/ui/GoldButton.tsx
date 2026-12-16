@@ -52,7 +52,7 @@ function Inner({
           sweep[variant],
         )}
       />
-      <span className="relative">{children}</span>
+      <span className="relative inline-flex items-center gap-2">{children}</span>
       {arrow ? (
         <ArrowUpRight aria-hidden="true" className="relative size-4" strokeWidth={1.5} />
       ) : null}
