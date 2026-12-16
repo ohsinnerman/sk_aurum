@@ -15,7 +15,7 @@ Last updated: 2026-12-16. Read this first when resuming in a new session.
 | 2-3 | Frontend foundation + core motion components, then retheme to all white | 116 tests, build passes |
 
 ## In progress when this file was written (unfinished, NOT on `main`)
-Snapshot pushed to branch `wip/f2-b2-snapshot` (may be partial or failing; review before using).
+Snapshot on branch `wip/f2-b2-snapshot`. Full relaunch prompts: `docs/agent-specs/` (see its README).
 
 ### B2: backend features (brief Phase 6)
 Owns `backend/` plus `frontend/src/content/fallback.json`. Scope:
