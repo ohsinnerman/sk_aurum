@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { EnvError, loadEnv } from "./config/env.js";
+import { startRetentionSchedule } from "./jobs/retention.js";
 
 // Local development convenience: load backend/.env when present. Real deployments use real env.
 try {
@@ -36,6 +37,7 @@ process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 try {
   await app.listen({ port: env.PORT, host: env.HOST });
+  startRetentionSchedule(app);
 } catch (err) {
   app.log.error({ err }, "failed to start");
   process.exit(1);

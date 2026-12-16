@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import type { FastifyInstance } from "fastify";
 import type { LightMyRequestResponse } from "fastify";
@@ -23,7 +25,7 @@ export function testEnv(overrides: Record<string, string | undefined> = {}): Env
     CSRF_SECRET: "test-csrf-secret-test-csrf-secret-000003",
     IP_HASH_SALT: "test-ip-salt",
     REVALIDATE_SECRET: "test-revalidate-secret-test-reval-0004",
-    UPLOAD_DIR: "./uploads-test",
+    UPLOAD_DIR: path.join(os.tmpdir(), "skaurum-test-uploads"),
     ...overrides,
   });
 }
@@ -99,4 +101,10 @@ export interface ErrorBody {
 /** Typed access to an error envelope. */
 export function errBody(res: LightMyRequestResponse): ErrorBody {
   return res.json<ErrorBody>();
+}
+
+/** Loads the approved copy, six categories and site settings into the test database. */
+export async function seedTestData(prisma: PrismaClient): Promise<void> {
+  const { runSeed } = await import("../../prisma/seed.js");
+  await runSeed(prisma);
 }

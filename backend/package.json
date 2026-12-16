@@ -26,7 +26,10 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset",
     "prisma:generate": "prisma generate",
-    "admin:create": "tsx src/cli/admin-create.ts"
+    "admin:create": "tsx src/cli/admin-create.ts",
+    "job:retention": "tsx src/cli/retention.ts",
+    "openapi:export": "tsx src/cli/openapi-export.ts",
+    "fallback:export": "tsx scripts/fallback-export.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
@@ -34,6 +37,7 @@
     "@fastify/helmet": "^13.2.1",
     "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@prisma/adapter-pg": "7.10.1",
@@ -42,6 +46,7 @@
     "fastify": "^5.12.10",
     "fastify-plugin": "^5.1.0",
     "fastify-type-provider-zod": "^7.0.0",
+    "jose": "^6.3.1",
     "lru-cache": "^11.6.0",
     "nodemailer": "^7.0.0",
     "pg": "^8.23.1",

@@ -68,15 +68,15 @@ export const contentBlocks: Record<string, unknown> = {
   "futurePlans.steps": [
     {
       title: "E-commerce platform",
-      body: "We aim to establish a comprehensive e-commerce platform for our customers.",
+      body: "We aim to establish a comprehensive e-commerce platform.",
     },
     {
       title: "Expanded product range",
-      body: "We aim to expand our product range across more categories.",
+      body: "We aim to expand our product range.",
     },
     {
       title: "Employment opportunities",
-      body: "We aim to create employment opportunities as the brand grows.",
+      body: "We aim to create employment opportunities.",
     },
     {
       title: "Nationwide reach",
@@ -85,7 +85,7 @@ export const contentBlocks: Record<string, unknown> = {
   ],
   "closing.headline": "One Brand. Endless Possibilities.",
   "founder.bio":
-    "SK AURUM is an emerging Indian consumer products brand founded by Sumanth Kumar M. The brand is built around quality products, affordable prices and customer satisfaction for customers across India.",
+    "Sumanth Kumar M founded SK AURUM, an emerging Indian consumer products brand. The aim is to bring a wide variety of quality products together under one trusted brand, with a focus on affordability, customer satisfaction and innovation.",
   "careers.intro":
     "SK AURUM is an emerging Indian consumer products brand. If you would like to be part of our journey, tell us about yourself and the kind of role you are interested in.",
   "careers.emptyState": "Current openings will be announced here.",
@@ -100,6 +100,8 @@ export interface SeedCategory {
   iconKey: string;
   sortOrder: number;
   isPublished: boolean;
+  seoTitle: string;
+  seoDescription: string;
 }
 
 export const categories: SeedCategory[] = [
@@ -133,7 +135,14 @@ export const categories: SeedCategory[] = [
     name: "Fashion & Lifestyle",
     description: "Clothing, footwear, accessories and more.",
   },
-].map((c, i) => ({ ...c, iconKey: c.slug, sortOrder: i + 1, isPublished: true }));
+].map((c, i) => ({
+  ...c,
+  iconKey: c.slug,
+  sortOrder: i + 1,
+  isPublished: true,
+  seoTitle: `${c.name} | SK AURUM`,
+  seoDescription: `${c.description} Explore the ${c.name} category from SK AURUM and enquire by phone, email or WhatsApp.`,
+}));
 
 export const siteSettings = {
   phone: "+91 9380658749",

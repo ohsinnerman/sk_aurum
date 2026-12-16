@@ -28,6 +28,7 @@ export default tseslint.config(
       "*.config.js",
       "prisma/seed.ts",
       "src/cli/**",
+      "scripts/**",
       "src/lib/mailer/console.ts",
     ],
     rules: { "no-console": "off" },

@@ -7,6 +7,7 @@ import {
 } from "fastify-type-provider-zod";
 import type { Env } from "./config/env.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
+import { ResponseCache } from "./lib/cache.js";
 import { systemClock, type Clock } from "./lib/clock.js";
 import { buildLoggerOptions } from "./lib/logger.js";
 import { createMailer, type Mailer } from "./lib/mailer/index.js";
@@ -17,6 +18,7 @@ import { rateLimitPlugin, type LimitSpec } from "./plugins/rate-limit.js";
 import { genReqId, requestIdPlugin } from "./plugins/request-id.js";
 import { securityPlugin } from "./plugins/security.js";
 import { swaggerPlugin } from "./plugins/swagger.js";
+import { uploadsPlugin } from "./plugins/uploads.js";
 import { API_PREFIX, apiV1 } from "./routes.js";
 import "./types/fastify.js";
 
@@ -52,6 +54,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.decorate("clock", deps.clock ?? systemClock);
   app.decorate("mailer", deps.mailer ?? createMailer(env, app.log));
   app.decorate("storage", deps.storage ?? createStorage(env));
+  app.decorate("cache", new ResponseCache());
+  app.decorateRequest("admin", null);
 
   await app.register(requestIdPlugin);
   await app.register(errorHandlerPlugin({ exposeInternals: env.NODE_ENV === "development" }));
@@ -63,6 +67,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(rateLimitPlugin, { global: deps.globalRateLimit });
   await app.register(cookie);
   await app.register(swaggerPlugin);
+  if (env.STORAGE_PROVIDER === "local") await app.register(uploadsPlugin, { dir: env.UPLOAD_DIR });
   await app.register(apiV1, { prefix: API_PREFIX });
 
   for (const plugin of deps.extraPlugins ?? []) await app.register(plugin);
