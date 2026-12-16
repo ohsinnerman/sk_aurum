@@ -15,21 +15,27 @@ services:
       timeout: 5s
       retries: 10
 
-  # The Dockerfile is added in Phase 5. Start with: docker compose --profile full up
+  # Start everything with: docker compose --profile full up --build
+  # Copy .env.example to .env first. The build context is the repository root (pnpm workspace).
   api:
     profiles: ["full"]
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: backend/Dockerfile
     env_file:
       - .env
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/skaurum
+      HOST: 0.0.0.0
+      UPLOAD_DIR: /data/uploads
     ports:
       - "4000:4000"
+    volumes:
+      - skaurum_uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   skaurum_pgdata:
+  skaurum_uploads:

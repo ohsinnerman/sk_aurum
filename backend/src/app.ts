@@ -1,0 +1,71 @@
+import cookie from "@fastify/cookie";
+import Fastify, { type FastifyInstance, type FastifyPluginAsync } from "fastify";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import type { Env } from "./config/env.js";
+import type { PrismaClient } from "./generated/prisma/client.js";
+import { systemClock, type Clock } from "./lib/clock.js";
+import { buildLoggerOptions } from "./lib/logger.js";
+import { createMailer, type Mailer } from "./lib/mailer/index.js";
+import { createStorage, type StorageProvider } from "./lib/storage/index.js";
+import { dbPlugin } from "./plugins/db.js";
+import { errorHandlerPlugin } from "./plugins/error-handler.js";
+import { rateLimitPlugin, type LimitSpec } from "./plugins/rate-limit.js";
+import { genReqId, requestIdPlugin } from "./plugins/request-id.js";
+import { securityPlugin } from "./plugins/security.js";
+import { swaggerPlugin } from "./plugins/swagger.js";
+import { API_PREFIX, apiV1 } from "./routes.js";
+import "./types/fastify.js";
+
+export interface AppDeps {
+  env: Env;
+  prisma?: PrismaClient;
+  mailer?: Mailer;
+  storage?: StorageProvider;
+  clock?: Clock;
+  /** Override the global rate limit (tests). */
+  globalRateLimit?: LimitSpec;
+  /** Extra plugins registered after the API routes. Test seam: never used in production. */
+  extraPlugins?: FastifyPluginAsync[];
+}
+
+export const BODY_LIMIT_BYTES = 1024 * 1024;
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const { env } = deps;
+  const app = Fastify({
+    logger: buildLoggerOptions(env),
+    genReqId,
+    requestIdHeader: false,
+    bodyLimit: BODY_LIMIT_BYTES,
+    trustProxy: env.TRUST_PROXY,
+  }).withTypeProvider<ZodTypeProvider>();
+
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  // Injected dependencies, swappable in tests.
+  app.decorate("env", env);
+  app.decorate("clock", deps.clock ?? systemClock);
+  app.decorate("mailer", deps.mailer ?? createMailer(env, app.log));
+  app.decorate("storage", deps.storage ?? createStorage(env));
+
+  await app.register(requestIdPlugin);
+  await app.register(errorHandlerPlugin({ exposeInternals: env.NODE_ENV === "development" }));
+  await app.register(dbPlugin, { connectionString: env.DATABASE_URL, prisma: deps.prisma });
+  await app.register(securityPlugin, {
+    corsOrigins: env.CORS_ORIGINS,
+    production: env.NODE_ENV === "production",
+  });
+  await app.register(rateLimitPlugin, { global: deps.globalRateLimit });
+  await app.register(cookie);
+  await app.register(swaggerPlugin);
+  await app.register(apiV1, { prefix: API_PREFIX });
+
+  for (const plugin of deps.extraPlugins ?? []) await app.register(plugin);
+
+  return app;
+}

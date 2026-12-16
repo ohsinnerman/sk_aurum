@@ -1,0 +1,237 @@
+// SK AURUM data model. Prisma 7: the connection URL lives in prisma.config.ts and the
+// runtime client connects through @prisma/adapter-pg (see src/plugins/db.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AdminRole {
+  OWNER
+  EDITOR
+}
+
+enum EnquirySource {
+  FORM
+  WHATSAPP_CLICK
+}
+
+enum EnquiryStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+model AdminUser {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  passwordHash   String
+  role           AdminRole      @default(EDITOR)
+  failedAttempts Int            @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  refreshTokens  RefreshToken[]
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  user         AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  // All tokens issued from one login share a family. Reuse of a revoked token revokes the family.
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ipHash       String?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Category {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  name           String
+  description    String
+  iconKey        String
+  sortOrder      Int             @default(0)
+  isPublished    Boolean         @default(true)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  items          ProductItem[]
+  media          CategoryMedia[]
+  enquiries      Enquiry[]
+
+  @@index([isPublished, sortOrder])
+}
+
+model ProductItem {
+  id          String      @id @default(cuid())
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String
+  isPublished Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  // Future use only (see docs/ROADMAP.md). Not read or written in phase 1.
+  priceInPaise Int?
+  sku         String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  media       ItemMedia[]
+
+  @@unique([categoryId, slug])
+  @@index([categoryId, isPublished, sortOrder])
+}
+
+model MediaAsset {
+  id           String          @id @default(cuid())
+  url          String
+  // Storage key (local file name or Cloudinary public id).
+  publicId     String
+  alt          String
+  width        Int
+  height       Int
+  mimeType     String
+  bytes        Int
+  blurDataUrl  String?
+  // Responsive variants: [{ width, height, url, key }]
+  variants     Json?
+  createdAt    DateTime        @default(now())
+  categories   CategoryMedia[]
+  items        ItemMedia[]
+}
+
+model CategoryMedia {
+  categoryId String
+  mediaId    String
+  sortOrder  Int        @default(0)
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  media      MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, mediaId])
+  @@index([categoryId, sortOrder])
+}
+
+model ItemMedia {
+  itemId    String
+  mediaId   String
+  sortOrder Int         @default(0)
+  item      ProductItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  media     MediaAsset  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, mediaId])
+  @@index([itemId, sortOrder])
+}
+
+model ContentBlock {
+  key       String   @id
+  // A JSON string (Markdown allowed), array or object, per docs/API_CONTRACT.md.
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  id               String    @id @default("singleton")
+  phone            String
+  email            String
+  whatsappNumber   String
+  socialInstagram  String    @default("")
+  socialFacebook   String    @default("")
+  socialYoutube    String    @default("")
+  socialLinkedin   String    @default("")
+  socialX          String    @default("")
+  companySuffix    String    @default("")
+  analyticsEnabled Boolean   @default(false)
+  lastPublishedAt  DateTime?
+  updatedAt        DateTime  @updatedAt
+}
+
+model Enquiry {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  categoryId    String?
+  category      Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  message       String
+  source        EnquirySource @default(FORM)
+  status        EnquiryStatus @default(NEW)
+  consentAck    Boolean       @default(false)
+  emailFailed   Boolean       @default(false)
+  emailAttempts Int           @default(0)
+  ipHash        String?
+  userAgent     String?
+  createdAt     DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+// Replays of POST /enquiries with the same Idempotency-Key return responseJson for 24 hours.
+model IdempotencyRecord {
+  key          String   @id
+  scope        String
+  responseJson Json
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model CareerOpening {
+  id          String           @id @default(cuid())
+  title       String
+  location    String
+  type        String
+  description String
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  interests   CareerInterest[]
+}
+
+model CareerInterest {
+  id           String         @id @default(cuid())
+  openingId    String?
+  opening      CareerOpening? @relation(fields: [openingId], references: [id], onDelete: SetNull)
+  name         String
+  email        String
+  roleInterest String
+  message      String
+  resumeUrl    String?
+  ipHash       String?
+  createdAt    DateTime       @default(now())
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entity     String
+  entityId   String?
+  diff       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Reserved for future modules (customers, cart, orders, payments, shipping).
+// Intentionally no models yet. The migration path is documented in docs/ROADMAP.md:
+// a Customer model separate from AdminUser, Razorpay payments, GST invoicing.
