@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PRELOAD_BOOT_SCRIPT } from "@/components/layout/Preloader";
 import { organizationJsonLd, rootMetadata, websiteJsonLd } from "@/lib/seo";
 import "@/styles/globals.css";
 
-const display = Cormorant_Garamond({
+const display = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-cormorant",
+  variable: "--font-display-face",
 });
 
-const body = Inter({
+const body = Manrope({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-body-face",
 });
 
 export const metadata: Metadata = rootMetadata;

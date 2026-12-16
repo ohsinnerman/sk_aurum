@@ -32,7 +32,7 @@ export function FooterWordmark() {
 
   return (
     <div ref={ref} aria-hidden="true" className="select-none">
-      <p className="text-stroke-ink [--outline-fill:var(--color-paper-100)] text-center font-display text-[clamp(3rem,19.5vw,20rem)] leading-[0.85] font-medium tracking-[-0.02em] whitespace-nowrap">
+      <p className="text-center text-ink-900 font-display text-[clamp(3rem,18vw,19rem)] leading-[1.05] font-medium tracking-[-0.02em] whitespace-nowrap">
         {siteConfig.brandName}
       </p>
     </div>

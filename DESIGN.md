@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: SK AURUM design system
-description: "An all-white editorial luxury brand showcase for an Indian consumer products brand. White canvas (paper-50) alternating with warm ivory (paper-100), oversized black serif type and hairline rules, and a single accent, gold, used like jewellery: bright gold for lines, fills and icons, deep gold for any gold text. Cormorant Garamond display over Inter body. Sharp 0 to 4px corners, hairlines instead of shadows, generous 120px+ section rhythm, generated ivory-and-champagne plates as the only imagery until real photography is supplied. Black is only ever text and thin lines. Motion is intentional, one easing family, and only ever adds to content that is already complete and readable."
+description: "An all-white editorial luxury brand showcase for an Indian consumer products brand. White canvas (paper-50) alternating with warm ivory (paper-100), oversized black serif type and hairline rules, and a single accent, gold, used like jewellery: bright gold for lines, fills and icons, deep gold for any gold text. Playfair Display headlines over Manrope body. Sharp 0 to 4px corners, hairlines instead of shadows, generous 120px+ section rhythm, generated ivory-and-champagne plates as the only imagery until real photography is supplied. Black is only ever text and thin lines. Motion is intentional, one easing family, and only ever adds to content that is already complete and readable."
 
 colors:
   ink-950: "#050505"
@@ -27,55 +27,55 @@ colors:
 
 typography:
   display-hero:
-    fontFamily: "'Cormorant Garamond', 'Playfair Display', Georgia, serif"
+    fontFamily: "'Playfair Display', Georgia, serif"
     fontSize: "clamp(3rem, 9vw, 9rem)"
     fontWeight: 500
     lineHeight: 0.95
     letterSpacing: "-0.02em"
   display-xl:
-    fontFamily: "'Cormorant Garamond', Georgia, serif"
+    fontFamily: "'Playfair Display', Georgia, serif"
     fontSize: "clamp(2.5rem, 6vw, 6rem)"
     fontWeight: 500
     lineHeight: 1.0
     letterSpacing: "-0.02em"
   display-lg:
-    fontFamily: "'Cormorant Garamond', Georgia, serif"
+    fontFamily: "'Playfair Display', Georgia, serif"
     fontSize: "clamp(2rem, 4vw, 3.75rem)"
     fontWeight: 500
     lineHeight: 1.05
     letterSpacing: "-0.02em"
   display-md:
-    fontFamily: "'Cormorant Garamond', Georgia, serif"
+    fontFamily: "'Playfair Display', Georgia, serif"
     fontSize: "clamp(1.5rem, 2.5vw, 2.25rem)"
     fontWeight: 500
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   body-lg:
-    fontFamily: "'Inter', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "clamp(1.0625rem, 1.2vw, 1.125rem)"
     fontWeight: 400
     lineHeight: 1.6
   body:
-    fontFamily: "'Inter', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   eyebrow:
-    fontFamily: "'Inter', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.24em"
     textTransform: uppercase
   button:
-    fontFamily: "'Inter', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: 1
     letterSpacing: "0.14em"
     textTransform: uppercase
   numeral:
-    fontFamily: "'Inter', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "inherit"
     fontFeatureSettings: "'tnum' 1"
 
@@ -224,14 +224,14 @@ Measured contrast (WCAG 2.x), enforced by `frontend/src/styles/contrast.test.ts`
 
 ## Typography
 
-| Role                 | Family                                                     | Size                                                                           | Notes                                                                |
-| -------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Hero H1              | Cormorant Garamond (Playfair Display fallback if too thin) | clamp(3rem, 9vw, 9rem)                                                         | Leading 0.95 to 1.05, tracking -0.02em, regular with italic emphasis |
-| Display XL / LG / MD | Cormorant Garamond                                         | clamp(2.5rem,6vw,6rem) / clamp(2rem,4vw,3.75rem) / clamp(1.5rem,2.5vw,2.25rem) | Section headings, statements                                         |
-| Body                 | Inter (Manrope fallback)                                   | 16 to 18px, leading 1.6                                                        | paper-50 / paper-100 on dark                                         |
-| Eyebrow / label      | Inter uppercase                                            | 11 to 12px, tracking 0.24em                                                    | gold-800. Wide-tracked uppercase labels are a brand signature.       |
-| Button               | Inter uppercase                                            | 13px, tracking 0.14em, 600                                                     | Verb plus object                                                     |
-| Numerals             | Inter tabular figures                                      | inherit                                                                        | Index numbers 01 to 08, phone number, dates                          |
+| Role                 | Family                  | Size                                                                           | Notes                                                                |
+| -------------------- | ----------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Hero H1              | Playfair Display        | clamp(3rem, 9vw, 9rem)                                                         | Leading 0.95 to 1.05, tracking -0.02em, regular with italic emphasis |
+| Display XL / LG / MD | Playfair Display        | clamp(2.5rem,6vw,6rem) / clamp(2rem,4vw,3.75rem) / clamp(1.5rem,2.5vw,2.25rem) | Section headings, statements                                         |
+| Body                 | Manrope                 | 16 to 18px, leading 1.6                                                        | paper-50 / paper-100 on dark                                         |
+| Eyebrow / label      | Manrope uppercase       | 11 to 12px, tracking 0.24em                                                    | gold-800. Wide-tracked uppercase labels are a brand signature.       |
+| Button               | Manrope uppercase       | 13px, tracking 0.14em, 600                                                     | Verb plus object                                                     |
+| Numerals             | Manrope tabular figures | inherit                                                                        | Index numbers 01 to 08, phone number, dates                          |
 
 Rules: two families maximum, self-hosted through `next/font`, `font-display: swap` with size-adjusted fallback to hold CLS under 0.05. Italics for emphasis only (one word per heading). Sentence case headings; uppercase reserved for eyebrows, buttons and the SK AURUM wordmark. Every heading contains a noun.
 

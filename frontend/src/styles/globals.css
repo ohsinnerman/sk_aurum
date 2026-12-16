@@ -67,8 +67,8 @@
 }
 
 @theme inline {
-  --font-display: var(--font-cormorant), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-display-face), Georgia, serif;
+  --font-sans: var(--font-body-face), system-ui, sans-serif;
 }
 
 :root {
@@ -207,13 +207,10 @@
   background-image: var(--gradient-gold);
 }
 
-/* Outlined type. The stroke is painted first and the fill (the section colour, set via --outline-fill) covers its
-   inner half, which hides the overlapping-contour seams variable fonts show with a bare text-stroke. */
+/* Accent type (formerly an outline). Thin text strokes rendered with colour fringes on Windows ClearType, so the
+   accent is now solid gold-700, which passes AA on white and ivory. --outline-fill is kept for markup compatibility. */
 @utility text-stroke-ink {
-  -webkit-text-stroke: 2px var(--color-ink-900);
-  paint-order: stroke fill;
-  -webkit-text-fill-color: var(--outline-fill, var(--color-paper-50));
-  color: var(--color-ink-900);
+  color: var(--color-gold-700);
 }
 
 /* Warm ivory section with an extremely faint paper tooth (about 2%). Static; never on white, never animated. */

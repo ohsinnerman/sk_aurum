@@ -15,11 +15,11 @@ const INK = "#0A0A0A";
 const GOLD = "#D4AF37";
 const GOLD_DEEP = "#8C6D1F";
 
-/** Cormorant Garamond 500 (the site display face), bundled through @fontsource so the build needs no network. */
+/** Playfair Display 500 (the site display face), bundled through @fontsource so the build needs no network. */
 async function loadSerif(): Promise<ArrayBuffer> {
   const file = join(
     process.cwd(),
-    "node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff",
+    "node_modules/@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff",
   );
   const buf = await readFile(file);
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
@@ -38,7 +38,7 @@ export default async function OpenGraphImage() {
         justifyContent: "center",
         background: `linear-gradient(180deg, ${PAPER} 0%, ${IVORY} 100%)`,
         padding: 28,
-        fontFamily: "Cormorant Garamond",
+        fontFamily: "Playfair Display",
       }}
     >
       <div
@@ -60,6 +60,6 @@ export default async function OpenGraphImage() {
         <div style={{ fontSize: 38, color: GOLD_DEEP }}>{siteConfig.tagline}</div>
       </div>
     </div>,
-    { ...size, fonts: [{ name: "Cormorant Garamond", data: serif, weight: 500, style: "normal" }] },
+    { ...size, fonts: [{ name: "Playfair Display", data: serif, weight: 500, style: "normal" }] },
   );
 }
