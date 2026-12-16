@@ -3,7 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/config/site.config";
 import { cn } from "@/lib/utils";
 
-/** Placeholder brand mark (public/brand/logo-placeholder.svg) until the client supplies the final logo. */
+/** Client logo: gold SK monogram over the SK AURUM wordmark, transparent background (public/brand/sk-aurum-logo.png). */
 export function Logo({ className, onClick }: { className?: string; onClick?: () => void }) {
   return (
     <Link
@@ -13,12 +13,12 @@ export function Logo({ className, onClick }: { className?: string; onClick?: () 
       className={cn("inline-flex min-h-11 items-center", className)}
     >
       <Image
-        src="/brand/logo-placeholder.svg"
+        src="/brand/sk-aurum-logo.png"
         alt=""
-        width={120}
-        height={90}
+        width={1000}
+        height={587}
         priority
-        className="h-11 w-auto md:h-12"
+        className="h-11 w-auto md:h-14"
       />
     </Link>
   );

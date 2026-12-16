@@ -33,10 +33,10 @@ The site is complete and working without these items, but every row below is cur
 
 ## Placeholders currently in the product
 
-| Placeholder                     | Where it lives                                                           | Honest state shown to visitors               |
-| ------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
-| Logo and monogram               | `frontend/public/brand/logo-placeholder.svg`, `monogram-placeholder.svg` | A simple SK monogram wordmark                |
-| Product imagery                 | Generated plates in the frontend                                         | On-brand illustrated plates, not photographs |
-| Social links, address, GST, CIN | Empty settings                                                           | Hidden                                       |
-| Careers openings                | Empty list                                                               | "Current openings will be announced here."   |
-| Privacy policy                  | Seeded draft text                                                        | Marked as a draft                            |
+| Placeholder                     | Where it lives                                                                           | Honest state shown to visitors                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Logo and monogram (received)    | `frontend/public/brand/sk-aurum-logo.png`, `sk-aurum-mark.png`, `sk-aurum-logo-full.png` | Supplied by the client; a vector (SVG) version would be sharper |
+| Product imagery                 | Generated plates in the frontend                                                         | On-brand illustrated plates, not photographs                    |
+| Social links, address, GST, CIN | Empty settings                                                                           | Hidden                                                          |
+| Careers openings                | Empty list                                                                               | "Current openings will be announced here."                      |
+| Privacy policy                  | Seeded draft text                                                                        | Marked as a draft                                               |

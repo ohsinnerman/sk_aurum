@@ -11,6 +11,6 @@ export default function manifest(): MetadataRoute.Manifest {
     // Manifest values cannot reference CSS variables: paper-50 (white).
     background_color: "#FFFFFF",
     theme_color: "#FFFFFF",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: [{ src: "/icon.png", sizes: "512x512", type: "image/png" }],
   };
 }
