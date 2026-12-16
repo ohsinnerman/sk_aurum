@@ -26,9 +26,7 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   "images": { "binding": "IMAGES" },
-  // Non-secret runtime settings. Secrets (REVALIDATE_SECRET) are set with: wrangler secret put REVALIDATE_SECRET
-  // NEXT_PUBLIC_* values are baked in at build time: set them in the build environment, not here.
-  "vars": {
-    "API_URL": "https://api.example.com",
-  },
+  // Runtime secret: wrangler secret put REVALIDATE_SECRET (must equal the API's value).
+  // NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_MEDIA_URL and API_URL are read at BUILD time
+  // (next.config.ts rewrites and CSP, client bundles): set them in the shell or CI that runs cf:build / cf:deploy.
 }

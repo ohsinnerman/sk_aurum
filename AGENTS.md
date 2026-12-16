@@ -37,10 +37,6 @@ Run the relevant lint, typecheck and tests before every commit.
 - `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/SECURITY.md`, `docs/TESTING.md`, `docs/DEPLOYMENT.md`.
 - Client logo files: `frontend/public/brand/sk-aurum-*.png`.
 
-## Open decision (ask the owner before starting)
+## Hosting
 
-Moving hosting to Cloudflare. Options:
-
-- **(a) Cloudflare Containers for the API**, which runs the existing Docker image. The website goes on Workers via `@opennextjs/cloudflare`; the database stays on Neon Postgres; photos move to R2.
-- **(b) Full rewrite** for Workers + D1.
-- **(c) Website only** on Cloudflare; the API stays on Render.
+Cloudflare (decided): website on Workers via OpenNext (`frontend/wrangler.jsonc`), API in a Cloudflare Container (`backend/wrangler.jsonc`, `backend/cloudflare/`), photos in R2 (`STORAGE_PROVIDER=r2`), database on Neon Postgres. Steps: `docs/DEPLOYMENT_CLOUDFLARE.md`. Vercel + Render remains documented as an alternative.

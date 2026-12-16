@@ -4,6 +4,8 @@ How to put SK AURUM on the internet: the site on **Vercel**, the API on **Render
 
 > **Not done yet, on purpose.** No domain is bought or verified (skaurum.com, .in and .co.in are unchecked), so nothing here hard-codes one. Until a domain is attached, the site lives at its `*.vercel.app` address and every `<site>` below means that origin. Anything marked **unverified** is documented from the hosts' public behaviour and was not exercised in this build environment (no Docker daemon, no accounts).
 
+> **Cloudflare (recommended for commercial use):** see [DEPLOYMENT_CLOUDFLARE.md](DEPLOYMENT_CLOUDFLARE.md). This page describes the alternative Vercel + Render setup (Vercel Hobby does not allow commercial use; use Vercel Pro).
+
 ## Architecture in one paragraph
 
 Two deployables. The site on Vercel builds from `frontend/`; the API on Render builds `backend/Dockerfile` from the repository root. They are tied together by four settings that must agree, shown in the diagram and the checklist below.
