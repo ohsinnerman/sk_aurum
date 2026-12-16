@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.next
+dist
+coverage
+backend/prisma/migrations
+backend/src/generated
