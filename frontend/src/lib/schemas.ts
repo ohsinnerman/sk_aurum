@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Zod 4 probes `new Function("")` to enable its JIT fast path. Under our CSP (no 'unsafe-eval') the probe is caught
+// but the browser still logs a CSP violation, so turn the JIT off. Form payloads are tiny, so there is no cost.
+z.config({ jitless: true });
+
 /**
  * Form schemas. They mirror the request bodies in docs/API_CONTRACT.md exactly;
  * a contract test compares them with the backend.

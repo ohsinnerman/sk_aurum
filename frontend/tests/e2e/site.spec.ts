@@ -218,7 +218,7 @@ test("privacy policy has a table of contents and the draft notice", async ({ pag
 for (const width of [360, 768, 1280]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const route of ROUTES) {
+    for (const route of [...ROUTES, "/admin/login"]) {
       await page.goto(route);
       await page.waitForLoadState("networkidle");
       const overflow = await page.evaluate(

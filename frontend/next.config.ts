@@ -27,6 +27,67 @@ function adminProxyTarget(): string | null {
 
 const proxyTarget = adminProxyTarget();
 
+/** Origin (scheme and host) of the API, for img-src and connect-src. Empty when no API is configured. */
+function apiOrigin(): string[] {
+  const raw = process.env.NEXT_PUBLIC_API_URL;
+  if (!raw) return [];
+  try {
+    return [new URL(raw).origin];
+  } catch {
+    return [];
+  }
+}
+
+const isDev = process.env.NODE_ENV !== "production";
+const IMAGE_HOSTS = ["https://res.cloudinary.com", ...apiOrigin()];
+
+function csp(directives: Record<string, string[]>): string {
+  return Object.entries(directives)
+    .map(([name, values]) => [name, ...values].join(" "))
+    .join("; ");
+}
+
+/**
+ * CSP decisions (see docs/SECURITY.md).
+ *
+ * - Scripts: Next.js App Router emits inline bootstrap and flight-data scripts, and our pages are statically
+ *   generated (ISR), so a per-request nonce is not available. We therefore allow 'unsafe-inline' for scripts and
+ *   never 'unsafe-eval' in production (React needs eval only for dev tooling). JSON-LD blocks are
+ *   `type="application/ld+json"` data, which CSP does not execute. The trade-off is documented rather than hidden: every
+ *   other directive is locked down (no remote scripts, no framing, no plugins, same-origin forms).
+ * - Styles: 'unsafe-inline' for styles only. Motion and Next set inline style attributes at runtime.
+ * - Fonts: next/font self-hosts Cormorant Garamond and Inter, so font-src is 'self'.
+ * - Images: self, data:/blob: (previews, the generated gallery plates), Cloudinary and the API host (local uploads).
+ * - connect-src: the public forms post straight to the API origin; the admin panel only uses the same-origin proxy.
+ */
+const COMMON = {
+  "default-src": ["'self'"],
+  "base-uri": ["'self'"],
+  "object-src": ["'none'"],
+  "form-action": ["'self'"],
+  "frame-ancestors": ["'none'"],
+  "font-src": ["'self'", "data:"],
+  "manifest-src": ["'self'"],
+  "worker-src": ["'self'", "blob:"],
+};
+const SCRIPT_SRC = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])];
+
+const publicCsp = csp({
+  ...COMMON,
+  "script-src": SCRIPT_SRC,
+  "style-src": ["'self'", "'unsafe-inline'"],
+  "img-src": ["'self'", "data:", "blob:", ...IMAGE_HOSTS],
+  "connect-src": ["'self'", ...apiOrigin()],
+});
+
+const adminCsp = csp({
+  ...COMMON,
+  "script-src": SCRIPT_SRC,
+  "style-src": ["'self'", "'unsafe-inline'"],
+  "img-src": ["'self'", "data:", "blob:", ...IMAGE_HOSTS],
+  "connect-src": ["'self'"],
+});
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -52,6 +113,15 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      // Strict policy for the admin panel (own entry so the public one below does not also apply there).
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "Content-Security-Policy", value: adminCsp }],
+      },
+      {
+        source: "/((?!admin(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy", value: publicCsp }],
       },
     ];
   },

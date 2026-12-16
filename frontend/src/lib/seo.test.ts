@@ -4,7 +4,7 @@ import { breadcrumbJsonLd, buildMetadata, organizationJsonLd, serializeJsonLd } 
 describe("seo", () => {
   it("builds metadata with canonical, og and twitter", () => {
     const m = buildMetadata({ title: "About Us", description: "About SK AURUM.", path: "/about" });
-    expect(m.title).toBe("About Us | SK AURUM");
+    expect(m.title).toEqual({ absolute: "About Us | SK AURUM" });
     expect(m.alternates?.canonical).toBe("/about");
     expect(m.openGraph?.url).toBe("/about");
     expect(m.twitter).toMatchObject({ card: "summary_large_image" });

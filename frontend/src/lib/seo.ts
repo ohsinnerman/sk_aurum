@@ -22,7 +22,8 @@ export function buildMetadata({ title, description, path, noindex }: PageSeo): M
     ? title
     : `${title} | ${siteConfig.brandName}`;
   return {
-    title: fullTitle,
+    // `absolute` stops the root layout's "%s | SK AURUM" template from appending the brand a second time.
+    title: { absolute: fullTitle },
     description,
     alternates: { canonical: path },
     openGraph: {

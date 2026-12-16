@@ -32,8 +32,13 @@ export function ScrubbedParagraph({
 
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (reduced || !el) return;
+    if (!el) return;
     const spans = el.querySelectorAll<HTMLElement>("[data-word]");
+    // The reduced-motion flag is false for the first client render, so an earlier pass may have dimmed the words.
+    if (reduced) {
+      spans.forEach((s) => s.style.removeProperty("opacity"));
+      return;
+    }
     const ctx = gsap.context(() => {
       gsap.set(spans, { opacity: 0.2 });
       gsap.to(spans, {

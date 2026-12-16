@@ -1,5 +1,6 @@
-# CI skeleton. Jobs use `--if-present` so the pipeline stays green before the
-# frontend and backend packages exist; later phases add the real scripts.
+# SK AURUM CI: install -> format -> lint -> typecheck -> backend tests (with Postgres) -> frontend unit tests -> build
+# -> public e2e (Chromium, WebKit, mobile) -> admin and integration e2e (real API + Postgres) -> Lighthouse CI.
+# Every secret below is an obvious placeholder for CI only. Nothing here is a real credential.
 name: CI
 
 on:
@@ -27,8 +28,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - run: pnpm -r --if-present lint
-      - run: pnpm -r --if-present typecheck
+      - run: pnpm lint
+      - run: pnpm typecheck
 
   backend-test:
     runs-on: ubuntu-latest
@@ -65,8 +66,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter backend --if-present db:migrate:deploy
-      - run: pnpm --filter backend --if-present test:coverage
+      - run: pnpm --filter backend db:migrate:deploy
+      - run: pnpm --filter backend test:coverage
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -84,14 +85,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter frontend --if-present test
+      - run: pnpm --filter frontend test
 
   build:
     runs-on: ubuntu-latest
     needs: [lint-typecheck, backend-test, frontend-test]
     env:
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -100,14 +100,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -r --if-present build
+      - run: pnpm build
 
-  e2e:
+  e2e-public:
     runs-on: ubuntu-latest
     needs: [build]
-    env:
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -116,8 +114,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter frontend --if-present exec playwright install --with-deps chromium webkit
-      - run: pnpm --filter frontend --if-present test:e2e
+      - run: pnpm --filter frontend exec playwright install --with-deps chromium webkit
+      # playwright.config.ts builds the site (API URL set, requests mocked in the tests), starts it and runs chromium, webkit and mobile.
+      - run: pnpm --filter frontend test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -125,13 +124,36 @@ jobs:
           path: frontend/playwright-report
           if-no-files-found: ignore
 
-  lighthouse:
+  e2e-integration:
     runs-on: ubuntu-latest
     needs: [build]
-    continue-on-error: false
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: skaurum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NODE_ENV: development
+      PORT: 4000
+      HOST: 127.0.0.1
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/skaurum
+      JWT_ACCESS_SECRET: ci-placeholder-access-secret-0123456789abcdef
+      JWT_REFRESH_SECRET: ci-placeholder-refresh-secret-0123456789abcdef
+      CSRF_SECRET: ci-placeholder-csrf-secret-0123456789abcdef
+      IP_HASH_SALT: ci-placeholder-ip-salt
+      REVALIDATE_SECRET: ci-placeholder-revalidate-secret-0123456789
+      CORS_ORIGINS: http://localhost:3000
+      MAIL_PROVIDER: console
+      STORAGE_PROVIDER: local
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -140,4 +162,41 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter frontend --if-present lhci
+      - run: pnpm --filter backend db:migrate:deploy
+      - run: pnpm --filter backend db:seed
+      - run: pnpm --filter frontend exec playwright install --with-deps chromium
+      # playwright.admin.config.ts starts the real API (port 4000) and the production site (port 3000), then runs
+      # admin.spec.ts and integration.spec.ts (the forms write real rows, checked with psql, then deleted).
+      - run: pnpm --filter frontend test:e2e:admin
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-admin-report
+          path: frontend/test-results
+          if-no-files-found: ignore
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    needs: [build]
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Built without NEXT_PUBLIC_API_URL on purpose: the audit measures the site, not a cold API.
+      - run: pnpm --filter frontend build
+      # The runner's Google Chrome is used. `pnpm lhci` starts `next start`, audits 4 URLs 3 times each on the mobile
+      # preset and asserts the budgets in frontend/lighthouserc.js.
+      - run: pnpm --filter frontend lhci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lhci-report
+          path: frontend/lhci-report
+          if-no-files-found: ignore

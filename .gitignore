@@ -21,3 +21,4 @@ coverage/
 .vercel
 .taste-skill/
 /frontend/next-env.d.ts
+/frontend/lhci-report/

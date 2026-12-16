@@ -21,7 +21,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const reduced = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
-  const first = useRef(true);
+  const first = useRef<string | null>(null);
   const popped = useRef(false);
   const [announcement, setAnnouncement] = useState("");
   // Server markup and the first client render must be fully visible (no-JS and LCP safe), so the entrance only
@@ -38,10 +38,14 @@ export function PageTransition({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    // Act only on a real route change. `scrollTo` can change identity (smooth scrolling toggles with reduced
+    // motion), which would otherwise re-run this effect on the first load and steal focus to the h1.
+    if (first.current === pathname) return;
+    if (first.current === null) {
+      first.current = pathname;
       return;
     }
+    first.current = pathname;
     if (popped.current) popped.current = false;
     else scrollTo(0, { immediate: true });
 
