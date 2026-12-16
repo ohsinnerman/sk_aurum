@@ -110,12 +110,17 @@ const schema = z.object({
   MAIL_FROM: optionalString,
   OWNER_NOTIFY_EMAIL: z.string().email().default("sumanthsumanth29060@gmail.com"),
 
-  STORAGE_PROVIDER: z.enum(["local", "cloudinary"]).default("local"),
+  STORAGE_PROVIDER: z.enum(["local", "cloudinary", "r2"]).default("local"),
   UPLOAD_DIR: z.string().min(1).default("./uploads"),
   PUBLIC_UPLOAD_BASE_URL: z.string().url().default("http://localhost:4000/uploads"),
   CLOUDINARY_CLOUD_NAME: optionalString,
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,
+  R2_ACCOUNT_ID: optionalString,
+  R2_ACCESS_KEY_ID: optionalString,
+  R2_SECRET_ACCESS_KEY: optionalString,
+  R2_BUCKET: optionalString,
+  R2_PUBLIC_BASE_URL: optionalString,
 
   FRONTEND_REVALIDATE_URL: z.string().url().default("http://localhost:3000/api/revalidate"),
   REVALIDATE_SECRET: z.string().min(1, "REVALIDATE_SECRET is required"),
@@ -189,6 +194,20 @@ function providerProblems(env: Env): string[] {
       "CLOUDINARY_API_SECRET",
     ] as const) {
       if (!env[k]) problems.push(`${k} is required when STORAGE_PROVIDER=cloudinary`);
+    }
+  }
+  if (env.STORAGE_PROVIDER === "r2") {
+    for (const k of [
+      "R2_ACCOUNT_ID",
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY",
+      "R2_BUCKET",
+      "R2_PUBLIC_BASE_URL",
+    ] as const) {
+      if (!env[k]) problems.push(`${k} is required when STORAGE_PROVIDER=r2`);
+    }
+    if (env.R2_PUBLIC_BASE_URL && !/^https?:\/\/[^/]+/.test(env.R2_PUBLIC_BASE_URL)) {
+      problems.push("R2_PUBLIC_BASE_URL must be an http(s) URL");
     }
   }
   if (env.CAPTCHA_PROVIDER !== "off" && !env.CAPTCHA_SECRET) {

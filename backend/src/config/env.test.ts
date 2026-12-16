@@ -127,6 +127,27 @@ describe("loadEnv", () => {
     expect(problems({ ...base, STORAGE_PROVIDER: "cloudinary" }).join()).toContain(
       "CLOUDINARY_CLOUD_NAME",
     );
+    const r2 = problems({ ...base, STORAGE_PROVIDER: "r2" }).join();
+    for (const k of [
+      "R2_ACCOUNT_ID",
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY",
+      "R2_BUCKET",
+      "R2_PUBLIC_BASE_URL",
+    ]) {
+      expect(r2).toContain(k);
+    }
+    expect(
+      problems({
+        ...base,
+        STORAGE_PROVIDER: "r2",
+        R2_ACCOUNT_ID: "a",
+        R2_ACCESS_KEY_ID: "k",
+        R2_SECRET_ACCESS_KEY: "s",
+        R2_BUCKET: "b",
+        R2_PUBLIC_BASE_URL: "media.example.com",
+      }).join(),
+    ).toContain("R2_PUBLIC_BASE_URL must be an http(s) URL");
     expect(problems({ ...base, CAPTCHA_PROVIDER: "turnstile" }).join()).toContain("CAPTCHA_SECRET");
     const ok = loadEnv({
       ...base,

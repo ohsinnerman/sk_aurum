@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-function apiHost(): { protocol: "http" | "https"; hostname: string; port?: string } | null {
-  const raw = process.env.NEXT_PUBLIC_API_URL;
+type RemoteHost = { protocol: "http" | "https"; hostname: string; port?: string };
+
+function hostOf(raw: string | undefined): RemoteHost | null {
   if (!raw) return null;
   try {
     const u = new URL(raw);
@@ -15,7 +16,18 @@ function apiHost(): { protocol: "http" | "https"; hostname: string; port?: strin
   }
 }
 
-const api = apiHost();
+const api = hostOf(process.env.NEXT_PUBLIC_API_URL);
+/** Public origin of uploaded photos when they live outside the API (Cloudflare R2 bucket domain). Build-time. */
+const media = hostOf(process.env.NEXT_PUBLIC_MEDIA_URL);
+
+function originOf(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    return [new URL(raw).origin];
+  } catch {
+    return [];
+  }
+}
 
 /**
  * Server-side API origin for the same-origin admin proxy. `API_URL` (server-only, optional) wins over NEXT_PUBLIC_API_URL.
@@ -39,7 +51,11 @@ function apiOrigin(): string[] {
 }
 
 const isDev = process.env.NODE_ENV !== "production";
-const IMAGE_HOSTS = ["https://res.cloudinary.com", ...apiOrigin()];
+const IMAGE_HOSTS = [
+  "https://res.cloudinary.com",
+  ...apiOrigin(),
+  ...originOf(process.env.NEXT_PUBLIC_MEDIA_URL),
+];
 
 function csp(directives: Record<string, string[]>): string {
   return Object.entries(directives)
@@ -108,7 +124,11 @@ const nextConfig: NextConfig = {
       .filter(Boolean),
   ],
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, ...(api ? [api] : [])],
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      ...(api ? [api] : []),
+      ...(media ? [media] : []),
+    ],
   },
   /**
    * The admin panel calls the API through this same-origin rewrite. Admin auth uses SameSite=Lax cookies, which browsers do not

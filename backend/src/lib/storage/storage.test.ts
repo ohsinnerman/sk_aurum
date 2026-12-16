@@ -9,6 +9,7 @@ import {
   CloudinaryStorage,
   LocalStorage,
   MemoryStorage,
+  R2Storage,
   createStorage,
   signCloudinaryParams,
 } from "./index.js";
@@ -153,5 +154,72 @@ describe("createStorage", () => {
       CLOUDINARY_API_SECRET: "s",
     });
     expect(createStorage(env)).toBeInstanceOf(CloudinaryStorage);
+    const r2 = testEnv({
+      STORAGE_PROVIDER: "r2",
+      R2_ACCOUNT_ID: "acc",
+      R2_ACCESS_KEY_ID: "k",
+      R2_SECRET_ACCESS_KEY: "s",
+      R2_BUCKET: "media",
+      R2_PUBLIC_BASE_URL: "https://media.example.com",
+    });
+    expect(createStorage(r2)).toBeInstanceOf(R2Storage);
+  });
+});
+
+describe("R2Storage", () => {
+  const base = {
+    accountId: "acc123",
+    accessKeyId: "AKIDEXAMPLE",
+    secretAccessKey: "secret",
+    bucket: "sk-aurum-media",
+    publicBaseUrl: "https://media.example.com/",
+  };
+
+  it("PUTs a signed, immutable object and returns its public URL", async () => {
+    const calls: Request[] = [];
+    const fetchImpl = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      calls.push(new Request(input, init));
+      return new Response(null, { status: 200 });
+    });
+    const s = new R2Storage({ ...base, fetchImpl: fetchImpl });
+    const out = await s.put(png, { contentType: "image/webp", extension: "webp" });
+    expect(out.key).toMatch(/^media\/[a-f0-9]{32}\.webp$/);
+    expect(out.url).toBe(`https://media.example.com/${out.key}`);
+    const req = calls[0]!;
+    expect(req.method).toBe("PUT");
+    expect(req.url).toBe(`https://acc123.r2.cloudflarestorage.com/sk-aurum-media/${out.key}`);
+    expect(req.headers.get("content-type")).toBe("image/webp");
+    expect(req.headers.get("cache-control")).toContain("immutable");
+    expect(req.headers.get("authorization")).toMatch(
+      /^AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE\/\d{8}\/auto\/s3\/aws4_request/,
+    );
+    expect(Buffer.from(await req.arrayBuffer()).equals(png)).toBe(true);
+  });
+
+  it("DELETEs by key, treats 404 as done and throws on other errors", async () => {
+    const statuses = [204, 404, 500];
+    const urls: string[] = [];
+    const fetchImpl = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const r = new Request(input, init);
+      urls.push(`${r.method} ${r.url}`);
+      return new Response(null, { status: statuses.shift() });
+    });
+    const s = new R2Storage({
+      ...base,
+      endpoint: "http://r2.test/",
+      fetchImpl: fetchImpl,
+    });
+    await s.delete("media/a.webp");
+    await s.delete("media/a.webp");
+    await expect(s.delete("media/a.webp")).rejects.toThrow("R2 delete failed with HTTP 500");
+    expect(urls[0]).toBe("DELETE http://r2.test/sk-aurum-media/media/a.webp");
+  });
+
+  it("throws when the upload is rejected", async () => {
+    const fetchImpl = vi.fn(async () => new Response("denied", { status: 403 }));
+    const s = new R2Storage({ ...base, fetchImpl: fetchImpl });
+    await expect(s.put(png, { contentType: "image/png", extension: "png" })).rejects.toThrow(
+      "R2 upload failed with HTTP 403",
+    );
   });
 });
