@@ -82,6 +82,26 @@ Counters are held in memory: they reset on restart and are not shared between in
 
 `next.config.ts` is the single place where the site's CSP lives; read it for the exact current directives rather than trusting a copy here. Where inline styles or scripts need an allowance (Next.js, JSON-LD), the reason is documented beside the directive.
 
+## Content Security Policy
+
+The site's policy lives in `frontend/next.config.ts` and is sent as a header on every response. There are two policies. Both share a locked-down base: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`, `font-src 'self' data:` (fonts are self-hosted by `next/font`), `manifest-src 'self'` and `worker-src 'self' blob:`.
+
+| Policy | Applies to                 | `img-src`                                                          | `connect-src`                                                        |
+| ------ | -------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Public | everything except `/admin` | `'self' data: blob:`, `https://res.cloudinary.com`, the API origin | `'self'` and the API origin (the public forms post straight to it)   |
+| Admin  | `/admin/*`                 | same as public                                                     | `'self'` only (the admin panel uses the same-origin `/api/v1` proxy) |
+
+The API origin comes from `NEXT_PUBLIC_API_URL` at **build** time (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+
+Decisions and trade-offs:
+
+- **`script-src 'self' 'unsafe-inline'`.** This is the one real weakening, and it is deliberate. The App Router emits inline bootstrap and flight-data scripts, and our pages are statically generated (ISR), so there is no per-request render in which to mint a nonce. Allowing inline scripts is what lets the framework work. The compensating controls are that nothing remote is allowed (no third-party script hosts), `object-src 'none'`, no framing, same-origin forms, and that user content is sanitised on the server and rendered as text.
+- **JSON-LD is data, not script.** The structured-data blocks are `type="application/ld+json"`, which browsers never execute, so they need no allowance and are not a reason for `unsafe-inline`.
+- **`'unsafe-eval'` only in development.** It is added to `script-src` when `NODE_ENV` is not `production` (React and the dev tooling need it); production never has it.
+- **Zod runs jitless.** Zod 4 probes `new Function("")` to enable a JIT fast path, which `'unsafe-eval'`-less policies would block and report. `frontend/src/lib/schemas.ts` calls `z.config({ jitless: true })` so validation never needs eval.
+- **`style-src 'self' 'unsafe-inline'`.** Next.js and the motion libraries set inline style attributes at runtime.
+- **Tests.** `frontend/tests/e2e/security.spec.ts` loads pages and fails on any CSP violation reported in the console, and checks that the admin and public policies differ as described.
+
 ## Secrets handling
 
 - Secrets live only in the hosts' environment settings (Render, Vercel). `.env` and `.env.*` are git-ignored; only `.env.example` files with placeholder values are committed.

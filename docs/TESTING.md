@@ -2,7 +2,7 @@
 
 What is tested, how to run each suite, and what the targets are. Every command here is run from the repository root unless it says otherwise.
 
-> **Counts "at the time of v0.1.0".** Backend **375 tests** in 27 files, about **98% line coverage** (97.99% when this was last run). Frontend **214 unit tests** in 32 files. Public Playwright suite: **16 specs on chromium**. The admin end-to-end flow passes against the real API. These numbers are a snapshot: re-run the commands to get today's, and update this paragraph when they change.
+> **Counts "at the time of v0.1.0".** Backend **389 tests**, about **98% line coverage** (97.99% when this was last run). Frontend **214 unit tests** in 32 files. Public Playwright suite: **84 tests** (42 on `chromium` plus the same 42 on `mobile`; WebKit adds a third copy in CI). The admin end-to-end flow passes against the real API. These numbers are a snapshot: re-run the commands to get today's, and update this paragraph when they change.
 
 ## Strategy
 
@@ -86,9 +86,12 @@ pnpm --filter frontend exec playwright show-report       # open the HTML report
 | `tests/e2e/site.spec.ts`      | Every route returns 200 with a unique title and one `h1`; unknown URLs show the 404 page; the menu opens, lists every page and every link resolves; the products filter and `?category=` deep link; the lightbox; prefilled WhatsApp links; the contact form (validation, honeypot empty, numeric `startedAt`, rate-limited error keeps the entries); `tel:`, `mailto:` and WhatsApp links; the privacy page table of contents and draft notice; **no horizontal overflow at 360, 768 and 1280 px** |
 | `tests/e2e/preloader.spec.ts` | The preloader plays once per session and is skipped on return and with reduced motion                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `tests/e2e/a11y.spec.ts`      | `@axe-core/playwright` (WCAG 2.0, 2.1 and 2.2 A and AA rules) on every public route and the admin login with reduced motion on: **zero serious or critical violations**; a keyboard-only traversal (skip link, header links, menu by keyboard, all eight links reachable, Escape closes, the contact form fully operable)                                                                                                                                                                           |
+| `tests/e2e/security.spec.ts`  | The home page, a category page, the contact page and the admin login send a Content Security Policy and the browser reports no CSP violations; the admin policy is separate (same-origin connections only) and the public one allows Cloudinary images (see [SECURITY.md](SECURITY.md#content-security-policy))                                                                                                                                                                                     |
 | `tests/e2e/seo.spec.ts`       | Unique title and description per page, a canonical link, valid JSON-LD (Organization without an invented address or logo), a sitemap listing every public route including the six category pages, `robots.txt` disallowing `/admin` and `/api`, admin pages `noindex`                                                                                                                                                                                                                               |
 
-The route list lives in `tests/e2e/routes.ts` (14 public routes). Add a page there and every suite covers it.
+`tests/e2e/integration.spec.ts` and `tests/e2e/admin.spec.ts` are excluded here and run only under the admin config below. The route list lives in `tests/e2e/routes.ts` (14 public routes). Add a page there and every suite covers it.
+
+WebKit runs only in CI (`playwright install --with-deps chromium webkit`); the build machine has Chromium only, so run `--project=chromium` and `--project=mobile` locally.
 
 ## Admin and integration end-to-end
 
@@ -96,12 +99,12 @@ The admin panel needs a real API and database, so it has its own config that sta
 
 ```bash
 # PostgreSQL running, backend/.env present (dev database migrated, seeded, with an admin user)
-pnpm --filter frontend exec playwright test -c playwright.admin.config.ts
+pnpm --filter frontend test:e2e:admin
 ```
 
 `frontend/playwright.admin.config.ts` starts the backend (`tsx src/server.ts`, port 4000) and the production frontend (port 3000) with `API_URL` pointing at it and a fixed throwaway `REVALIDATE_SECRET`, runs a single worker on chromium, and sets `ADMIN_E2E=1` (without it `admin.spec.ts` skips itself). The flow tested: **log in, edit the tagline, upload an image with alt text, publish, log out**, which exercises cookies, CSRF, the rewrite proxy, the media pipeline and the revalidation webhook together. Because it starts servers on 3000 and 4000, stop anything already using those ports first, or the config will reuse it.
 
-The integration project also submits the public contact and careers forms against the real API and checks the rows in the database (mail provider `console`, so no real mail is sent).
+`tests/e2e/integration.spec.ts` also runs under this config: it submits the public contact and careers forms against the real API and checks the rows in the database (mail provider `console`, so no real mail is sent). It waits 3.3 seconds before each submit because the API silently discards submissions made less than 3 seconds after the form rendered (anti-spam), so a faster test would pass the browser step and then find no row.
 
 ## Accessibility and keyboard checks
 
@@ -120,7 +123,7 @@ Lighthouse CI runs against the production build (`next start`) in mobile mode on
 | LCP            | under 2.5 s |
 | CLS            | under 0.05  |
 
-INP can only be measured in the field, so total blocking time is reported instead. Run it with `pnpm --filter frontend lhci` (configuration in `frontend/lighthouserc.*`, owned with the CI workflow). Scores on a slow shared machine are lower than in CI; compare like with like, and treat a single dip as noise until it repeats.
+INP can only be measured in the field, so total blocking time is reported instead. Run it with `pnpm --filter frontend lhci` after `pnpm build` (configuration in `frontend/lighthouserc.js`). Scores on a slow shared machine are lower than in CI; compare like with like, and treat a single dip as noise until it repeats.
 
 ## Formatting and static checks
 
@@ -149,7 +152,7 @@ A Husky pre-commit hook runs Prettier on staged files.
 | Frontend unit tests                           | `pnpm --filter frontend test`                                                        |
 | Build both packages                           | `pnpm build`                                                                         |
 | Public e2e (chromium, WebKit, mobile) and axe | `pnpm --filter frontend test:e2e` (the HTML report is uploaded as an artifact)       |
-| Admin and integration e2e                     | `pnpm --filter frontend exec playwright test -c playwright.admin.config.ts`          |
+| Admin and integration e2e                     | `pnpm --filter frontend test:e2e:admin`                                              |
 | Lighthouse CI                                 | `pnpm --filter frontend lhci` (reports uploaded as artifacts)                        |
 
 If a job fails in CI but passes locally, the usual causes are a different Node version (use `.nvmrc`), a stale database, a missing environment variable, or WebKit behaviour that cannot be reproduced on the build machine.

@@ -46,10 +46,12 @@ Every variable is described in `backend/.env.example` and `frontend/.env.example
 | Variable                         | Value in production                               | Notes                                                                                |
 | -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL`           | `https://<site>` (no trailing slash)              | Canonical URLs, sitemap, robots. Change it when a custom domain is attached          |
-| `NEXT_PUBLIC_API_URL`            | `https://<api>` (no trailing slash, no `/api/v1`) | Public: visible in the browser. Needed at **build** time too                         |
+| `NEXT_PUBLIC_API_URL`            | `https://<api>` (no trailing slash, no `/api/v1`) | Public: visible in the browser. Needed at **build** time too (see the note below)    |
 | `API_URL`                        | `https://<api>`                                   | Server-only target of the `/api/v1/*` rewrite. Optional (defaults to the line above) |
 | `REVALIDATE_SECRET`              | the same secret as on the API                     | Server-only                                                                          |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | `off`                                             | Leave off unless the client opts in                                                  |
+
+The site's Content Security Policy `img-src` and `connect-src` entries are derived from `NEXT_PUBLIC_API_URL` when `next.config.ts` is evaluated at **build** time, as is the browser bundle's API base. If the API origin changes (a new Render service, a custom API domain), changing the variable is not enough: **redeploy the site so it rebuilds**, or the browser will block requests to the new origin.
 
 ### Render (API)
 
