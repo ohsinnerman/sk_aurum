@@ -2,64 +2,50 @@
 // Deploy: pnpm --filter backend cf:deploy. Local: pnpm --filter backend cf:dev (reads backend/.dev.vars).
 // Secrets (never put them here): see docs/DEPLOYMENT.md, "wrangler secret put <NAME>" for each.
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "sk-aurum-api",
-	"main": "cloudflare/api-worker.ts",
-	"compatibility_date": "2026-12-01",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	"observability": {
-		"enabled": true
-	},
-	// Fastify and its plugins compile code at runtime, which Workers forbid: bundle the eval-free
-	// stand-ins instead (cloudflare/lite, tested against the whole suite by `pnpm test:lite`).
-	"alias": {
-		"fastify": "./cloudflare/lite/fastify.ts",
-		"@fastify/cookie": "./cloudflare/lite/cookie.ts",
-		"@fastify/cors": "./cloudflare/lite/cors.ts",
-		"@fastify/helmet": "./cloudflare/lite/helmet.ts",
-		"@fastify/rate-limit": "./cloudflare/lite/rate-limit.ts",
-		"@fastify/multipart": "./cloudflare/lite/multipart.ts",
-		"@fastify/swagger": "./cloudflare/lite/noop.ts",
-		"@fastify/swagger-ui": "./cloudflare/lite/noop.ts",
-		"@fastify/static": "./cloudflare/lite/noop.ts",
-		"sharp": "./cloudflare/lite/sharp-stub.ts",
-	},
-	// The database. Create it once with `pnpm --filter backend exec wrangler d1 create sk-aurum-db` and paste the
-	// database_id it prints. Tables: `pnpm --filter backend d1:migrate` (applies migrations/*.sql).
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "sk-aurum-db",
-			"database_id": "00000000-0000-0000-0000-000000000000",
-			"migrations_dir": "migrations",
-		},
-		{
-			"binding": "sk_aurum_db",
-			"database_name": "sk-aurum-db",
-			"database_id": "3d6d75cc-2d5b-4639-bb78-ee5114b48479",
-			"remote": true
-		},
-	],
-	// Daily at 02:17 UTC: enquiry retention (src/jobs/retention.ts).
-	"triggers": {
-		"crons": [
-			"17 2 * * *"
-		]
-	},
-	// Non-secret settings.
-	"vars": {
-		"NODE_ENV": "production",
-		"LOG_LEVEL": "info",
-		"COOKIE_SECURE": "true",
-		"MAIL_PROVIDER": "resend",
-		"STORAGE_PROVIDER": "r2",
-		"R2_BUCKET": "sk-aurum-media",
-		// Fill these in before deploying:
-		"CORS_ORIGINS": "https://sk-aurum-web.example.workers.dev",
-		"FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.example.workers.dev/api/revalidate",
-		"R2_PUBLIC_BASE_URL": "https://media.example.com",
-		"MAIL_FROM": "SK AURUM <noreply@example.com>",
-	},
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sk-aurum-api",
+  "main": "cloudflare/api-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Fastify and its plugins compile code at runtime, which Workers forbid: bundle the eval-free
+  // stand-ins instead (cloudflare/lite, tested against the whole suite by `pnpm test:lite`).
+  "alias": {
+    "fastify": "./cloudflare/lite/fastify.ts",
+    "@fastify/cookie": "./cloudflare/lite/cookie.ts",
+    "@fastify/cors": "./cloudflare/lite/cors.ts",
+    "@fastify/helmet": "./cloudflare/lite/helmet.ts",
+    "@fastify/rate-limit": "./cloudflare/lite/rate-limit.ts",
+    "@fastify/multipart": "./cloudflare/lite/multipart.ts",
+    "@fastify/swagger": "./cloudflare/lite/noop.ts",
+    "@fastify/swagger-ui": "./cloudflare/lite/noop.ts",
+    "@fastify/static": "./cloudflare/lite/noop.ts",
+    "sharp": "./cloudflare/lite/sharp-stub.ts",
+  },
+  // The database. Create it once with `pnpm --filter backend exec wrangler d1 create sk-aurum-db` and paste the
+  // database_id it prints. Tables: `pnpm --filter backend d1:migrate` (applies migrations/*.sql).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sk-aurum-db",
+      "database_id": "3d6d75cc-2d5b-4639-bb78-ee5114b48479",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Daily at 02:17 UTC: enquiry retention (src/jobs/retention.ts).
+  "triggers": { "crons": ["17 2 * * *"] },
+  // Non-secret settings.
+  "vars": {
+    "NODE_ENV": "production",
+    "LOG_LEVEL": "info",
+    "COOKIE_SECURE": "true",
+    "MAIL_PROVIDER": "resend",
+    "STORAGE_PROVIDER": "r2",
+    "R2_BUCKET": "sk-aurum-media",
+    // Fill these in before deploying:
+    "CORS_ORIGINS": "https://sk-aurum-web.example.workers.dev",
+    "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.example.workers.dev/api/revalidate",
+    "R2_PUBLIC_BASE_URL": "https://media.example.com",
+    "MAIL_FROM": "SK AURUM <noreply@example.com>",
+  },
 }
