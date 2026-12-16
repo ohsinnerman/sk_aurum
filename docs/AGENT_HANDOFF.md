@@ -4,11 +4,11 @@ Shared notes for every agent working in this repo. Read this before starting.
 
 ## Roles
 
-| Role        | Model  | Does                                                                            |
-| ----------- | ------ | ------------------------------------------------------------------------------- |
-| advisor     | Opus   | Plans phases, writes specs, reviews, runs tests, commits, keeps the task list   |
-| code-writer | Sonnet | Builds features from a spec, with tests                                         |
-| bug-fixer   | Haiku  | Fixes one contained bug given with its output; escalates after two failed tries |
+| Role        | Model                  | Does                                                                            |
+| ----------- | ---------------------- | ------------------------------------------------------------------------------- |
+| advisor     | Opus                   | Plans phases, writes specs, reviews, runs tests, commits, keeps the task list   |
+| code-writer | Sonnet (medium effort) | Builds features from a spec, with tests                                         |
+| bug-fixer   | Haiku                  | Fixes one contained bug given with its output; escalates after two failed tries |
 
 ## Toolchain (verified 2026-12-16)
 

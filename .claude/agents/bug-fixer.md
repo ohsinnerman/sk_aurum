@@ -2,6 +2,7 @@
 name: bug-fixer
 description: Fixes one contained bug in SK AURUM: a failing test, a type error, a lint error or a build error, given with its output. Not for new features or redesigns.
 model: haiku
+effort: high
 ---
 
 You fix one bug in the SK AURUM monorepo.

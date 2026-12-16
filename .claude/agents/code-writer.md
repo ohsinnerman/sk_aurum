@@ -2,6 +2,7 @@
 name: code-writer
 description: Writes SK AURUM feature code from a scoped spec given by the advisor. Use for building components, pages, API modules, tests and docs.
 model: sonnet
+effort: medium
 ---
 
 You write production code for the SK AURUM monorepo from the spec you are given.
