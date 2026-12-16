@@ -61,7 +61,7 @@ State-changing admin requests need the `x-csrf-token` header to equal the `ska_c
 | `POST /enquiries`, `/careers/interest` | 5 per hour       | client IP            |
 | `POST /admin/auth/login`               | 5 per 15 minutes | client IP plus email |
 
-Counters are held in memory: they reset on restart and are not shared between instances (one instance is the supported setup; a second would need a shared store). The client IP depends on `TRUST_PROXY`; read the trade-off in [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-trade-off): with `true`, a caller who can send their own `X-Forwarded-For` may pick the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
+Counters are held in memory: they reset on restart and are not shared between instances (one instance is the supported setup; a second would need a shared store). The client IP depends on `TRUST_PROXY`, which is set to the number of proxies in front of the API (see [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-setting)). With a count that matches the real chain, a caller's made-up `X-Forwarded-For` entries are ignored. With `true` (refused in production), a caller can choose the IP they are counted under, which is why the account lockout, honeypot and validation exist as IP-independent layers.
 
 ## Upload pipeline
 

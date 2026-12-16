@@ -44,15 +44,14 @@ Goal: let visitors buy products online in India (UPI, cards, net banking) with p
 
 ## Near-term items
 
-| Item                                                 | Why                                                                                                                                                                          |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Real photographs and final logo**                  | Replaces the generated plates and the temporary monogram; the biggest visible improvement. See [CLIENT_ASSETS_NEEDED.md](CLIENT_ASSETS_NEEDED.md)                            |
-| **Crop-before-upload in the admin**                  | The brief lists cropping; today images are re-encoded and resized but not cropped by the owner, so the cover crop depends on the photo's own proportions                     |
-| **Analytics opt-in**                                 | Off by default. If the client wants it: a consent banner, then Vercel Analytics or Plausible, with the privacy policy updated first                                          |
-| **Captcha on the forms**                             | `CAPTCHA_PROVIDER` is validated but no Turnstile or hCaptcha check is wired in. Add it if spam appears                                                                       |
-| **Precise proxy trust setting**                      | `TRUST_PROXY` is on or off. A "trust N hops" setting would stop a caller from choosing their own rate-limit IP. See [DEPLOYMENT.md](DEPLOYMENT.md#the-trust_proxy-trade-off) |
-| **Two-factor login for the admin**                   | Time-based one-time passwords were a stretch goal in the brief                                                                                                               |
-| **Shared rate-limit store and retention scheduling** | Only needed when more than one API instance runs or if the sleeping API misses the daily retention job                                                                       |
-| **Domain, email sending domain, uptime monitor**     | Operational follow-ups listed in [DEPLOYMENT.md](DEPLOYMENT.md#manual-steps)                                                                                                 |
-| **Visual regression tests**                          | Optional in the brief: Playwright screenshots of key sections with animation frozen                                                                                          |
-| **Audit log retention**                              | The retention job does not purge the audit log; decide on a period once the volume is known                                                                                  |
+| Item                                                 | Why                                                                                                                                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Real photographs and final logo**                  | Replaces the generated plates and the temporary monogram; the biggest visible improvement. See [CLIENT_ASSETS_NEEDED.md](CLIENT_ASSETS_NEEDED.md)        |
+| **Crop-before-upload in the admin**                  | The brief lists cropping; today images are re-encoded and resized but not cropped by the owner, so the cover crop depends on the photo's own proportions |
+| **Analytics opt-in**                                 | Off by default. If the client wants it: a consent banner, then Vercel Analytics or Plausible, with the privacy policy updated first                      |
+| **Captcha on the forms**                             | `CAPTCHA_PROVIDER` is validated but no Turnstile or hCaptcha check is wired in. Add it if spam appears                                                   |
+| **Two-factor login for the admin**                   | Time-based one-time passwords were a stretch goal in the brief                                                                                           |
+| **Shared rate-limit store and retention scheduling** | Only needed when more than one API instance runs or if the sleeping API misses the daily retention job                                                   |
+| **Domain, email sending domain, uptime monitor**     | Operational follow-ups listed in [DEPLOYMENT.md](DEPLOYMENT.md#manual-steps)                                                                             |
+| **Visual regression tests**                          | Optional in the brief: Playwright screenshots of key sections with animation frozen                                                                      |
+| **Audit log retention**                              | The retention job does not purge the audit log; decide on a period once the volume is known                                                              |

@@ -375,6 +375,35 @@ describe("POST /enquiries", () => {
   });
 });
 
+describe("POST /enquiries behind a proxy (TRUST_PROXY=1)", () => {
+  let t: TestApp;
+  beforeEach(async () => {
+    t = await createTestApp({ env: { TRUST_PROXY: "1" } });
+    await seedTestData(t.prisma);
+  });
+  afterEach(async () => {
+    await t.close();
+  });
+
+  const postFrom = (forwardedFor: string) =>
+    t.app.inject({
+      method: "POST",
+      url: URL,
+      payload: valid(),
+      headers: { "x-forwarded-for": forwardedFor },
+    });
+
+  it("counts by the proxy-appended entry, so a spoofed left-most entry gains nothing", async () => {
+    const statuses: number[] = [];
+    for (let i = 1; i <= 6; i += 1) {
+      statuses.push((await postFrom(`6.6.6.${i}, 203.0.113.7`)).statusCode);
+    }
+    expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
+    expect(errBody(await postFrom("6.6.6.99, 203.0.113.7")).error.code).toBe("RATE_LIMITED");
+    expect((await postFrom("6.6.6.1, 203.0.113.8")).statusCode).toBe(201);
+  });
+});
+
 describe("enquiries admin", () => {
   let t: TestApp;
   let owner: Session;

@@ -5,7 +5,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import type { Env } from "./config/env.js";
+import { fastifyTrustProxy, type Env } from "./config/env.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 import { ResponseCache } from "./lib/cache.js";
 import { systemClock, type Clock } from "./lib/clock.js";
@@ -43,8 +43,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     genReqId,
     requestIdHeader: false,
     bodyLimit: BODY_LIMIT_BYTES,
-    trustProxy: env.TRUST_PROXY,
+    trustProxy: fastifyTrustProxy(env.TRUST_PROXY),
   }).withTypeProvider<ZodTypeProvider>();
+  if (env.TRUST_PROXY === true) {
+    app.log.warn(
+      "TRUST_PROXY=true trusts every X-Forwarded-For entry; use a hop count (TRUST_PROXY=1) instead",
+    );
+  }
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);

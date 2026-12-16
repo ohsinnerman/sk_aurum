@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { z } from "zod";
 
 /** Placeholder values from .env.example that must never reach production. */
@@ -8,6 +9,59 @@ export const PLACEHOLDER_SECRETS: readonly string[] = [
 ];
 
 const boolish = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
+
+/**
+ * Parsed TRUST_PROXY: `false` (trust no header), `true` (trust every X-Forwarded-For entry; dev and
+ * test only), a positive hop count, or the addresses/CIDRs of the trusted proxies.
+ */
+export type TrustProxy = boolean | number | string[];
+
+const TRUST_PROXY_FORMS =
+  "use false, a hop count such as 1 (the number of proxies between the client and this API), " +
+  "or a comma-separated list of proxy IPs or CIDRs";
+
+function isIpOrCidr(entry: string): boolean {
+  const [addr = "", prefix, ...rest] = entry.split("/");
+  if (rest.length > 0) return false;
+  const version = isIP(addr);
+  if (version === 0) return false;
+  if (prefix === undefined) return true;
+  return /^\d{1,3}$/.test(prefix) && Number(prefix) <= (version === 4 ? 32 : 128);
+}
+
+const trustProxySetting = z
+  .string()
+  .optional()
+  .transform((raw, ctx): TrustProxy => {
+    const value = (raw ?? "").trim();
+    if (value === "" || value === "false") return false;
+    if (value === "true") return true;
+    if (/^\d+$/.test(value)) {
+      const hops = Number(value);
+      if (hops >= 1 && Number.isSafeInteger(hops)) return hops;
+    } else {
+      const entries = value.split(",").map((entry) => entry.trim());
+      if (entries.every(isIpOrCidr)) return entries;
+    }
+    ctx.addIssue({
+      code: "custom",
+      message: `invalid value "${value}": ${TRUST_PROXY_FORMS}`,
+    });
+    return z.NEVER;
+  });
+
+/**
+ * Maps TRUST_PROXY to Fastify's `trustProxy` option. Fastify 5 treats a bare number as "trust
+ * nothing" (it fails closed), so a hop count becomes a hop test instead: hop 0 is the socket peer
+ * and hops 1..N-1 are the X-Forwarded-For entries counted from the right. Entries the client
+ * prepended sit further left, so they are never reached.
+ */
+export function fastifyTrustProxy(
+  value: TrustProxy,
+): boolean | string[] | ((address: string, hop: number) => boolean) {
+  if (typeof value === "number") return (_address, hop) => hop < value;
+  return value;
+}
 
 /** Empty strings in a .env file mean "unset". */
 const optionalString = z
@@ -20,7 +74,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   HOST: z.string().min(1).default("0.0.0.0"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
-  TRUST_PROXY: boolish.default(false),
+  TRUST_PROXY: trustProxySetting,
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DATABASE_URL_TEST: optionalString,
@@ -108,6 +162,13 @@ function productionProblems(env: Env): string[] {
     problems.push("JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ");
   }
   if (!env.COOKIE_SECURE) problems.push("COOKIE_SECURE must be true in production");
+  if (env.TRUST_PROXY === true) {
+    problems.push(
+      "TRUST_PROXY=true is not allowed in production: any client could choose the IP its rate limits " +
+        "count it under. Set a hop count instead (TRUST_PROXY=1 behind one proxy, more if requests pass " +
+        "through several), or a list of the proxy IPs",
+    );
+  }
   return problems;
 }
 

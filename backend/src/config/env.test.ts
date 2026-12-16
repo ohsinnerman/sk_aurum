@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, loadEnv } from "./env.js";
+import { EnvError, fastifyTrustProxy, loadEnv } from "./env.js";
 
 const base = {
   DATABASE_URL: "postgresql://postgres@localhost:5432/skaurum",
@@ -50,7 +50,56 @@ describe("loadEnv", () => {
     expect(env.PORT).toBe(5001);
     expect(env.RESEND_API_KEY).toBeUndefined();
     expect(env.COOKIE_SECURE).toBe(true);
-    expect(env.TRUST_PROXY).toBe(true);
+    expect(env.TRUST_PROXY).toBe(1);
+  });
+
+  describe("TRUST_PROXY", () => {
+    const trust = (value: string | undefined) =>
+      loadEnv({ ...base, TRUST_PROXY: value }).TRUST_PROXY;
+
+    it("parses false, unset and empty as no proxy trust", () => {
+      expect(trust(undefined)).toBe(false);
+      expect(trust("")).toBe(false);
+      expect(trust("false")).toBe(false);
+    });
+
+    it("parses a positive hop count", () => {
+      expect(trust("1")).toBe(1);
+      expect(trust("2")).toBe(2);
+    });
+
+    it("parses a comma-separated list of IPs and CIDRs", () => {
+      expect(trust("10.0.0.1, 192.168.0.0/16 ,2001:db8::/32")).toEqual([
+        "10.0.0.1",
+        "192.168.0.0/16",
+        "2001:db8::/32",
+      ]);
+    });
+
+    it("accepts true outside production (the server logs a warning)", () => {
+      expect(trust("true")).toBe(true);
+    });
+
+    it("rejects true in production and names the hop-count fix", () => {
+      const list = problems({ ...prod, TRUST_PROXY: "true" }).join();
+      expect(list).toContain("TRUST_PROXY=true is not allowed in production");
+      expect(list).toContain("TRUST_PROXY=1");
+    });
+
+    it.each(["0", "-1", "abc", "1.2.3", "10.0.0.1,", "10.0.0.1/33", "10.0.0.1/8/8"])(
+      "rejects %j",
+      (value) => {
+        expect(problems({ ...base, TRUST_PROXY: value }).join()).toContain("TRUST_PROXY");
+      },
+    );
+  });
+
+  it("maps a hop count to a hop test that trusts only the socket peer and the next hops", () => {
+    const trustFn = fastifyTrustProxy(1);
+    expect(typeof trustFn).toBe("function");
+    if (typeof trustFn !== "function") return;
+    expect(trustFn("127.0.0.1", 0)).toBe(true);
+    expect(trustFn("203.0.113.7", 1)).toBe(false);
   });
 
   it("is pure: it reads only the source it is given", () => {

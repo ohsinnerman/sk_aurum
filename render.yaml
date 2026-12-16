@@ -25,10 +25,11 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Render's load balancer sets X-Forwarded-For. Needed so rate limits and the IP hash see the visitor,
-      # not the proxy. See docs/SECURITY.md for the trade-off.
+      # Trust exactly one proxy hop (Render's load balancer) so rate limits and the IP hash see the
+      # visitor and ignore any X-Forwarded-For entries the client adds itself. "true" is refused in
+      # production. See docs/DEPLOYMENT.md, "The TRUST_PROXY setting".
       - key: TRUST_PROXY
-        value: "true"
+        value: "1"
       - key: LOG_LEVEL
         value: info
       - key: COOKIE_SECURE
