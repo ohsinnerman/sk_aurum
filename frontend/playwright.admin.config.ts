@@ -40,6 +40,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
       env: {
+        // CI sets NODE_ENV=development for the backend; `next build` refuses to run with it.
+        NODE_ENV: "production",
         API_URL: "http://localhost:4000",
         NEXT_PUBLIC_API_URL: "http://localhost:4000",
         REVALIDATE_SECRET: SECRET,
