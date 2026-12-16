@@ -22,3 +22,8 @@ coverage/
 .taste-skill/
 /frontend/next-env.d.ts
 /frontend/lhci-report/
+
+# Cloudflare build output
+.open-next/
+.wrangler/
+.dev.vars

@@ -9,6 +9,8 @@ export default defineConfig([
   { rules: jsxA11y.flatConfigs.recommended.rules },
   globalIgnores([
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

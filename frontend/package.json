@@ -12,11 +12,16 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "lhci": "lhci autorun --config=./lighthouserc.js",
-    "test:e2e:admin": "playwright test -c playwright.admin.config.ts"
+    "test:e2e:admin": "playwright test -c playwright.admin.config.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@fontsource/playfair-display": "^5.3.1",
     "@hookform/resolvers": "^7.0.21",
+    "@opennextjs/cloudflare": "^1.21.1",
     "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",
@@ -50,6 +55,7 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.174.0"
   }
 }

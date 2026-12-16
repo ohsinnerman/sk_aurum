@@ -9,3 +9,4 @@ onlyBuiltDependencies:
   - esbuild
   - unrs-resolver
   - "@tailwindcss/oxide"
+  - workerd
