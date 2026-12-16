@@ -18,6 +18,17 @@ for (const route of [...PUBLIC_ROUTES, "/admin/login"]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(route);
     await page.waitForLoadState("networkidle");
+    // Entrance fades (opacity-only under reduced motion) must finish first: axe measures contrast with the element's
+    // current opacity, so text caught mid-fade reads as low contrast.
+    await page.waitForFunction(
+      () =>
+        Array.from(document.querySelectorAll<HTMLElement>("[style*='opacity']")).every((el) => {
+          const o = Number(getComputedStyle(el).opacity);
+          return o === 0 || o === 1;
+        }),
+      null,
+      { timeout: 5000 },
+    );
     expect(errors, `${route} uncaught page errors`).toEqual([]);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
