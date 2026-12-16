@@ -12,6 +12,7 @@ import { systemClock, type Clock } from "./lib/clock.js";
 import { buildLoggerOptions } from "./lib/logger.js";
 import { createMailer, type Mailer } from "./lib/mailer/index.js";
 import { createStorage, type StorageProvider } from "./lib/storage/index.js";
+import { processImage, type ImageProcessor } from "./modules/media/media.image.js";
 import { dbPlugin } from "./plugins/db.js";
 import { errorHandlerPlugin } from "./plugins/error-handler.js";
 import { rateLimitPlugin, type LimitSpec } from "./plugins/rate-limit.js";
@@ -24,7 +25,12 @@ import "./types/fastify.js";
 
 export interface AppDeps {
   env: Env;
-  prisma?: PrismaClient;
+  /** Created by the entry point: Node (src/db-node.ts) or the Cloudflare Worker (prisma-workers client). */
+  prisma: PrismaClient;
+  /** Disconnect `prisma` when the app closes. */
+  ownsPrisma?: boolean;
+  /** Upload pipeline. Default: sharp (Node). The Worker passes the pure-JS one. */
+  processImage?: ImageProcessor;
   mailer?: Mailer;
   storage?: StorageProvider;
   clock?: Clock;
@@ -60,11 +66,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.decorate("mailer", deps.mailer ?? createMailer(env, app.log));
   app.decorate("storage", deps.storage ?? createStorage(env));
   app.decorate("cache", new ResponseCache());
+  app.decorate("processImage", deps.processImage ?? processImage);
   app.decorateRequest("admin", null);
 
   await app.register(requestIdPlugin);
   await app.register(errorHandlerPlugin({ exposeInternals: env.NODE_ENV === "development" }));
-  await app.register(dbPlugin, { connectionString: env.DATABASE_URL, prisma: deps.prisma });
+  await app.register(dbPlugin, { prisma: deps.prisma, owned: deps.ownsPrisma });
   await app.register(securityPlugin, {
     corsOrigins: env.CORS_ORIGINS,
     production: env.NODE_ENV === "production",

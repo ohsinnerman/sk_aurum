@@ -49,7 +49,7 @@ describe("users", () => {
     expect(body.meta.total).toBe(2);
     expect(body.data.map((u) => u.role).sort()).toEqual(["EDITOR", "OWNER"]);
     expect(res.body).not.toContain("passwordHash");
-    expect(res.body).not.toContain("argon2");
+    expect(res.body).not.toContain("pbkdf2");
   });
 
   it("creates an EDITOR who can sign in; the role cannot be chosen", async () => {

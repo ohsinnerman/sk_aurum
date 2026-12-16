@@ -9,7 +9,7 @@ describe("createAdminAccount (admin:create)", () => {
     await truncateAll(prisma);
   });
 
-  it("creates an OWNER with an argon2id hash and a normalised email", async () => {
+  it("creates an OWNER with a PBKDF2 hash and a normalised email", async () => {
     const res = await createAdminAccount(prisma, {
       email: " Boss@Example.com ",
       password: "Strong-Password-1",
@@ -17,7 +17,7 @@ describe("createAdminAccount (admin:create)", () => {
     expect(res).toEqual({ action: "created", email: "boss@example.com" });
     const user = await prisma.adminUser.findUniqueOrThrow({ where: { email: "boss@example.com" } });
     expect(user.role).toBe("OWNER");
-    expect(user.passwordHash).toMatch(/^\$argon2id\$/);
+    expect(user.passwordHash).toMatch(/^pbkdf2-sha256\$/);
     expect(user.passwordHash).not.toContain("Strong-Password-1");
     expect(await verifyPassword(user.passwordHash, "Strong-Password-1")).toBe(true);
   });

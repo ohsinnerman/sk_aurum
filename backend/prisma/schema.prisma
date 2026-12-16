@@ -6,6 +6,13 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+// Same client built for Cloudflare Workers (loads the query compiler as a static WebAssembly import).
+generator workers {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-workers"
+  runtime  = "workerd"
+}
+
 datasource db {
   provider = "postgresql"
 }

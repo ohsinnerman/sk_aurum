@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { buildApp } from "../app.js";
+import { createNodePrisma } from "../db-node.js";
 import { AppError, conflict } from "../lib/errors.js";
 import { createTestApp, errBody, testEnv, type TestApp } from "../test-utils/app.js";
 import { loginRateLimit, routeLimit } from "./rate-limit.js";
@@ -350,8 +351,13 @@ describe("swagger", () => {
 });
 
 describe("db plugin", () => {
-  it("creates and closes its own Prisma client when none is injected", async () => {
-    const app = await buildApp({ env: testEnv() });
+  it("disconnects a Prisma client it owns when the app closes", async () => {
+    const env = testEnv();
+    const app = await buildApp({
+      env,
+      prisma: createNodePrisma(env.DATABASE_URL),
+      ownsPrisma: true,
+    });
     await app.ready();
     const res = await app.inject({ method: "GET", url: "/api/v1/health/ready" });
     expect(res.statusCode).toBe(200);

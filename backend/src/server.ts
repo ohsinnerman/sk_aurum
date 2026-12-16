@@ -1,4 +1,5 @@
 import { buildApp } from "./app.js";
+import { createNodePrisma } from "./db-node.js";
 import { EnvError, loadEnv } from "./config/env.js";
 import { startRetentionSchedule } from "./jobs/retention.js";
 
@@ -20,7 +21,7 @@ try {
   throw err;
 }
 
-const app = await buildApp({ env });
+const app = await buildApp({ env, prisma: createNodePrisma(env.DATABASE_URL), ownsPrisma: true });
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, "shutting down");

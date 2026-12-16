@@ -710,7 +710,7 @@ describe("auth service edge cases (stubbed repository)", () => {
     ).rejects.toMatchObject({ status: 401 });
   });
 
-  it("hashes with argon2id", async () => {
-    expect(await hashPassword("Some-Password-12")).toMatch(/^\$argon2id\$/);
+  it("hashes with PBKDF2-SHA256", async () => {
+    expect(await hashPassword("Some-Password-12")).toMatch(/^pbkdf2-sha256\$/);
   });
 });

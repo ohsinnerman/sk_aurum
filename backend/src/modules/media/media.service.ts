@@ -5,7 +5,7 @@ import { buildMeta, parsePagination } from "../../lib/pagination.js";
 import { sanitizeText } from "../../lib/sanitize.js";
 import type { StorageProvider } from "../../lib/storage/types.js";
 import type { AuditActor, AuditService } from "../audit/audit.service.js";
-import { processImage, sniffImageType, type ProcessedImage } from "./media.image.js";
+import { sniffImageType, type ImageProcessor, type ProcessedImage } from "./media.sniff.js";
 import { toAdminMedia, type StoredVariant } from "./media.mapper.js";
 import type { MediaPurger } from "./media.purge.js";
 import type { MediaRepository } from "./media.repository.js";
@@ -18,10 +18,11 @@ export interface MediaServiceDeps {
   invalidate: () => void;
   purgeMedia: MediaPurger;
   log: Pick<FastifyBaseLogger, "warn">;
+  processImage: ImageProcessor;
 }
 
 export function createMediaService(deps: MediaServiceDeps) {
-  const { repo, storage, audit, invalidate, log } = deps;
+  const { repo, storage, audit, invalidate, log, processImage } = deps;
 
   async function cleanUp(stored: StoredVariant[]): Promise<void> {
     for (const v of stored) {
@@ -70,14 +71,18 @@ export function createMediaService(deps: MediaServiceDeps) {
       let processed: ProcessedImage;
       try {
         processed = await processImage(file);
-      } catch {
+      } catch (err) {
+        if (err instanceof AppError) throw err;
         throw unsupportedMediaType("The file is not a readable image");
       }
 
       const stored: StoredVariant[] = [];
       try {
         for (const v of processed.variants) {
-          const put = await storage.put(v.buffer, { contentType: "image/webp", extension: "webp" });
+          const put = await storage.put(v.buffer, {
+            contentType: processed.contentType,
+            extension: processed.extension,
+          });
           stored.push({ width: v.width, height: v.height, url: put.url, key: put.key });
         }
       } catch (err) {
@@ -99,7 +104,7 @@ export function createMediaService(deps: MediaServiceDeps) {
             alt,
             width: primary.width,
             height: primary.height,
-            mimeType: "image/webp",
+            mimeType: processed.contentType,
             bytes: primaryBytes.buffer.length,
             blurDataUrl: processed.blurDataUrl,
             variants: stored,

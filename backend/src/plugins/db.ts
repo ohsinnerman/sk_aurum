@@ -1,19 +1,15 @@
-import { PrismaPg } from "@prisma/adapter-pg";
 import fp from "fastify-plugin";
-import { PrismaClient } from "../generated/prisma/client.js";
+import type { PrismaClient } from "../generated/prisma/client.js";
 
 export interface DbOptions {
-  connectionString: string;
-  /** Inject a client (tests). An injected client is NOT disconnected on close: the caller owns it. */
-  prisma?: PrismaClient;
+  prisma: PrismaClient;
+  /** Disconnect the client when the app closes (true when the app's entry point created it for this app). */
+  owned?: boolean;
 }
 
 export const dbPlugin = fp<DbOptions>(
   async (app, opts) => {
-    const owned = !opts.prisma;
-    const prisma =
-      opts.prisma ??
-      new PrismaClient({ adapter: new PrismaPg({ connectionString: opts.connectionString }) });
+    const { prisma, owned = false } = opts;
     app.decorate("prisma", prisma);
     if (owned) {
       app.addHook("onClose", async () => {

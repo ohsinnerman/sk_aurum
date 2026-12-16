@@ -31,6 +31,7 @@ export const mediaAdminRoutes: FastifyPluginAsyncZod = async (app) => {
     invalidate: () => app.cache.clear(),
     purgeMedia: createMediaPurger(app.prisma, app.storage, app.log),
     log: app.log,
+    processImage: app.processImage,
   });
   const tags = ["admin-media"];
   const authErrors = { 401: errorEnvelopeSchema, 403: errorEnvelopeSchema };

@@ -59,12 +59,25 @@ describe("password policy", () => {
     expect(() => assertStrongPassword("weak")).toThrowError(/at least 12/);
     expect(() => assertStrongPassword("Strong-Password-1")).not.toThrow();
   });
-  it("hashes with argon2id and verifies; garbage hashes do not throw", async () => {
+  it("hashes with salted PBKDF2-SHA256 and verifies; garbage hashes do not throw", async () => {
     const hash = await hashPassword("Strong-Password-1");
-    expect(hash).toMatch(/^\$argon2id\$/);
+    expect(hash).toMatch(/^pbkdf2-sha256\$25000\$[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{43}=$/);
+    expect(await hashPassword("Strong-Password-1")).not.toBe(hash);
     expect(await verifyPassword(hash, "Strong-Password-1")).toBe(true);
     expect(await verifyPassword(hash, "wrong")).toBe(false);
     expect(await verifyPassword("garbage", "x")).toBe(false);
+    expect(await verifyPassword("$argon2id$v=19$m=19456,t=2,p=1$abc$def", "x")).toBe(false);
+  });
+  it("verifies hashes made with another iteration count and rejects tampered ones", async () => {
+    const stronger = await hashPassword("Strong-Password-1", 50_000);
+    expect(stronger).toMatch(/^pbkdf2-sha256\$50000\$/);
+    expect(await verifyPassword(stronger, "Strong-Password-1")).toBe(true);
+    const [p, , salt, h] = stronger.split("$");
+    expect(await verifyPassword(`${p}$25000$${salt}$${h}`, "Strong-Password-1")).toBe(false);
+    expect(await verifyPassword(`${p}$999999999$${salt}$${h}`, "Strong-Password-1")).toBe(false);
+    expect(await verifyPassword(`${p}$0$${salt}$${h}`, "Strong-Password-1")).toBe(false);
+    expect(await verifyPassword(`${p}$50000$${salt}$AAAA`, "Strong-Password-1")).toBe(false);
+    expect(await verifyPassword(`${stronger}$extra`, "Strong-Password-1")).toBe(false);
   });
 });
 

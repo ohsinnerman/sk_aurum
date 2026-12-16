@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "../app.js";
+import { createNodePrisma } from "../db-node.js";
 import { loadEnv } from "../config/env.js";
 
 const env = loadEnv({
@@ -21,7 +22,7 @@ const env = loadEnv({
 });
 
 // The app is built but never listens or queries: Prisma connects lazily.
-const app = await buildApp({ env });
+const app = await buildApp({ env, prisma: createNodePrisma(env.DATABASE_URL), ownsPrisma: true });
 await app.ready();
 const spec = app.swagger();
 await app.close();

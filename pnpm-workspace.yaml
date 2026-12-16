@@ -2,7 +2,6 @@ packages:
   - frontend
   - backend
 onlyBuiltDependencies:
-  - argon2
   - sharp
   - "@prisma/engines"
   - prisma

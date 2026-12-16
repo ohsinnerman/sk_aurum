@@ -1,21 +1,69 @@
-import argon2 from "argon2";
 import { validationError } from "./errors.js";
 
-/** Argon2id with the OWASP-recommended minimum cost (19 MiB, 2 passes, 1 lane). */
-const ARGON_OPTIONS = {
-  type: argon2.argon2id,
-  memoryCost: 19_456,
-  timeCost: 2,
-  parallelism: 1,
-} as const;
+/**
+ * PBKDF2-HMAC-SHA256 through WebCrypto, so the same code runs on Node and on Cloudflare Workers (no native modules).
+ *
+ * Cost note: the owner chose to run the API on the Workers Free plan, which allows about 10 ms of CPU per request.
+ * OWASP recommends 600,000 iterations for PBKDF2-SHA256; that takes about 70 ms and does not fit. 25,000 iterations
+ * take about 3 ms. This is a deliberate, accepted weakening: an offline attack on a stolen database is about 24 times
+ * cheaper than at the OWASP level. Mitigations: 12-character minimum with mixed character classes, login rate limiting,
+ * and very few admin accounts. The iteration count is stored in every hash, so raising PBKDF2_ITERATIONS later (for
+ * example on the Workers Paid plan) needs no migration: new and reset passwords use the new cost, old hashes still verify.
+ */
+export const PBKDF2_ITERATIONS = 25_000;
+const SALT_BYTES = 16;
+const KEY_BITS = 256;
+const PREFIX = "pbkdf2-sha256";
+/** Upper bound accepted from a stored hash, so a corrupted value cannot pin the CPU. */
+const MAX_ITERATIONS = 2_000_000;
 
-export const hashPassword = (password: string): Promise<string> =>
-  argon2.hash(password, ARGON_OPTIONS);
+const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64");
+const unb64 = (text: string): Uint8Array => new Uint8Array(Buffer.from(text, "base64"));
+
+async function derive(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations },
+    key,
+    KEY_BITS,
+  );
+  return new Uint8Array(bits);
+}
+
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
+}
+
+/** Format: `pbkdf2-sha256$<iterations>$<salt base64>$<hash base64>`. */
+export async function hashPassword(
+  password: string,
+  iterations: number = PBKDF2_ITERATIONS,
+): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
+  const hash = await derive(password, salt, iterations);
+  return `${PREFIX}$${iterations}$${b64(salt)}$${b64(hash)}`;
+}
 
 /** Never throws: a malformed stored hash simply fails verification. */
-export async function verifyPassword(hash: string, password: string): Promise<boolean> {
+export async function verifyPassword(stored: string, password: string): Promise<boolean> {
   try {
-    return await argon2.verify(hash, password);
+    const [prefix, iter, salt, hash, extra] = stored.split("$");
+    const iterations = Number(iter);
+    if (prefix !== PREFIX || !salt || !hash || extra !== undefined) return false;
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > MAX_ITERATIONS)
+      return false;
+    const expected = unb64(hash);
+    if (expected.length !== KEY_BITS / 8) return false;
+    return timingSafeEqual(await derive(password, unb64(salt), iterations), expected);
   } catch {
     return false;
   }

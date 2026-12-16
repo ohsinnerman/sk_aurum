@@ -6,7 +6,7 @@ import type { TestApp } from "./app.js";
 export const TEST_PASSWORD = "Correct-Horse-Battery-9";
 
 let cachedHash: Promise<string> | undefined;
-/** One argon2 hash shared by every test user: hashing is deliberately slow. */
+/** One password hash shared by every test user. */
 const testHash = () => (cachedHash ??= hashPassword(TEST_PASSWORD));
 
 export async function createAdmin(
