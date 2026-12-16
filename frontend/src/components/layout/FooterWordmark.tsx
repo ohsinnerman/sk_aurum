@@ -6,7 +6,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE, gsap } from "@/lib/motion/gsap";
 import { siteConfig } from "@/lib/config/site.config";
 
-/** H9. Oversized wordmark that fills the width and rises into view with a clip-path reveal. Visible when reduced. */
+/** H9. Oversized outlined (ink hairline) wordmark that fills the width and rises into view with a clip-path reveal. Visible when reduced. */
 export function FooterWordmark() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -32,7 +32,7 @@ export function FooterWordmark() {
 
   return (
     <div ref={ref} aria-hidden="true" className="select-none">
-      <p className="text-gold-gradient text-center font-display text-[clamp(3rem,19.5vw,20rem)] leading-[0.85] font-medium tracking-[-0.02em] whitespace-nowrap">
+      <p className="text-stroke-ink [--outline-fill:var(--color-paper-100)] text-center font-display text-[clamp(3rem,19.5vw,20rem)] leading-[0.85] font-medium tracking-[-0.02em] whitespace-nowrap">
         {siteConfig.brandName}
       </p>
     </div>

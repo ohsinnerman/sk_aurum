@@ -24,17 +24,14 @@ function Words({ items, trailing = true }: { items: readonly string[]; trailing?
           <li
             className={cn(
               "px-6 font-display text-display-xl leading-none whitespace-nowrap md:px-10",
-              i % 2 === 0 ? "text-paper-50" : "text-stroke-gold",
+              i % 2 === 0 ? "text-ink-900" : "text-stroke-ink",
             )}
           >
             {item}
           </li>
           {trailing || i < items.length - 1 ? (
-            <li
-              aria-hidden="true"
-              className="font-display text-display-md text-gold-500 select-none"
-            >
-              •
+            <li aria-hidden="true" className="flex items-center select-none">
+              <span className="block size-2 rotate-45 bg-gold-500" />
             </li>
           ) : null}
         </Fragment>
@@ -44,7 +41,7 @@ function Words({ items, trailing = true }: { items: readonly string[]; trailing?
 }
 
 /**
- * H2. Infinite brand-word marquee: alternating filled and outlined type with "•" separators. Speed and direction
+ * H2. Infinite brand-word marquee: alternating ink-filled and ink-outlined type with gold diamond separators. Speed and direction
  * follow scroll velocity (disabled on low-power devices); pauses off-screen. Under reduced motion it is a static,
  * centred, wrapped list of the same words. Duplicated tracks are aria-hidden.
  */

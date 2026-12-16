@@ -23,8 +23,8 @@ const body = Inter({
 export const metadata: Metadata = rootMetadata;
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0A", // = ink-900; metadata cannot read CSS variables
-  colorScheme: "dark",
+  themeColor: "#FFFFFF", // = paper-50; metadata cannot read CSS variables
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };

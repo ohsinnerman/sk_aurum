@@ -24,7 +24,7 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * G8. Full-screen navigation overlay: all eight pages in brief order with gold index numbers, each rising from a
+ * G8. Full-screen navigation overlay: all eight pages in brief order with deep-gold index numbers, each rising from a
  * clipped line; call, WhatsApp and email actions pinned at the foot. Escape closes, focus is trapped inside and
  * returns to the menu button, page scrolling (and Lenis) is locked while open.
  */
@@ -107,7 +107,7 @@ export function MenuOverlay() {
           animate={reduced ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
           exit={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
           transition={{ duration: reduced ? 0.2 : 0.7, ease: EASE_OUT }}
-          className="fixed inset-0 z-60 flex flex-col overflow-y-auto bg-ink-950 text-paper-50"
+          className="fixed inset-0 z-60 flex flex-col overflow-y-auto surface-ivory text-ink-900"
         >
           <div className="container-bleed flex h-[72px] shrink-0 items-center justify-between">
             <Logo onClick={() => setOpen(false)} />
@@ -115,7 +115,7 @@ export function MenuOverlay() {
               ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex min-h-11 items-center gap-3 rounded-sm px-3 font-sans text-button font-semibold tracking-button uppercase transition-colors duration-hover hover:text-gold-400"
+              className="inline-flex min-h-11 items-center gap-3 rounded-sm px-3 font-sans text-button font-semibold tracking-button uppercase transition-colors duration-hover hover:text-gold-700"
               data-cursor="magnet"
             >
               <span>Close</span>
@@ -147,14 +147,14 @@ export function MenuOverlay() {
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group flex min-h-14 items-baseline gap-5 py-2 transition-colors duration-hover hover:text-gold-300 md:gap-8 md:py-3",
-                          active && "text-gold-300",
+                          "group flex min-h-14 items-baseline gap-5 py-2 transition-colors duration-hover hover:text-gold-700 md:gap-8 md:py-2",
+                          active && "text-gold-700",
                         )}
                       >
-                        <span className="tabular w-8 font-sans text-sm font-medium tracking-eyebrow text-gold-500 md:w-12">
+                        <span className="tabular w-8 font-sans text-sm font-medium tracking-eyebrow text-gold-800 md:w-12">
                           {item.index}
                         </span>
-                        <span className="font-display text-[clamp(1.75rem,5vw,3.75rem)] leading-[1.15]">
+                        <span className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] leading-[1.15]">
                           {item.label}
                         </span>
                       </Link>
@@ -165,7 +165,7 @@ export function MenuOverlay() {
             </ol>
           </nav>
 
-          <div className="sticky bottom-0 shrink-0 border-t border-hairline bg-ink-950/95 backdrop-blur-md">
+          <div className="sticky bottom-0 shrink-0 border-t border-hairline bg-paper-100/95 backdrop-blur-md">
             <ul className="container-bleed grid grid-cols-3 gap-2 py-3 md:gap-6 md:py-6">
               {actions.map(({ label, detail, href, Icon, external }) => (
                 <li key={label}>
@@ -176,14 +176,14 @@ export function MenuOverlay() {
                   >
                     <Icon
                       aria-hidden="true"
-                      className="size-5 shrink-0 text-gold-500"
+                      className="size-5 shrink-0 text-gold-700"
                       strokeWidth={1.5}
                     />
                     <span className="min-w-0">
                       <span className="block font-sans text-button font-semibold tracking-button uppercase">
                         {label}
                       </span>
-                      <span className="tabular hidden truncate text-sm text-paper-100 md:block">
+                      <span className="tabular hidden truncate text-sm text-ink-500 md:block">
                         {detail}
                       </span>
                     </span>

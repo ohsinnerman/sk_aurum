@@ -13,12 +13,15 @@
   --color-gold-400: #e3c463;
   --color-gold-500: #d4af37;
   --color-gold-600: #b8932a;
+  --color-gold-650: #a0801f;
   --color-gold-700: #8c6d1f;
+  --color-gold-800: #6e5418;
   --color-paper-50: #ffffff;
   --color-paper-100: #f7f4ec;
   --color-paper-200: #e9e4d6;
-  --color-hairline: rgb(255 255 255 / 0.1);
-  --color-hairline-strong: rgb(255 255 255 / 0.18);
+  /* Light-surface hairlines: ink at 10% / 18%. Decorative dividers only; interactive boundaries use ink-500 or darker (3:1). */
+  --color-hairline: rgb(10 10 10 / 0.1);
+  --color-hairline-strong: rgb(10 10 10 / 0.18);
 
   --breakpoint-xs: 30rem;
   --breakpoint-2xl: 96rem;
@@ -77,8 +80,17 @@
     var(--color-gold-500) 65%,
     var(--color-gold-700) 100%
   );
+  /* Text on white or ivory: every stop is at least 3:1 on both (see contrast.test.ts), so the shimmer never dips below. */
+  --gradient-gold-text: linear-gradient(
+    135deg,
+    var(--color-gold-800) 0%,
+    var(--color-gold-700) 25%,
+    var(--color-gold-650) 50%,
+    var(--color-gold-700) 75%,
+    var(--color-gold-800) 100%
+  );
   --ease-gsap: power3.out;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /* ------------------------------------------------------------------ */
@@ -86,7 +98,7 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   html {
-    background: var(--color-ink-900);
+    background: var(--color-paper-50);
     -webkit-text-size-adjust: 100%;
     scroll-behavior: auto;
   }
@@ -104,8 +116,8 @@
   }
 
   body {
-    background: var(--color-ink-900);
-    color: var(--color-paper-50);
+    background: var(--color-paper-50);
+    color: var(--color-ink-900);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.6;
@@ -115,12 +127,13 @@
   }
 
   ::selection {
-    background: var(--color-gold-500);
+    background: var(--color-gold-300);
     color: var(--color-ink-900);
   }
 
+  /* gold-700 is 4.86:1 on white; bright gold would fail the 3:1 focus-indicator rule. */
   :focus-visible {
-    outline: 2px solid var(--color-gold-500);
+    outline: 2px solid var(--color-gold-700);
     outline-offset: 3px;
   }
 
@@ -147,7 +160,7 @@
   font-weight: 500;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--color-gold-500);
+  color: var(--color-gold-800);
 }
 
 @utility container-site {
@@ -175,13 +188,13 @@
 }
 
 @utility text-gold-gradient {
-  background-image: var(--gradient-gold);
+  background-image: var(--gradient-gold-text);
   background-size: 200% 100%;
   background-position: 0% 50%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--color-gold-500);
+  color: var(--color-gold-700);
   /* Italic glyph overhang would be clipped by background-clip without a little padding. */
   padding-inline: 0.04em;
 }
@@ -194,10 +207,20 @@
   background-image: var(--gradient-gold);
 }
 
-@utility text-stroke-gold {
-  -webkit-text-stroke: 1px var(--color-gold-500);
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+/* Outlined type. The stroke is painted first and the fill (the section colour, set via --outline-fill) covers its
+   inner half, which hides the overlapping-contour seams variable fonts show with a bare text-stroke. */
+@utility text-stroke-ink {
+  -webkit-text-stroke: 2px var(--color-ink-900);
+  paint-order: stroke fill;
+  -webkit-text-fill-color: var(--outline-fill, var(--color-paper-50));
+  color: var(--color-ink-900);
+}
+
+/* Warm ivory section with an extremely faint paper tooth (about 2%). Static; never on white, never animated. */
+@utility surface-ivory {
+  background-color: var(--color-paper-100);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.43  0 0 0 0 0.12  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.05'/></svg>");
+  background-size: 200px 200px;
 }
 
 /* G10: link underline draws in from the left, retracts to the right. */
@@ -246,27 +269,6 @@
   }
 }
 
-@keyframes grain-jitter {
-  0% {
-    transform: translate(0, 0);
-  }
-  20% {
-    transform: translate(-3%, 2%);
-  }
-  40% {
-    transform: translate(2%, -3%);
-  }
-  60% {
-    transform: translate(-2%, -1%);
-  }
-  80% {
-    transform: translate(3%, 3%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
-
 @keyframes scroll-cue {
   0% {
     transform: translateY(-100%);
@@ -285,18 +287,6 @@ html[data-preload="1"] .preloader,
   display: block;
 }
 
-/* G6: film grain. Tiny inline SVG noise; steps() jitter; static under reduced motion. */
-.grain {
-  position: fixed;
-  inset: -10%;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 160px 160px;
-  animation: grain-jitter 0.9s steps(5) infinite;
-}
-
 /* ------------------------------------------------------------------ */
 /* Reduced motion: movement becomes opacity-only; content stays readable */
 /* ------------------------------------------------------------------ */
@@ -313,7 +303,7 @@ html[data-preload="1"] .preloader,
   .text-gold-gradient {
     background-image: none;
     -webkit-text-fill-color: currentColor;
-    color: var(--color-gold-500);
+    color: var(--color-gold-700);
   }
 }
 

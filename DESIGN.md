@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: SK AURUM design system
-description: A cinematic black-and-gold brand showcase for an Indian consumer products brand. Near-black canvas (ink-900), white and ivory type, and a single accent, gold, used like jewellery at roughly 10% of any viewport. Cormorant Garamond display over Inter body. Sharp 0 to 4px corners, hairline borders instead of shadows, generous 120px+ section rhythm, generated gold-on-black plates as the only imagery until real photography is supplied. Motion is intentional, one easing family, and only ever adds to content that is already complete and readable.
+description: "An all-white editorial luxury brand showcase for an Indian consumer products brand. White canvas (paper-50) alternating with warm ivory (paper-100), oversized black serif type and hairline rules, and a single accent, gold, used like jewellery: bright gold for lines, fills and icons, deep gold for any gold text. Cormorant Garamond display over Inter body. Sharp 0 to 4px corners, hairlines instead of shadows, generous 120px+ section rhythm, generated ivory-and-champagne plates as the only imagery until real photography is supplied. Black is only ever text and thin lines. Motion is intentional, one easing family, and only ever adds to content that is already complete and readable."
 
 colors:
   ink-950: "#050505"
@@ -13,13 +13,17 @@ colors:
   gold-400: "#E3C463"
   gold-500: "#D4AF37"
   gold-600: "#B8932A"
+  gold-650: "#A0801F"
   gold-700: "#8C6D1F"
+  gold-800: "#6E5418"
   paper-50: "#FFFFFF"
   paper-100: "#F7F4EC"
   paper-200: "#E9E4D6"
-  gold-gradient: "linear-gradient(135deg, #8C6D1F 0%, #D4AF37 35%, #F1DC9A 50%, #D4AF37 65%, #8C6D1F 100%)"
-  hairline-on-dark: "rgba(255,255,255,0.10)"
-  hairline-on-light: "#E9E4D6"
+  gold-gradient: "linear-gradient(135deg, #8C6D1F 0%, #D4AF37 35%, #F1DC9A 50%, #D4AF37 65%, #8C6D1F 100%)" # fills and lines only, never text
+  gold-gradient-text: "linear-gradient(135deg, #6E5418 0%, #8C6D1F 25%, #A0801F 50%, #8C6D1F 75%, #6E5418 100%)"
+  hairline: "rgba(10,10,10,0.10)"
+  hairline-strong: "rgba(10,10,10,0.18)"
+  paper-border: "#E9E4D6"
 
 typography:
   display-hero:
@@ -94,9 +98,9 @@ spacing:
 
 components:
   nav-bar:
-    backgroundColor: "transparent over hero; rgba(10,10,10,0.72) + backdrop-blur once scrolled"
-    textColor: "{colors.paper-50}"
-    border: "1px solid {colors.hairline-on-dark} (gold hairline when scrolled)"
+    backgroundColor: "transparent over hero; rgba(255,255,255,0.80) + backdrop-blur once scrolled"
+    textColor: "{colors.ink-900}"
+    border: "none on top; 1px solid gold-500 at 40% when scrolled"
     height: 72px
   button-primary:
     backgroundColor: "{colors.gold-500}"
@@ -104,18 +108,18 @@ components:
     typography: "{typography.button}"
     rounded: "{rounded.sm}"
     padding: "16px 32px"
-    hover: "{colors.gold-400}"
+    hover: "sweep to {colors.gold-400}"
     pressed: "{colors.gold-600}"
   button-ghost:
     backgroundColor: transparent
-    textColor: "{colors.paper-50}"
-    border: "1px solid {colors.hairline-on-dark}"
+    textColor: "{colors.ink-900}"
+    border: "1px solid {colors.ink-900}"
     typography: "{typography.button}"
     rounded: "{rounded.sm}"
     padding: "16px 32px"
-    hover: "border {colors.gold-500}"
+    hover: "sweep fill {colors.gold-300}; border {colors.gold-500}"
   eyebrow:
-    textColor: "{colors.gold-500}"
+    textColor: "{colors.gold-800}"
     typography: "{typography.eyebrow}"
   value-card:
     backgroundColor: "{colors.paper-50}"
@@ -124,28 +128,28 @@ components:
     rounded: "{rounded.sm}"
     padding: "32px"
   category-panel:
-    backgroundColor: "{colors.ink-800}"
-    textColor: "{colors.paper-50}"
-    border: "1px solid {colors.hairline-on-dark}"
+    backgroundColor: "{colors.paper-50}"
+    textColor: "{colors.ink-900}"
+    border: "1px solid {colors.hairline}; hover {colors.gold-500}"
     rounded: "{rounded.sm}"
     padding: "40px"
   text-input:
     backgroundColor: transparent
-    textColor: "{colors.paper-50}"
-    border: "none; bottom 1px solid {colors.hairline-on-dark}"
+    textColor: "{colors.ink-900}"
+    border: "none; bottom 1px solid {colors.ink-500}"
     rounded: "{rounded.none}"
     height: 56px
-    focus: "bottom border {colors.gold-500}, 2px gold outline with offset"
+    focus: "bottom border {colors.gold-700}, 2px gold-700 outline with offset"
   toast:
-    backgroundColor: "{colors.ink-800}"
-    textColor: "{colors.paper-50}"
-    border: "1px solid {colors.hairline-on-dark}; left bar 3px {colors.gold-500}"
+    backgroundColor: "{colors.paper-50}"
+    textColor: "{colors.ink-900}"
+    border: "1px solid {colors.hairline}; left bar 3px {colors.gold-500}; soft warm shadow"
     rounded: "{rounded.sm}"
     padding: "16px 20px"
   footer:
-    backgroundColor: "{colors.ink-950}"
-    textColor: "{colors.paper-100}"
-    border: "top 1px solid {colors.hairline-on-dark}"
+    backgroundColor: "{colors.paper-100}"
+    textColor: "{colors.ink-900}"
+    border: "top 1px solid gold-500 at 40%"
     padding: "clamp(4rem, 8vw, 8rem) 24px 32px"
 ---
 
@@ -155,45 +159,68 @@ Source of truth for the brief is `SK_AURUM_CLAUDE_CODE_PROMPT.md` (sections 1 to
 
 ## Overview
 
-| Aspect     | Decision                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Mood       | Cinematic, editorial, confident, modern-Indian. Premium but approachable: the tagline promises affordable.                           |
-| Canvas     | Near-black ink-900, not flat pure black. ink-800 for raised surfaces, ink-950 for preloader and footer.                              |
-| Accent     | Gold only, about 10% of any viewport. No second accent colour.                                                                       |
-| Rhythm     | 80% dark sections, 1 to 2 ivory (paper-100) sections for breathing room (Why Choose SK AURUM, Careers).                              |
-| Imagery    | Generated gold-on-black plates plus a category icon and subtle grain until real photography arrives. No stock, no real brands.       |
-| Depth      | Hairlines, grain and layered plates. No shadow tiers.                                                                                |
-| Anti-goals | Purple gradients, SaaS card grids, handshake imagery, system fonts, cluttered carousels, autoplay audio, motion that blocks reading. |
-| Resilience | Every page is complete and readable with no JavaScript and under reduced motion. Motion only adds.                                   |
+Amendment 1 of the brief (2026-12-16, client requirement) makes white the primary colour. The system is now a light editorial one: think high-end fashion and jewellery pages, with vast white space, oversized black serif, hairline rules and gold used like a jeweller's accent.
+
+| Aspect     | Decision                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mood       | Editorial, confident, modern-Indian, quietly luxurious. Premium but approachable: the tagline promises affordable.                                         |
+| Canvas     | White paper-50 everywhere, alternating with warm ivory paper-100 for rhythm. No black sections, panels or fills.                                           |
+| Black      | ink-900 as text and thin lines only (hairlines, rules, outlines, the cursor dot).                                                                          |
+| Accent     | Gold only, about 10% of any viewport: bright gold for lines, rules, button fills and decorative icons; deep gold (700 and darker) for any gold text.       |
+| Rhythm     | White and ivory sections alternate; never two ivory sections in a row.                                                                                     |
+| Imagery    | Generated ivory-to-champagne plates with a deep-gold category icon and a hairline gold frame until real photography arrives. No stock, no real brands.     |
+| Depth      | Hairlines first, tonal ivory steps, very soft warm shadows only on floating items (toast, WhatsApp button). Grain only as a faint tooth on ivory sections. |
+| Anti-goals | Purple gradients, SaaS card grids, handshake imagery, system fonts, cluttered carousels, autoplay audio, motion that blocks reading, black fills.          |
+| Resilience | Every page is complete and readable with no JavaScript and under reduced motion. Motion only adds.                                                         |
 
 ## Colors
 
-| Token     | Hex     | Usage                                                        |
-| --------- | ------- | ------------------------------------------------------------ |
-| ink-950   | #050505 | Preloader, footer, deepest wells                             |
-| ink-900   | #0A0A0A | Primary page background                                      |
-| ink-800   | #121212 | Raised surfaces, cards, toasts                               |
-| ink-700   | #1C1C1C | Borders and dividers on dark                                 |
-| ink-500   | #6B6B6B | Muted text on dark (non-essential, large or supporting only) |
-| gold-300  | #F1DC9A | Highlight, shine stop                                        |
-| gold-400  | #E3C463 | Hover                                                        |
-| gold-500  | #D4AF37 | Primary gold                                                 |
-| gold-600  | #B8932A | Pressed, deeper gold                                         |
-| gold-700  | #8C6D1F | Gold on ivory                                                |
-| paper-50  | #FFFFFF | Primary text on dark                                         |
-| paper-100 | #F7F4EC | Warm ivory, light sections, secondary text on dark           |
-| paper-200 | #E9E4D6 | Borders on light sections                                    |
+| Token                      | Hex                       | Role                                                                                  |
+| -------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
+| paper-50                   | #FFFFFF                   | Primary canvas                                                                        |
+| paper-100                  | #F7F4EC                   | Warm ivory: alternate sections, footer, menu overlay, plate base                      |
+| paper-200                  | #E9E4D6                   | Light borders, skeleton base. Not a text background for ink-500 (4.20:1)              |
+| ink-900                    | #0A0A0A                   | Headings, body text, ghost button border, hairlines, cursor dot                       |
+| ink-500                    | #6B6B6B                   | Secondary text, input underline (3:1 boundary)                                        |
+| ink-950, ink-800, ink-700  | #050505, #121212, #1C1C1C | Kept for token compatibility. Never used as fills in the light theme.                 |
+| gold-300                   | #F1DC9A                   | Selection background, ghost-button sweep, plate and spotlight glow tints              |
+| gold-400                   | #E3C463                   | Primary-button hover sweep, WhatsApp pulse ring                                       |
+| gold-500                   | #D4AF37                   | Primary gold: button fill, rules, borders, progress line, decorative icon strokes     |
+| gold-600                   | #B8932A                   | Pressed fill, cursor ring                                                             |
+| gold-650                   | #A0801F                   | Middle stop of the text gradient only                                                 |
+| gold-700                   | #8C6D1F                   | Gold text on white at any size, on ivory at 24px+; focus ring; category icons         |
+| gold-800                   | #6E5418                   | Small gold text (eyebrows, index numbers) on white or ivory                           |
+| hairline / hairline-strong | ink at 10% / 18%          | Decorative dividers on white and ivory. Interactive boundaries use ink-500 or darker. |
 
-Signature gradient (see front matter): text fills for key words, hairlines, button borders, shine sweeps.
+Gradients: `gold-gradient` (bright, 700 to 300) is for non-text fills and lines. `gold-gradient-text` (800, 700, 650, 700, 800) is for display text such as "Lifestyle"; every stop is at least 3:1 on white and ivory, so the slow shimmer never dips below the threshold.
 
-| Contrast rule        | Requirement                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------- |
-| Body text on ink-900 | paper-50 or paper-100 only (above 15:1)                                                                   |
-| Gold text on dark    | 18px+ bold or 24px+ only. Never gold body copy.                                                           |
-| Gold on ivory        | gold-700, and still only at 18px+ bold or 24px+. Otherwise use ink-900 text with a gold-700 rule or icon. |
-| ink-500 text         | Large or decorative only; never the sole carrier of required information                                  |
-| Verification         | Every foreground/background pair is checked by the automated contrast test in CI (brief section 13)       |
-| Colour alone         | Never conveys state or meaning; pair with text, icon or shape                                             |
+Measured contrast (WCAG 2.x), enforced by `frontend/src/styles/contrast.test.ts`, which reads the hex values from `globals.css`:
+
+| Foreground | Background | Ratio | Threshold | Use                                      |
+| ---------- | ---------- | ----- | --------- | ---------------------------------------- |
+| ink-900    | paper-50   | 19.80 | 4.5       | Headings, body on white                  |
+| ink-900    | paper-100  | 18.01 | 4.5       | Headings, body on ivory                  |
+| ink-900    | gold-500   | 9.42  | 4.5       | Primary button label                     |
+| ink-900    | gold-400   | 11.64 | 4.5       | Button label on hover sweep              |
+| ink-500    | paper-50   | 5.33  | 4.5       | Secondary text on white                  |
+| ink-500    | paper-100  | 4.85  | 4.5       | Secondary text on ivory                  |
+| gold-800   | paper-50   | 7.13  | 4.5       | Eyebrows, small gold text on white       |
+| gold-800   | paper-100  | 6.49  | 4.5       | Eyebrows, index numbers on ivory         |
+| gold-700   | paper-50   | 4.86  | 4.5       | Gold text on white, focus ring           |
+| gold-700   | paper-100  | 4.42  | 3         | Gold text on ivory, 24px+ only           |
+| gold-650   | paper-50   | 3.75  | 3         | Gradient mid stop on white, display only |
+| gold-650   | paper-100  | 3.41  | 3         | Gradient mid stop on ivory, display only |
+| gold-500   | paper-50   | 2.10  | n/a       | Never text; lines and fills only         |
+
+| Contrast rule       | Requirement                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Body text           | ink-900 (or ink-500 for secondary). Never gold body copy.                                                           |
+| Gold text           | gold-800 for small text; gold-700 on white at any size, on ivory at 24px+ only; gradient text is display size only. |
+| Bright gold         | gold-300 to gold-600 is never a text colour. A guardrail test fails the build if `text-gold-300..600` appears.      |
+| Focus indicator     | 2px gold-700 outline, 3px offset (4.86:1 on white)                                                                  |
+| Decorative graphics | Purely decorative gold-500 strokes (rules, preloader ring, separators) sit beside text and carry no information.    |
+| Colour alone        | Never conveys state or meaning; pair with text, icon or shape                                                       |
+| Verification        | `contrast.test.ts` runs in CI (brief 4.2)                                                                           |
 
 ## Typography
 
@@ -202,7 +229,7 @@ Signature gradient (see front matter): text fills for key words, hairlines, butt
 | Hero H1              | Cormorant Garamond (Playfair Display fallback if too thin) | clamp(3rem, 9vw, 9rem)                                                         | Leading 0.95 to 1.05, tracking -0.02em, regular with italic emphasis |
 | Display XL / LG / MD | Cormorant Garamond                                         | clamp(2.5rem,6vw,6rem) / clamp(2rem,4vw,3.75rem) / clamp(1.5rem,2.5vw,2.25rem) | Section headings, statements                                         |
 | Body                 | Inter (Manrope fallback)                                   | 16 to 18px, leading 1.6                                                        | paper-50 / paper-100 on dark                                         |
-| Eyebrow / label      | Inter uppercase                                            | 11 to 12px, tracking 0.24em                                                    | Gold. Wide-tracked uppercase labels are a brand signature.           |
+| Eyebrow / label      | Inter uppercase                                            | 11 to 12px, tracking 0.24em                                                    | gold-800. Wide-tracked uppercase labels are a brand signature.       |
 | Button               | Inter uppercase                                            | 13px, tracking 0.14em, 600                                                     | Verb plus object                                                     |
 | Numerals             | Inter tabular figures                                      | inherit                                                                        | Index numbers 01 to 08, phone number, dates                          |
 
@@ -210,75 +237,77 @@ Rules: two families maximum, self-hosted through `next/font`, `font-display: swa
 
 ## Layout
 
-| Item              | Value                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| Grid              | 12 columns, 24px gutters (16px under 768)                                          |
-| Max content width | 1280px                                                                             |
-| Hero bleed        | Up to 1600px, full-viewport height                                                 |
-| Section padding   | clamp(6rem, 12vw, 12rem) vertical; 120px+ at desktop                               |
-| Spacing base      | 8px (scale in front matter)                                                        |
-| Breakpoints       | 360, 480, 768, 1024, 1280, 1536                                                    |
-| Edges             | Equal left and right content edges on every section                                |
-| Rhythm            | 80% dark, 20% ivory; alternate to give contrast, never two ivory sections in a row |
-| Line length       | 60 to 72 characters for body copy                                                  |
+| Item              | Value                                                        |
+| ----------------- | ------------------------------------------------------------ |
+| Grid              | 12 columns, 24px gutters (16px under 768)                    |
+| Max content width | 1280px                                                       |
+| Hero bleed        | Up to 1600px, full-viewport height                           |
+| Section padding   | clamp(6rem, 12vw, 12rem) vertical; 120px+ at desktop         |
+| Spacing base      | 8px (scale in front matter)                                  |
+| Breakpoints       | 360, 480, 768, 1024, 1280, 1536                              |
+| Edges             | Equal left and right content edges on every section          |
+| Rhythm            | White and ivory alternate; never two ivory sections in a row |
+| Line length       | 60 to 72 characters for body copy                            |
 
 ## Elevation & Depth
 
-| Layer            | Treatment                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| Resting surfaces | ink-800 on ink-900 with a 1px hairline at 8 to 12% white. No box-shadow.                        |
-| Dividers         | Hairline, or the gold gradient at 1px for featured breaks                                       |
-| Interaction      | Gold glow only on hover, focus and press (box-shadow in gold at low alpha, 200 to 300ms)        |
-| Grain            | SVG or tiny PNG noise, 3 to 5% opacity, on dark sections; animation paused under reduced motion |
-| Plates           | Generated gold-on-black gradient plates with a category icon are the only "photography" depth   |
-| Header glass     | Blurred ink-900 at about 72% with a gold hairline once scrolled                                 |
+| Layer            | Treatment                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Resting surfaces | White cards on white or ivory with a 1px hairline (ink 10%). No heavy drop shadows.                                                                                |
+| Dividers         | Hairline, or a 1px gold-500 rule for featured breaks                                                                                                               |
+| Interaction      | Border brightens to gold-500; a soft champagne glow (gold-300, low alpha) follows the cursor inside spotlight cards; 200 to 300ms                                  |
+| Shadow           | Only on floating items (toast, WhatsApp button): very soft, warm (gold-700 at about 30%), large blur, negative spread                                              |
+| Paper tooth      | `surface-ivory`: a static noise at about 2% on ivory sections only. Never on white, never animated, never behind dense text.                                       |
+| Plates           | Generated ivory-to-champagne plates with a hairline gold-500 frame and a gold-700 category icon are the only "photography" depth                                   |
+| Tilt highlight   | A light specular sheen (white and a trace of gold-300), never a dark shadow                                                                                        |
+| Header           | Transparent over hero, white glass (80%) with gold hairline after scroll; hides on scroll down, returns on scroll up. Primary nav: Home, About, Products, Contact. |
 
 ## Shapes
 
-| Element                        | Radius                                             |
-| ------------------------------ | -------------------------------------------------- |
-| Cards, panels, buttons, toasts | 2px (4px maximum)                                  |
-| Inputs                         | 0 (underline only)                                 |
-| Tags and chips                 | Pill, small only                                   |
-| Monogram                       | Gold ring (circle) in the SVG placeholder wordmark |
+| Element                        | Radius                                                           |
+| ------------------------------ | ---------------------------------------------------------------- |
+| Cards, panels, buttons, toasts | 2px (4px maximum)                                                |
+| Inputs                         | 0 (underline only)                                               |
+| Tags and chips                 | Pill, small only                                                 |
+| Monogram                       | Gold ring (circle) with ink "SK" in the SVG placeholder wordmark |
 
 ## Components
 
 All components from brief section 6.4, each with a documented demo.
 
-| Component                | Look and behaviour                                                                                                                                                               |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preloader                | ink-950 screen, gold SK ring strokes on, AURUM letters rise, hairline progress, curtain split reveals the hero. Once per session, max 2.2s, skippable, never hides LCP text.     |
-| CustomCursor             | Gold dot with trailing ring; ring grows with "View" on product cards, shrinks on text, magnetises on buttons. Fine pointer only.                                                 |
-| ScrollProgress           | 2px gold line fixed at the top, scaleX driven by scroll.                                                                                                                         |
-| Header                   | Transparent over hero, blurred glass with gold hairline after scroll; hides on scroll down, returns on scroll up. Primary nav: Home, About, Products, Contact.                   |
-| MenuOverlay              | Full-screen ink-950 panel; links rise from clipped lines; gold index numbers 01 to 08; contact details at the foot; Escape closes; focus trapped and returned.                   |
-| Footer                   | ink-950 with oversized SK AURUM wordmark rising on scroll, link columns, socials (hidden if empty), copyright, back to top.                                                      |
-| SmoothScrollProvider     | Lenis at lerp about 0.08 feeding the GSAP ticker; off for touch and reduced motion.                                                                                              |
-| PageTransition           | Gold-edged curtain or fade-slide between routes; scroll restored; focus moves to the h1.                                                                                         |
-| SplitTextReveal          | Word-by-word masked slide-up for headings; falls back to a single opacity fade.                                                                                                  |
-| ScrubbedParagraph        | Words move from 20% to 100% opacity with scroll; static full opacity when reduced.                                                                                               |
-| Marquee                  | Brand words in alternating outlined and filled type; speed follows scroll velocity; static wrapped line when reduced.                                                            |
-| MagneticButton           | Primary CTA drifts toward the cursor within a radius, eased return. Fine pointer only.                                                                                           |
-| GoldButton               | Gold fill (button-primary); fill sweeps in on hover, 0.98 press scale. Ghost variant for secondary.                                                                              |
-| GoldGradientText         | Gradient fill for one key word; slow shimmer sweep; flat gold-500 when reduced.                                                                                                  |
-| SpotlightCard            | Radial gold glow follows the cursor inside the card through CSS variables; hairline brightens.                                                                                   |
-| TiltCard                 | 3D tilt capped at 6 degrees with a moving specular gold highlight. Fine pointer only.                                                                                            |
-| CategoryPanel            | ink-800 panel with oversized index, name, one-line description, icon, gold "Explore" arrow, parallax inner layers.                                                               |
-| HorizontalScrollGallery  | Desktop: six panels slide horizontally while pinned. Mobile and reduced motion: vertical stack or snap carousel.                                                                 |
-| ValueCard                | Ivory section card with stroke-drawn icon, title; staggered entrance; no counters.                                                                                               |
-| Timeline                 | Future plans as aspirations ("We aim to..."); gold progress line scrubbed by scroll; nodes ignite as reached.                                                                    |
-| ImageReveal              | Blur-up to sharp, plus clip-path mask reveal; plain image when reduced.                                                                                                          |
-| Lightbox                 | Keyboard accessible, swipe on mobile, shared-element transition from thumbnail, focus trapped.                                                                                   |
-| FloatingWhatsApp         | Fixed round gold-ringed button on all pages; soft pulse stops after 3 cycles; 44px+ target.                                                                                      |
-| ContactTiles             | Four large tiles (Call, Email, WhatsApp, Form) with hairline borders and gold hover.                                                                                             |
-| ContactForm              | Underline-only fields, floating labels, gold focus underline, inline validation, honeypot, animated gold check on success.                                                       |
-| CareersInterestForm      | Same field style on ivory; honest "Current openings will be announced here" state.                                                                                               |
-| Toast                    | ink-800 with 3px gold left bar, slides in bottom right, polite live region.                                                                                                      |
-| Skeleton                 | Dark shimmer blocks matching final layout.                                                                                                                                       |
-| TableOfContents          | Sticky list on Privacy Policy with active-section highlight.                                                                                                                     |
-| Particles / HeroBackdrop | Lazy gold particle field or blurred gold orbs with subtle mouse parallax; CSS radial gradients on low-power devices (`hardwareConcurrency <= 4` or `saveData`) and when reduced. |
-| SignatureSVG             | Founder name "Sumanth Kumar M" drawn as a stroke; static drawn state when reduced.                                                                                               |
+| Component                | Look and behaviour                                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preloader                | White screen, gold SK ring strokes on, ink AURUM letters rise, gold hairline progress, curtain split (white and ivory panels) reveals the hero. Once per session, max 2.2s, skippable, never hides LCP text.                |
+| CustomCursor             | Ink dot with a trailing gold-600 ring; the ring grows with a white fill and ink "View" on product cards, shrinks on text, magnetises on buttons. Fine pointer only.                                                         |
+| ScrollProgress           | 2px gold line fixed at the top, scaleX driven by scroll.                                                                                                                                                                    |
+| Header                   | Transparent over hero, blurred glass with gold hairline after scroll; hides on scroll down, returns on scroll up. Primary nav: Home, About, Products, Contact.                                                              |
+| MenuOverlay              | Full-screen ivory panel; large ink serif links rise from clipped lines; gold-800 index numbers 01 to 08; hairline separators; contact actions with hairline borders at the foot; Escape closes; focus trapped and returned. |
+| Footer                   | Ivory with an oversized outlined (ink hairline) SK AURUM wordmark rising on scroll, link columns with gold-800 headings, socials (hidden if empty), copyright, back to top.                                                 |
+| SmoothScrollProvider     | Lenis at lerp about 0.08 feeding the GSAP ticker; off for touch and reduced motion.                                                                                                                                         |
+| PageTransition           | Gold-edged curtain or fade-slide between routes; scroll restored; focus moves to the h1.                                                                                                                                    |
+| SplitTextReveal          | Word-by-word masked slide-up for headings; falls back to a single opacity fade.                                                                                                                                             |
+| ScrubbedParagraph        | Words move from 20% to 100% opacity with scroll; static full opacity when reduced.                                                                                                                                          |
+| Marquee                  | Brand words alternating ink-filled and ink-outlined type with gold diamond separators; speed follows scroll velocity; static wrapped line when reduced.                                                                     |
+| MagneticButton           | Primary CTA drifts toward the cursor within a radius, eased return. Fine pointer only.                                                                                                                                      |
+| GoldButton               | Gold-500 fill with ink text; fill sweeps to gold-400 on hover, 0.98 press scale. Ghost variant: ink hairline border, gold-300 sweep. No black-filled buttons.                                                               |
+| GoldGradientText         | Deep-gold gradient (gold-800 to gold-650) for one key display word; slow shimmer; flat gold-700 when reduced.                                                                                                               |
+| SpotlightCard            | White card, hairline border; a soft champagne glow follows the cursor via CSS variables; border brightens to gold-500.                                                                                                      |
+| TiltCard                 | 3D tilt capped at 6 degrees with a moving soft specular sheen. Fine pointer only.                                                                                                                                           |
+| CategoryPanel            | White or ivory panel with oversized index, name, one-line description, icon, gold "Explore" arrow, parallax inner layers.                                                                                                   |
+| HorizontalScrollGallery  | Desktop: six panels slide horizontally while pinned. Mobile and reduced motion: vertical stack or snap carousel.                                                                                                            |
+| ValueCard                | Ivory section card with stroke-drawn icon, title; staggered entrance; no counters.                                                                                                                                          |
+| Timeline                 | Future plans as aspirations ("We aim to..."); gold progress line scrubbed by scroll; nodes ignite as reached.                                                                                                               |
+| ImageReveal              | Blur-up to sharp, plus clip-path mask reveal; plain image when reduced.                                                                                                                                                     |
+| Lightbox                 | Keyboard accessible, swipe on mobile, shared-element transition from thumbnail, focus trapped.                                                                                                                              |
+| FloatingWhatsApp         | Fixed round white button, gold-500 hairline, gold-700 icon, soft warm shadow; gold pulse ring stops after 3 cycles; 44px+ target.                                                                                           |
+| ContactTiles             | Four large tiles (Call, Email, WhatsApp, Form) with hairline borders and gold hover.                                                                                                                                        |
+| ContactForm              | Underline-only fields, floating labels, gold focus underline, inline validation, honeypot, animated gold check on success.                                                                                                  |
+| CareersInterestForm      | Same field style on ivory; honest "Current openings will be announced here" state.                                                                                                                                          |
+| Toast                    | White with hairline border, soft warm shadow and a 3px gold left bar, slides in bottom right, polite live region.                                                                                                           |
+| Skeleton                 | Light shimmer blocks (paper-200) matching final layout.                                                                                                                                                                     |
+| TableOfContents          | Sticky list on Privacy Policy with active-section highlight.                                                                                                                                                                |
+| Particles / HeroBackdrop | Lazy gold particle field or blurred gold orbs with subtle mouse parallax; CSS radial gradients on low-power devices (`hardwareConcurrency <= 4` or `saveData`) and when reduced.                                            |
+| SignatureSVG             | Founder name "Sumanth Kumar M" drawn as a stroke; static drawn state when reduced.                                                                                                                                          |
 
 ## Motion
 
@@ -303,7 +332,7 @@ Purpose first: every effect below states what it communicates. Content is comple
 | G3  | Custom cursor                                                                                                                            | Signals interactivity            | Not rendered; native cursor                                       |
 | G4  | Page transitions                                                                                                                         | Continuity between routes        | 200ms opacity fade; focus still moves to h1                       |
 | G5  | Scroll progress line                                                                                                                     | Position cue                     | Static, updates without easing                                    |
-| G6  | Film grain                                                                                                                               | Depth on dark                    | Static grain, no animation                                        |
+| G6  | Paper tooth on ivory sections (static; the animated film grain was dropped on white)                                                     | Warmth on ivory                  | Same (static)                                                     |
 | G7  | Sticky header hide/reveal                                                                                                                | Space for content, nav on demand | Always visible, background switch only                            |
 | G8  | Menu overlay stagger                                                                                                                     | Orientation, ceremony            | All links visible with an opacity fade                            |
 | G9  | Magnetic buttons                                                                                                                         | Invites the click                | Disabled; normal button                                           |
@@ -338,20 +367,22 @@ Budget: Lighthouse mobile Performance 90+, Accessibility 95+, Best Practices 95+
 
 ## Do's and Don'ts
 
-| Do                                                       | Don't                                          |
-| -------------------------------------------------------- | ---------------------------------------------- |
-| Keep gold to about 10% of a viewport                     | Fill large surfaces with gold                  |
-| Use gold-700 for gold on ivory                           | Put gold-500 on ivory                          |
-| Use hairlines and grain for depth                        | Add shadow tiers or heavy drop shadows         |
-| Keep corners 0 to 4px                                    | Round cards or buttons beyond 4px              |
-| One easing family, no overshoot                          | Mix easings or bounce                          |
-| Underline-only form fields                               | Boxed inputs or placeholder-as-label           |
-| One button style and one underline style per page        | Introduce a third style variant                |
-| Cap tilt at 6 degrees, fine pointer only                 | Tilt on touch, or exaggerate                   |
-| Use generated gold plates                                | Use stock photos or real-brand imagery         |
-| Show honest empty states                                 | Invent roles, stats, addresses or testimonials |
-| Show a visible focus ring (gold 2px, offset)             | Remove outlines                                |
-| Provide a reduced-motion path for every motion component | Hide content until JS animates it in           |
+| Do                                                       | Don't                                             |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| Keep gold to about 10% of a viewport                     | Fill large surfaces with gold                     |
+| Use gold-800 or gold-700 for any gold text               | Set text in gold-300 to gold-600 (fails on white) |
+| Use black only for text and thin lines                   | Add black fills, panels, sections or buttons      |
+| Alternate white and ivory sections                       | Stack two ivory sections or add grey bands        |
+| Use hairlines and tonal steps for depth                  | Add shadow tiers or heavy grey drop shadows       |
+| Keep corners 0 to 4px                                    | Round cards or buttons beyond 4px                 |
+| One easing family, no overshoot                          | Mix easings or bounce                             |
+| Underline-only form fields (ink-500 underline)           | Boxed inputs or placeholder-as-label              |
+| One button style and one underline style per page        | Introduce a third style variant                   |
+| Cap tilt at 6 degrees, fine pointer only                 | Tilt on touch, or exaggerate                      |
+| Use generated ivory-and-champagne plates                 | Use stock photos or real-brand imagery            |
+| Show honest empty states                                 | Invent roles, stats, addresses or testimonials    |
+| Show a visible focus ring (gold-700 2px, offset)         | Remove outlines, or use bright gold for focus     |
+| Provide a reduced-motion path for every motion component | Hide content until JS animates it in              |
 
 ## Responsive Behavior
 
@@ -371,3 +402,9 @@ Budget: Lighthouse mobile Performance 90+, Accessibility 95+, Best Practices 95+
 | Low power (`hardwareConcurrency <= 4`, `saveData`) | CSS gradient backdrop in place of canvas; marquee velocity reactivity off                                  |
 | Text scaling to 200%                               | Layout reflows without clipping or horizontal scroll                                                       |
 | No JavaScript                                      | Full content, links and forms' native fallbacks remain usable                                              |
+
+## Change log
+
+| Date       | Change                                                                                                                                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-16 | White primary per client (Amendment 1). Canvas moved from ink-900 to paper-50 with ivory alternation; black limited to text and lines; added gold-650, gold-800 and the text gradient; film grain replaced by an ivory paper tooth; CI contrast test and class guardrails added. |

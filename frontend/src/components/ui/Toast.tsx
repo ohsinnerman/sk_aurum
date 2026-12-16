@@ -57,20 +57,18 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, x: 48 }}
       transition={{ duration: reduced ? 0.2 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto relative flex w-full max-w-sm items-start gap-4 overflow-hidden rounded-sm border border-hairline bg-ink-800 py-4 pr-4 pl-5 text-paper-50"
+      className="pointer-events-auto relative flex w-full max-w-sm items-start gap-4 overflow-hidden rounded-sm border border-hairline bg-paper-50 py-4 pr-4 pl-5 text-ink-900 shadow-[0_10px_30px_-12px_rgb(140_109_31/0.28)]"
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-gold-500" />
       <div className="min-w-0 flex-1">
         <p className="font-sans text-sm font-semibold">{item.title}</p>
-        {item.description ? (
-          <p className="mt-1 text-sm text-paper-100">{item.description}</p>
-        ) : null}
+        {item.description ? <p className="mt-1 text-sm text-ink-500">{item.description}</p> : null}
       </div>
       <button
         type="button"
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss notification"
-        className="-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-paper-100 transition-colors duration-hover hover:text-gold-400"
+        className="-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-500 transition-colors duration-hover hover:text-gold-700"
       >
         <X aria-hidden="true" className="size-4" strokeWidth={1.5} />
       </button>

@@ -10,7 +10,7 @@ const RING = 36;
 const VIEW = 84;
 
 /**
- * G3. Gold dot with a trailing ring (fine pointer only; not rendered on touch or under reduced motion).
+ * G3. Ink dot with a trailing gold-600 ring (fine pointer only; not rendered on touch or under reduced motion).
  *
  * Opt elements in with data attributes:
  * - `data-cursor="view"`: ring grows to 84px and shows "View" (product cards).
@@ -24,12 +24,14 @@ export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     const dot = dotRef.current;
     const ring = ringRef.current;
     const label = labelRef.current;
-    if (!active || !dot || !ring || !label) return;
+    const fill = fillRef.current;
+    if (!active || !dot || !ring || !label || !fill) return;
     document.documentElement.classList.add("has-custom-cursor");
 
     const ctx = gsap.context(() => {
@@ -60,6 +62,7 @@ export function CustomCursor() {
           overwrite: "auto",
         });
         gsap.to(label, { opacity: labelOn ? 1 : 0, duration: 0.2 });
+        gsap.to(fill, { opacity: labelOn ? 1 : 0, duration: 0.2 });
       };
 
       const follow = (x: number, y: number) => {
@@ -137,19 +140,20 @@ export function CustomCursor() {
     <div aria-hidden="true" data-testid="custom-cursor">
       <div
         ref={ringRef}
-        className="pointer-events-none fixed top-0 left-0 z-90 flex items-center justify-center rounded-full border border-gold-500"
+        className="pointer-events-none fixed top-0 left-0 z-90 flex items-center justify-center rounded-full border border-gold-600"
         style={{ width: RING, height: RING }}
       >
+        <span ref={fillRef} className="absolute inset-0 rounded-full bg-paper-50/90 opacity-0" />
         <span
           ref={labelRef}
-          className="font-sans text-[0.6875rem] font-semibold tracking-eyebrow text-gold-300 uppercase opacity-0"
+          className="relative font-sans text-[0.6875rem] font-semibold tracking-eyebrow text-ink-900 uppercase opacity-0"
         >
           View
         </span>
       </div>
       <div
         ref={dotRef}
-        className="pointer-events-none fixed top-0 left-0 z-90 size-2 rounded-full bg-gold-500"
+        className="pointer-events-none fixed top-0 left-0 z-90 size-2 rounded-full bg-ink-900"
       />
     </div>
   );

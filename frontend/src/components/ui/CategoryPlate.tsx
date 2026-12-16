@@ -13,8 +13,8 @@ interface CategoryPlateProps {
 }
 
 /**
- * Generated placeholder product visual (brief 2.6): black-to-gold gradient, subtle noise and the category icon
- * in thin gold stroke. Deterministic per slug so each category always looks the same. Replaced by real photos
+ * Generated placeholder product visual (brief 2.6): ivory-to-champagne gradient, a hairline gold frame, faint paper
+ * noise and the category icon in thin deep-gold stroke. Deterministic per slug so each category always looks the same. Replaced by real photos
  * when the client supplies them.
  */
 export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateProps) {
@@ -30,17 +30,17 @@ export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateP
     <div
       role="img"
       aria-label={`${name}: placeholder visual`}
-      className={cn("relative isolate aspect-[4/5] w-full overflow-hidden bg-ink-900", className)}
+      className={cn("relative isolate aspect-[4/5] w-full overflow-hidden bg-paper-100", className)}
       style={{
         backgroundImage: [
-          `radial-gradient(ellipse at ${gx}% ${gy}%, color-mix(in oklab, var(--color-gold-500) 34%, transparent), transparent 62%)`,
-          `linear-gradient(${angle}deg, var(--color-ink-950) 0%, var(--color-ink-800) 55%, color-mix(in oklab, var(--color-gold-700) 40%, var(--color-ink-900)) 100%)`,
+          `radial-gradient(ellipse at ${gx}% ${gy}%, color-mix(in oklab, var(--color-gold-300) 62%, transparent), transparent 64%)`,
+          `linear-gradient(${angle}deg, var(--color-paper-50) 0%, var(--color-paper-100) 52%, color-mix(in oklab, var(--color-gold-300) 55%, var(--color-paper-100)) 100%)`,
         ].join(", "),
       }}
     >
       <svg
         aria-hidden="true"
-        className="absolute inset-0 size-full opacity-[0.12] mix-blend-overlay"
+        className="absolute inset-0 size-full opacity-[0.07] mix-blend-multiply"
       >
         <filter id={`plate-noise-${uid}`}>
           <feTurbulence
@@ -53,9 +53,9 @@ export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateP
         </filter>
         <rect width="100%" height="100%" filter={`url(#plate-noise-${uid})`} />
       </svg>
-      <div aria-hidden="true" className="absolute inset-3 border border-gold-500/20" />
+      <div aria-hidden="true" className="absolute inset-3 border border-gold-500/70" />
       <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-        <Icon className="text-gold-500" width="30%" height="30%" strokeWidth={1.25} />
+        <Icon className="text-gold-700" width="30%" height="30%" strokeWidth={1.25} />
       </div>
     </div>
   );

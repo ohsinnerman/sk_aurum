@@ -19,7 +19,7 @@ export function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * G7. Transparent over the hero, blurred black glass with a gold hairline once scrolled past 80px. Hides on
+ * G7. Transparent over the hero, white glass (80% white, blurred) with a gold hairline once scrolled past 80px. Hides on
  * scroll down and returns on scroll up (transform only). Under reduced motion it stays visible and only the
  * background changes. The menu button opens the full overlay at every width.
  */
@@ -62,7 +62,7 @@ export function Header() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 h-[72px] border-b transition-[transform,background-color,border-color] duration-500 ease-out-expo",
         scrolled
-          ? "border-gold-500/30 bg-ink-900/70 backdrop-blur-xl"
+          ? "border-gold-500/40 bg-paper-50/80 backdrop-blur-xl"
           : "border-transparent bg-transparent",
         hide ? "-translate-y-full" : "translate-y-0",
       )}
@@ -79,7 +79,7 @@ export function Header() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className="link-underline inline-flex min-h-11 items-center font-sans text-button font-semibold tracking-button text-paper-50 uppercase"
+                      className="link-underline inline-flex min-h-11 items-center font-sans text-button font-semibold tracking-button text-ink-900 uppercase"
                     >
                       {item.label}
                     </Link>
@@ -94,7 +94,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="menu-overlay"
             aria-haspopup="dialog"
-            className="inline-flex min-h-11 items-center gap-3 rounded-sm px-3 font-sans text-button font-semibold tracking-button text-paper-50 uppercase transition-colors duration-hover hover:text-gold-400"
+            className="inline-flex min-h-11 items-center gap-3 rounded-sm px-3 font-sans text-button font-semibold tracking-button text-ink-900 uppercase transition-colors duration-hover hover:text-gold-700"
             data-cursor="magnet"
           >
             <span>Menu</span>

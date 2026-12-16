@@ -42,14 +42,14 @@ export function FloatingWhatsApp({ text = siteConfig.defaultWhatsAppText }: { te
       rel="noopener noreferrer"
       aria-label={`Chat with ${siteConfig.brandName} on WhatsApp`}
       data-floating-whatsapp=""
-      className="group fixed right-4 bottom-4 z-[45] inline-flex size-14 items-center justify-center rounded-full border border-gold-500 bg-ink-900 text-gold-500 transition-colors duration-hover ease-out-expo hover:bg-gold-500 hover:text-ink-900 sm:right-6 sm:bottom-6"
+      className="group fixed right-4 bottom-4 z-[45] inline-flex size-14 items-center justify-center rounded-full border border-gold-500 bg-paper-50 text-gold-700 shadow-[0_6px_20px_-6px_rgb(140_109_31/0.35)] transition-colors duration-hover ease-out-expo hover:bg-gold-500 hover:text-ink-900 sm:right-6 sm:bottom-6"
     >
       {!reduced && pulsing ? (
         <span
           aria-hidden="true"
           onAnimationEnd={() => setPulsing(false)}
           className={cn(
-            "absolute inset-0 rounded-full border border-gold-500",
+            "absolute inset-0 rounded-full border-2 border-gold-400",
             "animate-[whatsapp-pulse_2.4s_var(--ease-out-expo)_3]",
           )}
         />

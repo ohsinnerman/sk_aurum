@@ -29,14 +29,13 @@ const base =
 
 const variants: Record<Variant, string> = {
   solid: "bg-gold-500 text-ink-900 border border-gold-500 active:bg-gold-600",
-  ghost:
-    "border border-hairline-strong text-paper-50 hover:border-gold-500 hover:text-ink-900 focus-visible:text-ink-900",
+  ghost: "border border-ink-900 text-ink-900 hover:border-gold-500 focus-visible:border-gold-500",
 };
 
 /** The fill that sweeps in from the left on hover (G: button fill sweep). */
 const sweep: Record<Variant, string> = {
   solid: "bg-gold-400",
-  ghost: "bg-gold-500",
+  ghost: "bg-gold-300",
 };
 
 function Inner({
@@ -62,7 +61,7 @@ function Inner({
 }
 
 /**
- * The one button style system: `solid` (gold) and `ghost` (hairline). Renders a Next link when `href`
+ * The one button style system: `solid` (gold fill, ink text) and `ghost` (ink hairline, gold-tint sweep). Renders a Next link when `href`
  * is given, otherwise a native button. Minimum 44px target; 0.98 press scale.
  */
 export function GoldButton(props: GoldButtonProps) {

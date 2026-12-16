@@ -24,7 +24,7 @@ function Demo({ name, note, children }: { name: string; note: string; children: 
       <h2 id={`demo-${name}`} className="font-display text-display-md">
         {name}
       </h2>
-      <p className="mt-2 mb-8 max-w-prose text-sm text-paper-100">{note}</p>
+      <p className="mt-2 mb-8 max-w-prose text-sm text-ink-500">{note}</p>
       {children}
     </section>
   );
@@ -49,7 +49,7 @@ export function ComponentsDemo() {
     <div className="container-site pt-[120px] pb-24">
       <p className="eyebrow">Development only</p>
       <h1 className="mt-4 font-display text-display-xl">Component demo</h1>
-      <p className="mt-4 max-w-prose text-paper-100">
+      <p className="mt-4 max-w-prose text-ink-500">
         Every motion component renders complete content without JavaScript and under reduced motion.
         Toggle your OS reduced-motion setting to compare. Smooth scroll is {isSmooth ? "on" : "off"}{" "}
         here.
@@ -71,7 +71,7 @@ export function ComponentsDemo() {
       </Demo>
 
       <Demo
-        name="CustomCursor, ScrollProgress, Header, Grain, SmoothScrollProvider, PageTransition, FloatingWhatsApp, Footer, SkipLink"
+        name="CustomCursor, ScrollProgress, Header, SmoothScrollProvider, PageTransition, FloatingWhatsApp, Footer, SkipLink"
         note="Global chrome, live on this page. Cursor needs a mouse; hover the cards and buttons below."
       >
         <GoldButton variant="ghost" onClick={() => scrollTo("#site-footer")}>
@@ -153,11 +153,31 @@ export function ComponentsDemo() {
         </div>
       </Demo>
 
-      <Demo name="Skeleton" note="Dark shimmer placeholder. Static when reduced.">
+      <Demo name="Skeleton" note="Light shimmer placeholder. Static when reduced.">
         <div className="grid gap-4 sm:grid-cols-3">
           <Skeleton className="aspect-[4/5]" />
           <Skeleton className="h-6 w-2/3" />
           <Skeleton className="h-6 w-1/2" />
+        </div>
+      </Demo>
+
+      <Demo
+        name="Surfaces, gold text tiers and hairlines"
+        note="White canvas, ivory sections with a faint paper tooth, deep gold for any gold text, bright gold for lines and fills only."
+      >
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="border border-hairline bg-paper-50 p-8">
+            <p className="eyebrow">Eyebrow on white (gold-800)</p>
+            <p className="mt-4 font-display text-display-md text-gold-700">Display in gold-700</p>
+            <p className="mt-2 text-ink-500">Secondary text in ink-500.</p>
+            <div className="mt-6 h-px bg-gold-500" />
+          </div>
+          <div className="surface-ivory border border-hairline p-8">
+            <p className="eyebrow">Eyebrow on ivory (gold-800)</p>
+            <p className="mt-4 font-display text-display-md text-gold-700">Display in gold-700</p>
+            <p className="mt-2 text-ink-500">Secondary text in ink-500.</p>
+            <div className="mt-6 h-px bg-gold-500" />
+          </div>
         </div>
       </Demo>
 

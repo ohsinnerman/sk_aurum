@@ -13,7 +13,7 @@ export function BackToTop() {
         scrollTo(0);
         document.getElementById("main")?.focus({ preventScroll: true });
       }}
-      className="group inline-flex min-h-11 items-center gap-3 font-sans text-button font-semibold tracking-button text-paper-100 uppercase transition-colors duration-hover hover:text-gold-400"
+      className="group inline-flex min-h-11 items-center gap-3 font-sans text-button font-semibold tracking-button text-ink-900 uppercase transition-colors duration-hover hover:text-gold-700"
     >
       Back to top
       <ArrowUp

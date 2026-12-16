@@ -30,7 +30,7 @@ describe("Marquee", () => {
   it("alternates filled and outlined type", () => {
     mockMatchMedia({ "prefers-reduced-motion": true });
     render(<Marquee items={items} />);
-    expect(screen.getByText("PREMIUM QUALITY").className).toContain("text-paper-50");
-    expect(screen.getByText("AFFORDABLE PRICES").className).toContain("text-stroke-gold");
+    expect(screen.getByText("PREMIUM QUALITY").className).toContain("text-ink-900");
+    expect(screen.getByText("AFFORDABLE PRICES").className).toContain("text-stroke-ink");
   });
 });

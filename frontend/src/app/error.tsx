@@ -21,8 +21,8 @@ export default function ErrorPage({
       className="flex min-h-svh flex-col items-center justify-center px-6 text-center"
     >
       <p className="eyebrow mb-6">Something went wrong</p>
-      <h1 className="font-display text-display-xl text-paper-50">We could not load this page</h1>
-      <p className="mt-6 max-w-prose text-body-lg text-paper-100">
+      <h1 className="font-display text-display-xl text-ink-900">We could not load this page</h1>
+      <p className="mt-6 max-w-prose text-body-lg text-ink-500">
         Please try again. If the problem continues, call us on {siteConfig.phone}.
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

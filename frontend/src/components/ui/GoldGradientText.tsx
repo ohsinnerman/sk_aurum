@@ -12,8 +12,8 @@ interface GoldGradientTextProps {
 }
 
 /**
- * Gradient-filled text for ONE key word per heading (DESIGN.md). Falls back to flat gold-500 under
- * reduced motion and when background-clip is unsupported.
+ * Gradient-filled text for ONE key word per heading (DESIGN.md). Deep-gold gradient (gold-800 to gold-650, at least 3:1 on white and ivory at every point) for display
+ * sizes only. Falls back to flat gold-700 under reduced motion and when background-clip is unsupported.
  */
 export function GoldGradientText({
   children,

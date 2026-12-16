@@ -41,6 +41,6 @@ describe("GoldButton", () => {
     const btn = screen.getByRole("button", { name: "Go" });
     expect(btn).toHaveAttribute("type", "submit");
     expect(btn.className).toContain("min-h-11");
-    expect(btn.className).toContain("border-hairline-strong");
+    expect(btn.className).toContain("border-ink-900");
   });
 });

@@ -17,7 +17,7 @@ interface TiltCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
 }
 
 /**
- * 3D tilt (max 6 degrees) with a moving specular gold highlight. Fine pointers only; resets on leave.
+ * 3D tilt (max 6 degrees) with a moving soft specular sheen (light, never a dark shadow). Fine pointers only; resets on leave.
  * On touch or under reduced motion it is a plain wrapper.
  */
 export function TiltCard({ children, className, maxTilt = MAX_TILT_DEG, ...rest }: TiltCardProps) {
@@ -78,7 +78,7 @@ export function TiltCard({ children, className, maxTilt = MAX_TILT_DEG, ...rest 
           className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-hover"
           style={{
             background:
-              "radial-gradient(260px circle at var(--hx, 50%) var(--hy, 50%), color-mix(in oklab, var(--color-gold-300) 22%, transparent), transparent 65%)",
+              "radial-gradient(260px circle at var(--hx, 50%) var(--hy, 50%), color-mix(in oklab, var(--color-paper-50) 55%, transparent), color-mix(in oklab, var(--color-gold-300) 16%, transparent) 42%, transparent 70%)",
           }}
         />
       ) : null}

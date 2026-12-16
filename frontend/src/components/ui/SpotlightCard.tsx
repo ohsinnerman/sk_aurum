@@ -9,7 +9,7 @@ interface SpotlightCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
 }
 
 /**
- * A card with a radial gold glow that follows the cursor (CSS variables --x / --y) and a border that brightens.
+ * A card with a soft champagne glow that follows the cursor (CSS variables --x / --y) and a border that brightens.
  * The glow only exists for fine pointers; touch devices see a plain hairline card.
  */
 export function SpotlightCard({ children, className, onPointerMove, ...rest }: SpotlightCardProps) {
@@ -30,7 +30,7 @@ export function SpotlightCard({ children, className, onPointerMove, ...rest }: S
       ref={ref}
       onPointerMove={handleMove}
       className={cn(
-        "group/spot relative overflow-hidden rounded-sm border border-hairline bg-ink-800 transition-colors duration-hover ease-out-expo hover:border-gold-500/40",
+        "group/spot relative overflow-hidden rounded-sm border border-hairline bg-paper-50 transition-colors duration-hover ease-out-expo hover:border-gold-500",
         className,
       )}
       {...rest}
@@ -41,7 +41,7 @@ export function SpotlightCard({ children, className, onPointerMove, ...rest }: S
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-hover ease-out-expo group-hover/spot:opacity-100"
           style={{
             background:
-              "radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-gold-500) 16%, transparent), transparent 70%)",
+              "radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-gold-300) 38%, transparent), transparent 70%)",
           }}
         />
       ) : null}

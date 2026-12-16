@@ -8,9 +8,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: siteConfig.tagline,
     start_url: "/",
     display: "standalone",
-    // Manifest values cannot reference CSS variables: ink-900.
-    background_color: "#0A0A0A",
-    theme_color: "#0A0A0A",
+    // Manifest values cannot reference CSS variables: paper-50 (white).
+    background_color: "#FFFFFF",
+    theme_color: "#FFFFFF",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

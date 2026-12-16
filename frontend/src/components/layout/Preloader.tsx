@@ -18,8 +18,8 @@ export const PRELOAD_BOOT_SCRIPT = `try{if(!sessionStorage.getItem(${JSON.string
 type Phase = "idle" | "playing" | "done";
 
 /**
- * G2. Branded preloader: the SK ring draws in gold, AURUM rises letter by letter, a hairline progress bar fills, then
- * two panels split open. Once per session, about 2.1s, skippable (button or Escape), skipped under reduced motion.
+ * G2. Branded preloader: the SK ring draws in gold on white, AURUM rises letter by letter in ink, a gold hairline progress bar fills,
+ * then two white and ivory panels split open like a curtain. Once per session, about 2.1s, skippable (button or Escape), skipped under reduced motion.
  *
  * It is a purely decorative layer over a page that is already rendered: page text (including the LCP heading) stays
  * in the DOM and is never removed or hidden from assistive tech. It sets `preloaderDone` in the UI store so the hero
@@ -122,21 +122,21 @@ export function Preloader() {
       className="preloader fixed inset-0 z-100"
     >
       <div aria-hidden="true" className="absolute inset-0">
-        <div data-panel="left" className="absolute inset-y-0 left-0 w-1/2 bg-ink-950" />
-        <div data-panel="right" className="absolute inset-y-0 right-0 w-1/2 bg-ink-950" />
+        <div data-panel="left" className="absolute inset-y-0 left-0 w-1/2 bg-paper-50" />
+        <div data-panel="right" className="absolute inset-y-0 right-0 w-1/2 bg-paper-100" />
         <div
           data-content=""
           className="absolute inset-0 flex flex-col items-center justify-center gap-8"
         >
-          <div className="relative size-32 text-gold-500 md:size-40">
+          <div className="relative size-32 md:size-40">
             <svg viewBox="0 0 100 100" className="size-full" fill="none">
               <circle
                 data-ring=""
                 cx="50"
                 cy="50"
                 r="44"
-                stroke="currentColor"
-                strokeWidth="1.5"
+                stroke="var(--color-gold-500)"
+                strokeWidth="2"
                 pathLength={1}
                 strokeDasharray="1"
                 strokeDashoffset="0"
@@ -147,7 +147,7 @@ export function Preloader() {
                 x="50"
                 y="61"
                 textAnchor="middle"
-                fill="currentColor"
+                fill="var(--color-ink-900)"
                 className="font-display"
                 fontSize="34"
                 fontWeight="500"
@@ -157,7 +157,7 @@ export function Preloader() {
             </svg>
           </div>
           <div
-            className="flex gap-[0.5em] font-display text-2xl text-gold-500 md:text-3xl"
+            className="flex gap-[0.5em] font-display text-2xl text-ink-900 md:text-3xl"
             style={{ letterSpacing: "0.3em" }}
           >
             {LETTERS.map((l, i) => (
@@ -168,7 +168,7 @@ export function Preloader() {
               </span>
             ))}
           </div>
-          <div className="h-px w-48 overflow-hidden bg-hairline">
+          <div className="h-px w-48 overflow-hidden bg-hairline-strong">
             <div data-bar="" className="h-full origin-left bg-gold-500" />
           </div>
         </div>
@@ -177,7 +177,7 @@ export function Preloader() {
         type="button"
         data-skip=""
         onClick={skip}
-        className="absolute right-4 bottom-4 inline-flex min-h-11 items-center rounded-sm border border-hairline-strong px-5 font-sans text-button font-semibold tracking-button text-paper-100 uppercase transition-colors duration-hover hover:border-gold-500 hover:text-gold-400 md:right-8 md:bottom-8"
+        className="absolute right-4 bottom-4 inline-flex min-h-11 items-center rounded-sm border border-hairline-strong px-5 font-sans text-button font-semibold tracking-button text-ink-900 uppercase transition-colors duration-hover hover:border-gold-500 hover:text-gold-700 md:right-8 md:bottom-8"
       >
         Skip
       </button>

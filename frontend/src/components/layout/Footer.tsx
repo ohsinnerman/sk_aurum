@@ -20,7 +20,7 @@ interface FooterProps {
 }
 
 const linkClass =
-  "link-underline inline-flex min-h-11 items-center font-sans text-sm text-paper-100 hover:text-paper-50";
+  "link-underline inline-flex min-h-11 items-center font-sans text-sm text-ink-900 hover:text-gold-700";
 
 /** H9. Footer: wordmark, link columns, contact, socials (only non-empty), copyright, back to top. */
 export function Footer({
@@ -32,7 +32,7 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer id="site-footer" className="border-t border-hairline bg-ink-950 text-paper-100">
+    <footer id="site-footer" className="border-t border-gold-500/40 surface-ivory text-ink-900">
       <div className="container-bleed pt-[clamp(4rem,8vw,8rem)] pb-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <nav aria-label="Footer pages">
@@ -113,7 +113,7 @@ export function Footer({
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-paper-100">
+          <p className="text-sm text-ink-500">
             &copy; {year} {name}. All rights reserved.
           </p>
           <BackToTop />

@@ -36,7 +36,7 @@ export default async function HomePage() {
             headline
           )}
         </SplitTextReveal>
-        <p className="mt-8 max-w-xl text-body-lg text-paper-100">{tagline}</p>
+        <p className="mt-8 max-w-xl text-body-lg text-ink-500">{tagline}</p>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
           <GoldButton href="/products" arrow>
             Explore our products
