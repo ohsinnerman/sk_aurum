@@ -4,6 +4,19 @@
 
 ---
 
+> ## AMENDMENT 1 (2026-12-16, client requirement): white is the primary colour
+>
+> This amendment overrides every conflicting line below (sections 3, 4.2, 4.4, 5 and 9.1 in particular).
+>
+> - **The site is all white.** Every section, including the hero, menu overlay, preloader and footer, sits on white (`--paper-50`) or warm ivory (`--paper-100`) alternating for rhythm. There are no black sections. "Dark sections dominate (80%)" no longer applies.
+> - **Black** (`--ink-*`) is used only for text and thin lines (hairlines, rules, outlines).
+> - **Gold** stays the accent, used sparingly: lines, rules, button fills, icons, highlights. Bright gold (`--gold-500` and lighter) fails contrast as text on white (2.1:1), so **gold text uses deep gold only** (`--gold-700` and darker, at least 4.5:1 for body-size text, at least 3:1 for display sizes). The signature gradient gets a deep-gold variant for text on white.
+> - **Freedom to redesign:** components, effects and layouts may be rebuilt differently to suit a white, editorial luxury look (brief section 3's "portfolio-grade" intent and the motion list in section 5 still apply). Grain, glows, particles and plates are adapted to light backgrounds or dropped where they no longer serve.
+> - The admin panel (section 9.1) follows the same light theme.
+> - All other requirements (content, pages, enquiry channels, back end, testing, accessibility, performance) are unchanged.
+
+---
+
 ## 0. Role, Mission and Operating Rules
 
 You are a senior full-stack engineer and award-level front-end designer-developer. You are building a **premium brand website for a real client**, SK AURUM. The deliverable is a production-ready, deployable, tested, documented monorepo.
