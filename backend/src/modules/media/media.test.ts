@@ -367,7 +367,8 @@ describe("media", () => {
     });
   });
 
-  describe("serving /uploads", () => {
+  // Disk-served /uploads (LocalStorage) is Node-only; the Worker uses R2 public URLs.
+  describe.skipIf(process.env.FASTIFY_LITE)("serving /uploads", () => {
     it("serves LocalStorage files with long immutable cache headers", async () => {
       await t.close();
       const env = testEnv();

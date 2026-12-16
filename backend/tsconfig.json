@@ -19,5 +19,13 @@
     "rootDir": ".",
     "sourceMap": true
   },
-  "include": ["src", "prisma/*.ts", "scripts", "tests", "vitest.config.ts", "prisma.config.ts"]
+  "include": [
+    "src",
+    "prisma/*.ts",
+    "scripts",
+    "tests",
+    "vitest.config.ts",
+    "vitest.lite.config.ts",
+    "prisma.config.ts"
+  ]
 }

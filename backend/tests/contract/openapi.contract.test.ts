@@ -8,7 +8,8 @@ interface Operation {
 }
 type Spec = { paths: Record<string, Record<string, Operation>> };
 
-describe("OpenAPI document", () => {
+// Real OpenAPI generation is Node-only; the Worker build ships no API docs.
+describe.skipIf(process.env.FASTIFY_LITE)("OpenAPI document", () => {
   let t: TestApp;
   let spec: Spec;
   beforeAll(async () => {

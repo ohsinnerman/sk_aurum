@@ -328,7 +328,7 @@ describe("request id", () => {
   });
 });
 
-describe("swagger", () => {
+describe.skipIf(process.env.FASTIFY_LITE)("swagger", () => {
   it("serves OpenAPI 3 JSON generated from the zod schemas, and the UI", async () => {
     t = await createTestApp();
     const json = await t.app.inject({ method: "GET", url: "/docs/json" });

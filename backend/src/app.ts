@@ -36,6 +36,8 @@ export interface AppDeps {
   clock?: Clock;
   /** Override the global rate limit (tests). */
   globalRateLimit?: LimitSpec;
+  /** Serve the OpenAPI docs at /docs (default true). The Cloudflare Worker turns this off. */
+  apiDocs?: boolean;
   /** Extra plugins registered after the API routes. Test seam: never used in production. */
   extraPlugins?: FastifyPluginAsync[];
 }
@@ -78,7 +80,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
   await app.register(rateLimitPlugin, { global: deps.globalRateLimit });
   await app.register(cookie);
-  await app.register(swaggerPlugin);
+  if (deps.apiDocs !== false) await app.register(swaggerPlugin);
   if (env.STORAGE_PROVIDER === "local") await app.register(uploadsPlugin, { dir: env.UPLOAD_DIR });
   await app.register(apiV1, { prefix: API_PREFIX });
 

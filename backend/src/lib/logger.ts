@@ -23,12 +23,11 @@ export const REDACT_PATHS: string[] = [
   "*.cookie",
 ];
 
-const require = createRequire(import.meta.url);
-
 /** pino-pretty is a devDependency: absent from production images, so check before using it. */
 function hasPinoPretty(): boolean {
   try {
-    require.resolve("pino-pretty");
+    // Created lazily: only development builds reach this, never the Cloudflare Worker.
+    createRequire(import.meta.url).resolve("pino-pretty");
     return true;
   } catch {
     return false;

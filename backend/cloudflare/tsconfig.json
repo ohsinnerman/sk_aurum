@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["worker.ts", "forward.ts", "forward.test.ts"]
+  "include": ["worker.ts", "forward.ts", "forward.test.ts", "lite/**/*.ts"]
 }
