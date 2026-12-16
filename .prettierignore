@@ -6,3 +6,4 @@ backend/prisma/migrations
 backend/src/generated
 SK_AURUM_CLAUDE_CODE_PROMPT.md
 .claude/
+backend/openapi.json

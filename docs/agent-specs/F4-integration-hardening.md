@@ -7,6 +7,7 @@ Read first: SK_AURUM_CLAUDE_CODE_PROMPT.md (Amendment 1 first, then sections 5.5
 Local services: Postgres at postgresql://postgres@localhost:5432 (dbs skaurum, skaurum_test); if down: `su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgdata -l /tmp/pgdata/log -o '-p 5432 -k /tmp' start"`. Playwright 1.63 with preinstalled Chromium only (never `playwright install`; WebKit is CI-only). Chrome binary for Lighthouse: /opt/pw-browsers/chromium (find the executable inside it).
 
 ## Tasks
+
 1. Accessibility: add @axe-core/playwright; tests/e2e/a11y.spec.ts runs axe (wcag2a, wcag2aa, wcag21aa, wcag22aa) on all 14 public routes plus /admin/login, with reducedMotion "reduce" and the preloader skipped; zero serious/critical violations (fix the causes). Add a keyboard-only traversal test: Tab from the top of home reaches skip link, header links, menu button; menu opens with Enter, all 8 links reachable, Escape closes; contact form fully operable by keyboard.
 2. SEO tests (tests/e2e/seo.spec.ts): every public route has a unique title and meta description, a canonical link, valid JSON-LD (parse every application/ld+json; Organization has name, founder, telephone, email, url and no address or logo); /sitemap.xml lists every public route including the six category pages; /robots.txt disallows /admin and /api; admin pages are noindex.
 3. Real-API integration (add a project or spec to playwright.admin.config.ts, which already starts the real backend and frontend): submit the contact form for real and assert the enquiry row exists in the DB (psql) with emailFailed false under MAIL_PROVIDER=console, then delete it; submit careers interest likewise. Run it.
@@ -17,9 +18,10 @@ Local services: Postgres at postgresql://postgres@localhost:5432 (dbs skaurum, s
 8. CI (.github/workflows/ci.yml): replace the skeleton with the real pipeline: install -> format check -> lint -> typecheck -> backend test:coverage with the postgres service (DATABASE_URL_TEST set) -> frontend unit tests -> build both -> public e2e (chromium + webkit + mobile projects; install browsers with --with-deps in CI) -> admin/integration e2e (postgres service, migrate + seed, backend/.env equivalents via env, MAIL_PROVIDER=console, STORAGE_PROVIDER=local) -> Lighthouse CI -> upload coverage, playwright-report and lhci reports as artifacts. Validate YAML parses. Keep secrets as obvious CI placeholders only.
 
 ## Acceptance (paste results)
+
 - frontend lint/typecheck/test pass; backend lint/typecheck/test:coverage pass (if you changed backend).
 - Public e2e (chromium) incl. a11y + seo specs pass; admin/integration e2e pass.
 - Lighthouse scores per URL (raw numbers) and which budgets pass.
 - No CSP console errors on the four pages.
 - `pnpm format:check` passes. Stop every server you started by PID.
-Report: files changed (grouped), each source fix and why, command results, Lighthouse table, CSP decisions, anything left for Phase 10.
+  Report: files changed (grouped), each source fix and why, command results, Lighthouse table, CSP decisions, anything left for Phase 10.

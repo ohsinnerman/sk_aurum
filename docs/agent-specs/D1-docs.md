@@ -5,6 +5,7 @@ Repo: /home/user/sk_aurum, branch main (do not switch). Do not commit. An integr
 Read first: SK_AURUM_CLAUDE_CODE_PROMPT.md (Amendment 1 first, then sections 2.6, 8, 9, 10, 11, 12, 13, 14, 15, 16), docs/PROJECT_STATUS.md, docs/API_CONTRACT.md, DESIGN.md, backend/README.md, backend/openapi.json, backend/package.json and frontend/package.json scripts, both .env.example files, backend/Dockerfile and docker-compose.yml, frontend/next.config.ts, frontend/src/app/api/revalidate/route.ts, frontend/src/lib/config/site.config.ts. Verify every command you document by running it (Postgres: postgresql://postgres@localhost:5432; if down start it with `su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgdata -l /tmp/pgdata/log -o '-p 5432 -k /tmp' start"`).
 
 ## Facts to use (verified by the advisor)
+
 - Test counts at the time of writing: backend 375 tests, ~98% line coverage; frontend 214 unit tests; public e2e 16 specs on chromium; admin e2e passes against the real API. Write counts as "at the time of v0.1.0" and keep them easy to update.
 - Admin calls the API through a Next.js rewrite of /api/v1/* (server-only env API_URL, defaulting to NEXT_PUBLIC_API_URL) so SameSite=Lax cookies are same-origin. Consequences for deployment: backend CORS_ORIGINS must contain the exact site origin; REVALIDATE_SECRET identical on both; backend FRONTEND_REVALIDATE_URL = https://<site>/api/revalidate; the backend should set TRUST_PROXY appropriately (check backend/src/config/env.ts) so rate limits key on the real client IP forwarded by Vercel rather than Vercel's egress IP; document the trade-off honestly.
 - The site is all white per client Amendment 1.
@@ -12,6 +13,7 @@ Read first: SK_AURUM_CLAUDE_CODE_PROMPT.md (Amendment 1 first, then sections 2.6
 - Domains skaurum.com / .in / .co.in are NOT verified; no hard-coded domain anywhere.
 
 ## Deliverables (brief section 12; tables and Mermaid diagrams; document why, not just what)
+
 - README.md: what it is; screenshot placeholders; stack; quick start in 3 commands (pnpm install; docker compose up -d db (or the local Postgres note); pnpm --filter backend db:migrate && db:seed; pnpm dev) and verify they work in under 10 minutes; env var tables for both packages; scripts; structure; admin first-run (`pnpm --filter backend admin:create`, no default credentials); placeholder logo note; links to docs.
 - docs/ARCHITECTURE.md: Mermaid system diagram; data flows (build-time fetch with fallback.json, ISR + publish webhook, enquiry flow with idempotency and never-lose-a-lead mail handling, admin auth with cookies/CSRF/refresh rotation, media pipeline); ADRs (Fastify, Prisma 7 + adapter-pg, rewrite proxy for admin cookies, seed as single source of copy with generated fallback, white theme amendment, GSAP/Motion/Lenis split, no Storybook (dev demo route instead)).
 - docs/API.md: generated from backend/openapi.json by a small script (scripts/openapi-to-md.mjs) you write and run; overview of envelopes, errors, auth, CSRF, rate limits, idempotency; link to live /docs.
@@ -26,8 +28,9 @@ Read first: SK_AURUM_CLAUDE_CODE_PROMPT.md (Amendment 1 first, then sections 2.6
 - CONTRIBUTING.md: branching, Conventional Commits, PR checklist (mirrors .github/PULL_REQUEST_TEMPLATE.md), the agent roles (link docs/AGENT_HANDOFF.md).
 
 ## Acceptance (paste results)
+
 - Every command in README quick start and DEPLOYMENT local sections actually run, with results.
 - scripts/smoke.sh passes against locally running backend + frontend (start them, run, stop by PID).
 - `bash -n scripts/smoke.sh`; render.yaml parses as YAML; Mermaid blocks are syntactically plausible.
 - `pnpm format:check` passes for your files.
-Report: files written, verification results, and any facts you could not verify.
+  Report: files written, verification results, and any facts you could not verify.
