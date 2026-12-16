@@ -226,14 +226,15 @@ describe("media", () => {
       expect(await t.prisma.mediaAsset.count()).toBe(0);
     });
 
-    it("413s a file over 5 MB", async () => {
-      const huge = Buffer.concat([await makePng(), Buffer.alloc(5 * 1024 * 1024 + 10)]);
+    it("413s a file over 4 MB", async () => {
+      const huge = Buffer.concat([await makePng(), Buffer.alloc(4 * 1024 * 1024 + 10)]);
       const res = await upload(
         { alt: "too big" },
         { filename: "h.png", contentType: "image/png", data: huge },
       );
       expect(res.statusCode).toBe(413);
       expect(errBody(res).error.code).toBe("PAYLOAD_TOO_LARGE");
+      expect(errBody(res).error.message).toContain("4 MB");
       expect(t.storage.objects.size).toBe(0);
     });
 

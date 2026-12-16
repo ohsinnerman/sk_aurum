@@ -11,7 +11,13 @@ export class LocalStorage implements StorageProvider {
   constructor(
     private readonly dir: string,
     private readonly publicBaseUrl: string,
-  ) {}
+  ) {
+    if (process.env.VERCEL) {
+      throw new Error(
+        "LocalStorage cannot be used on Vercel: the filesystem is not persistent. Set STORAGE_PROVIDER=vercel-blob (or cloudinary).",
+      );
+    }
+  }
 
   async put(buffer: Buffer, opts: PutOptions): Promise<StoredObject> {
     const ext = opts.extension.toLowerCase();

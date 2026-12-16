@@ -67,13 +67,15 @@ export const RETENTION_INTERVAL_MS = DAY_MS;
 
 /**
  * Runs the job once a day while the server is up. The timer is unref'd so it never keeps the
- * process alive, and nothing is scheduled when NODE_ENV=test. Callers may clearInterval the result.
+ * process alive, and nothing is scheduled when NODE_ENV=test, on Vercel, or with RETENTION_TIMER=false. Callers may clearInterval the result.
  */
 export function startRetentionSchedule(
   app: FastifyInstance,
   intervalMs = RETENTION_INTERVAL_MS,
 ): NodeJS.Timeout | null {
   if (app.env.NODE_ENV === "test") return null;
+  // Vercel Functions are short-lived: the daily Cron route runs the job there instead.
+  if (app.env.VERCEL || !app.env.RETENTION_TIMER) return null;
   const run = () => {
     runRetention(app.prisma, {
       clock: app.clock,

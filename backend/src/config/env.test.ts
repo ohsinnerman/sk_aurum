@@ -175,3 +175,27 @@ describe("loadEnv", () => {
     });
   });
 });
+
+describe("Vercel settings", () => {
+  it("requires CRON_SECRET in production on Vercel only", () => {
+    expect(problems({ ...prod, VERCEL: "1", STORAGE_PROVIDER: "cloudinary" })).toContain(
+      "CRON_SECRET is required in production on Vercel (the retention cron needs it)",
+    );
+    expect(() => loadEnv(prod)).not.toThrow();
+    expect(() =>
+      loadEnv({
+        ...prod,
+        VERCEL: "1",
+        CRON_SECRET: "x".repeat(16),
+        STORAGE_PROVIDER: "vercel-blob",
+        BLOB_READ_WRITE_TOKEN: "t",
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects a short CRON_SECRET and parses RETENTION_TIMER", () => {
+    expect(problems({ ...base, CRON_SECRET: "short" })[0]).toContain("at least 16");
+    expect(loadEnv(base).RETENTION_TIMER).toBe(true);
+    expect(loadEnv({ ...base, RETENTION_TIMER: "false" }).RETENTION_TIMER).toBe(false);
+  });
+});

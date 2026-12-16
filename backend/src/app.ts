@@ -64,7 +64,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await app.register(requestIdPlugin);
   await app.register(errorHandlerPlugin({ exposeInternals: env.NODE_ENV === "development" }));
-  await app.register(dbPlugin, { connectionString: env.DATABASE_URL, prisma: deps.prisma });
+  await app.register(dbPlugin, {
+    connectionString: env.DATABASE_URL,
+    poolMax: env.DATABASE_POOL_MAX ?? (env.VERCEL ? 2 : undefined),
+    prisma: deps.prisma,
+  });
   await app.register(securityPlugin, {
     corsOrigins: env.CORS_ORIGINS,
     production: env.NODE_ENV === "production",

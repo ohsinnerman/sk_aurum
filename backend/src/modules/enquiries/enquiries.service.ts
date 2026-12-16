@@ -6,6 +6,7 @@ import type { Clock } from "../../lib/clock.js";
 import { toCsv } from "../../lib/csv.js";
 import { conflict, notFound, validationError } from "../../lib/errors.js";
 import { hashIp } from "../../lib/hash.js";
+import { keepAlive } from "../../lib/background.js";
 import { fakeId } from "../../lib/ids.js";
 import type { Mailer } from "../../lib/mailer/types.js";
 import { buildMeta, parsePagination } from "../../lib/pagination.js";
@@ -122,6 +123,7 @@ export function createEnquiriesService(deps: EnquiriesServiceDeps) {
     );
     pending.add(work);
     void work.finally(() => pending.delete(work));
+    keepAlive(work);
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, mailWaitMs);

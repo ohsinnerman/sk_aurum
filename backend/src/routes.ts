@@ -4,6 +4,7 @@ import { adminScope } from "./admin-scope.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { careersRoutes } from "./modules/careers/careers.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
+import { cronRoutes } from "./modules/cron/cron.routes.js";
 import { contentRoutes } from "./modules/content/content.routes.js";
 import { enquiriesRoutes } from "./modules/enquiries/enquiries.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
@@ -18,6 +19,8 @@ export const apiV1: FastifyPluginAsync = async (api) => {
   await api.register(categoriesRoutes);
   await api.register(careersRoutes);
   await api.register(enquiriesRoutes);
+  // Internal: Vercel Cron (Bearer CRON_SECRET). Not part of the public docs.
+  await api.register(cronRoutes);
 
   // Admin: session lifecycle is public/self-authenticating, everything else sits behind the scope.
   await api.register(authRoutes, { prefix: "/admin/auth" });

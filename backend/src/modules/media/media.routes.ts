@@ -1,7 +1,7 @@
 import multipart from "@fastify/multipart";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { errorEnvelopeSchema, ok, okList } from "../../lib/envelope.js";
-import { unsupportedMediaType } from "../../lib/errors.js";
+import { payloadTooLarge, unsupportedMediaType } from "../../lib/errors.js";
 import { auditFor } from "../audit/audit.routes.js";
 import { actorOf } from "../auth/auth.guards.js";
 import { deletedResponse } from "../categories/categories.schemas.js";
@@ -16,7 +16,11 @@ import {
 } from "./media.schemas.js";
 import { createMediaService } from "./media.service.js";
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+/**
+ * Vercel Functions reject request bodies over 4.5 MB, so the file limit leaves headroom for the
+ * multipart envelope and the other fields. The admin UI downsizes photos before upload to fit.
+ */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 /** Admin: mounted at /admin. */
 export const mediaAdminRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -43,7 +47,7 @@ export const mediaAdminRoutes: FastifyPluginAsyncZod = async (app) => {
         tags,
         summary: "Upload a photograph",
         description:
-          "multipart/form-data with a single `file` part (JPEG, PNG, WebP or AVIF, max 5 MB, " +
+          "multipart/form-data with a single `file` part (JPEG, PNG, WebP or AVIF, max 4 MB, " +
           "checked by magic bytes), a required non-empty `alt` field and an optional `categoryId` " +
           "or `itemId` to attach it to. The image is re-encoded to WebP with all metadata removed, " +
           "capped at 2400px, with 640/1280/2400px variants and a blur placeholder.",
@@ -68,8 +72,15 @@ export const mediaAdminRoutes: FastifyPluginAsyncZod = async (app) => {
             part.file.resume();
             continue;
           }
-          // Throws a 413 error when the 5 MB limit is exceeded.
-          file = await part.toBuffer();
+          // Throws a 413 error when the 4 MB limit is exceeded.
+          try {
+            file = await part.toBuffer();
+          } catch (err) {
+            if ((err as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") {
+              throw payloadTooLarge("Photo is larger than 4 MB. Choose a smaller image.");
+            }
+            throw err;
+          }
         } else if (typeof part.value === "string") {
           fields[part.fieldname] = part.value;
         }

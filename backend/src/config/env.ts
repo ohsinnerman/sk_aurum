@@ -75,9 +75,15 @@ const schema = z.object({
   HOST: z.string().min(1).default("0.0.0.0"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   TRUST_PROXY: trustProxySetting,
+  /** Set to "1" by Vercel in builds and at runtime. Never set it by hand. */
+  VERCEL: optionalString,
+  /** Maximum connections in the pg pool. Defaults to 2 on Vercel (one function instance each), 10 elsewhere. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).optional(),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DATABASE_URL_TEST: optionalString,
+  /** Direct (non-pooled) Neon URL. Read by the Prisma CLI only (migrations), never by the server. */
+  DIRECT_DATABASE_URL: optionalString,
 
   CORS_ORIGINS: z
     .string()
@@ -110,12 +116,18 @@ const schema = z.object({
   MAIL_FROM: optionalString,
   OWNER_NOTIFY_EMAIL: z.string().email().default("sumanthsumanth29060@gmail.com"),
 
-  STORAGE_PROVIDER: z.enum(["local", "cloudinary"]).default("local"),
+  STORAGE_PROVIDER: z.enum(["local", "cloudinary", "vercel-blob"]).default("local"),
   UPLOAD_DIR: z.string().min(1).default("./uploads"),
   PUBLIC_UPLOAD_BASE_URL: z.string().url().default("http://localhost:4000/uploads"),
   CLOUDINARY_CLOUD_NAME: optionalString,
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,
+  BLOB_READ_WRITE_TOKEN: optionalString,
+
+  /** Bearer secret Vercel Cron sends to /internal/cron/*. At least 16 characters. */
+  CRON_SECRET: optionalString,
+  /** Set to false to turn off the in-process daily retention timer (Vercel uses Cron instead). */
+  RETENTION_TIMER: boolish.default(true),
 
   FRONTEND_REVALIDATE_URL: z.string().url().default("http://localhost:3000/api/revalidate"),
   REVALIDATE_SECRET: z.string().min(1, "REVALIDATE_SECRET is required"),
@@ -138,6 +150,7 @@ export class EnvError extends Error {
 }
 
 const MIN_SECRET_LENGTH = 32;
+const MIN_CRON_SECRET_LENGTH = 16;
 
 function productionProblems(env: Env): string[] {
   const problems: string[] = [];
@@ -162,6 +175,9 @@ function productionProblems(env: Env): string[] {
     problems.push("JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ");
   }
   if (!env.COOKIE_SECURE) problems.push("COOKIE_SECURE must be true in production");
+  if (env.VERCEL && !env.CRON_SECRET) {
+    problems.push("CRON_SECRET is required in production on Vercel (the retention cron needs it)");
+  }
   if (env.TRUST_PROXY === true) {
     problems.push(
       "TRUST_PROXY=true is not allowed in production: any client could choose the IP its rate limits " +
@@ -190,6 +206,17 @@ function providerProblems(env: Env): string[] {
     ] as const) {
       if (!env[k]) problems.push(`${k} is required when STORAGE_PROVIDER=cloudinary`);
     }
+  }
+  if (env.STORAGE_PROVIDER === "vercel-blob" && !env.BLOB_READ_WRITE_TOKEN) {
+    problems.push("BLOB_READ_WRITE_TOKEN is required when STORAGE_PROVIDER=vercel-blob");
+  }
+  if (env.STORAGE_PROVIDER === "local" && env.VERCEL) {
+    problems.push(
+      "STORAGE_PROVIDER=local cannot be used on Vercel (the filesystem is not persistent); use vercel-blob or cloudinary",
+    );
+  }
+  if (env.CRON_SECRET !== undefined && env.CRON_SECRET.length < MIN_CRON_SECRET_LENGTH) {
+    problems.push(`CRON_SECRET must be at least ${MIN_CRON_SECRET_LENGTH} characters`);
   }
   if (env.CAPTCHA_PROVIDER !== "off" && !env.CAPTCHA_SECRET) {
     problems.push("CAPTCHA_SECRET is required when CAPTCHA_PROVIDER is not off");

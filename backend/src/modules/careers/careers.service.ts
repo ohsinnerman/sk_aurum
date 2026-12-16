@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { Env } from "../../config/env.js";
 import { escapeHtml, looksLikeBot } from "../../lib/antispam.js";
+import { keepAlive } from "../../lib/background.js";
 import type { Clock } from "../../lib/clock.js";
 import { toCsv } from "../../lib/csv.js";
 import { notFound, validationError } from "../../lib/errors.js";
@@ -122,6 +123,7 @@ export function createCareersService(deps: CareersServiceDeps) {
       const work = notifyOwner(data);
       pending.add(work);
       void work.finally(() => pending.delete(work));
+      keepAlive(work);
       let timer: NodeJS.Timeout | undefined;
       try {
         await Promise.race([

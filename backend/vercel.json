@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{ "path": "/api/v1/internal/cron/retention", "schedule": "0 2 * * *" }],
+  "functions": {
+    "src/index.ts": { "maxDuration": 30 }
+  }
+}

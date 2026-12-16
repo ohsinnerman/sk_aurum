@@ -139,6 +139,14 @@ describe("retention job", () => {
     await t.close();
   });
 
+  it("schedules no timer on Vercel or with RETENTION_TIMER=false", async () => {
+    for (const env of [{ VERCEL: "1" }, { RETENTION_TIMER: "false" }]) {
+      const t = await createTestApp({ env: { NODE_ENV: "development", ...env } });
+      expect(startRetentionSchedule(t.app)).toBeNull();
+      await t.close();
+    }
+  });
+
   it("schedules an unref'd daily timer outside tests", async () => {
     let clearTimerLater: () => void = () => undefined;
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
