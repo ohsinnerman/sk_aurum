@@ -72,13 +72,19 @@ services:
         value: sumanthsumanth29060@gmail.com
 
       # ---- Media storage (Cloudinary: Render's free plan has no persistent disk) ----
+      # Photos in Cloudflare R2 (free up to 10 GB). To use Cloudinary instead, set STORAGE_PROVIDER=cloudinary and the
+      # three CLOUDINARY_* values in the Render dashboard.
       - key: STORAGE_PROVIDER
-        value: cloudinary
-      - key: CLOUDINARY_CLOUD_NAME
+        value: r2
+      - key: R2_ACCOUNT_ID
         sync: false
-      - key: CLOUDINARY_API_KEY
+      - key: R2_ACCESS_KEY_ID
         sync: false
-      - key: CLOUDINARY_API_SECRET
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        value: sk-aurum-media
+      - key: R2_PUBLIC_BASE_URL
         sync: false
 
       # ---- Optional ----

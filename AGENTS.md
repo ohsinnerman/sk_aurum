@@ -39,4 +39,4 @@ Run the relevant lint, typecheck and tests before every commit.
 
 ## Hosting
 
-Cloudflare (decided): website on Workers via OpenNext (`frontend/wrangler.jsonc`), API in a Cloudflare Container (`backend/wrangler.jsonc`, `backend/cloudflare/`), photos in R2 (`STORAGE_PROVIDER=r2`), database on Neon Postgres. Steps: `docs/DEPLOYMENT_CLOUDFLARE.md`. Vercel + Render remains documented as an alternative.
+Cloudflare (decided): website on Workers via OpenNext (`frontend/wrangler.jsonc`), API in a Cloudflare Container (`backend/wrangler.jsonc`, `backend/cloudflare/`), photos in R2 (`STORAGE_PROVIDER=r2`), database on Neon Postgres. The owner wants the **free plan**: website on Workers Free + API on Render free (`render.yaml`, R2 photos); the Container setup is the paid upgrade path. Steps: `docs/DEPLOYMENT_CLOUDFLARE.md` ("Free plan" section). Vercel + Render remains documented as an alternative.

@@ -15,6 +15,36 @@ Everything runs on your Cloudflare account except the database:
 
 Allow about an hour the first time. Commands are run from the repository root on your own computer.
 
+## Free plan ($0 a month)
+
+Containers are not available on the Workers Free plan, so the $0 setup runs the **API on Render's free plan** instead
+(the `render.yaml` blueprint, already set up for R2 photos). Everything else is the same:
+
+| Part           | Free setup                                        |
+| -------------- | ------------------------------------------------- |
+| Website        | Cloudflare Worker `sk-aurum-web` (Workers Free)   |
+| API            | Render free web service, from `render.yaml`       |
+| Product photos | Cloudflare R2 `sk-aurum-media` (free up to 10 GB) |
+| Database       | Neon free                                         |
+| Email          | Resend free (100 emails a day)                    |
+
+Steps: do **0** (Docker and the Paid plan are not needed), **1** and **2** below. Then, instead of step 3, deploy the API on
+Render as in [DEPLOYMENT.md](DEPLOYMENT.md) step 3, entering the R2 values (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL`) where it asks; the API address is then `https://<service>.onrender.com`. Then do steps **4**, **5** (with
+that Render address as `NEXT_PUBLIC_API_URL` and `API_URL`) and **6**, and set `CORS_ORIGINS` and
+`FRONTEND_REVALIDATE_URL` on Render to the Worker site address.
+
+What the free plan costs you in practice:
+
+- **The API sleeps after 15 minutes without traffic.** The first contact-form send or admin login after that waits about
+  30 to 60 seconds while Render wakes it. Visitors browsing pages are not affected: pages are served from Cloudflare's
+  cache, with the bundled copy as a fallback.
+- **Cloudflare Free allows 10 ms of CPU per request and 100,000 requests a day.** Cached pages fit easily. Rebuilding a
+  page after **Publish**, or rendering an admin page, can occasionally exceed 10 ms; if Publish then reports that the
+  refresh failed, click Publish again, and if it keeps failing, the $5 Paid plan removes the limit (no code changes).
+- No uptime guarantee on any free tier. Upgrading later is only a plan change: Render Starter for an always-on API,
+  or Workers Paid plus step 3 to move the API onto Cloudflare.
+
 ## 0. Before you start
 
 - Node 22, Git, pnpm (`corepack enable`), and **Docker Desktop running**: `wrangler` builds the API image locally and uploads it.
