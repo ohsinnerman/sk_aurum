@@ -15,6 +15,7 @@ const SALT_BYTES = 16;
 const KEY_BITS = 256;
 const PREFIX = "pbkdf2-sha256";
 /** Upper bound accepted from a stored hash, so a corrupted value cannot pin the CPU. */
+// Cloudflare Workers refuse more than 100,000 rounds (verifyPassword then answers false); Node accepts this cap.
 const MAX_ITERATIONS = 2_000_000;
 
 const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64");

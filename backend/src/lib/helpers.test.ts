@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   MAX_CLOCK_SKEW_MS,
   MIN_FILL_MS,
@@ -206,5 +206,19 @@ describe("sanitize (security paths)", () => {
       );
     }
     expect(sanitizeMarkdown("# T\n\n- **b**\n\n> quote")).toBe("# T\n\n- **b**\n\n> quote");
+  });
+});
+
+describe("verifyPassword when WebCrypto refuses", () => {
+  it("answers false instead of throwing (e.g. Workers cap PBKDF2 at 100,000 rounds)", async () => {
+    const stored = await hashPassword("Correct-Horse-Battery-9");
+    const spy = vi
+      .spyOn(crypto.subtle, "deriveBits")
+      .mockRejectedValueOnce(new DOMException("iteration count too high", "NotSupportedError"));
+    try {
+      expect(await verifyPassword(stored, "Correct-Horse-Battery-9")).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

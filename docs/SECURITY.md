@@ -150,7 +150,8 @@ Decisions and trade-offs:
   account lockout and the login rate limit apply as before. The difference only matters if the database were stolen:
   a weak password would then be cheaper to crack offline than with Argon2id. Mitigation: admin passwords must be long
   and unique (16+ characters recommended; 12 is the enforced minimum), there are only one or two admin accounts, and
-  the round count can be raised (stored per hash) if the API moves to a paid plan or a Node host.
+  the round count can be raised (stored per hash; Workers allow at most 100,000) if the API moves to a paid plan or
+  a Node host.
 - **Per-instance rate limits on Workers** (see Rate limits).
 
 ## What is not covered yet
