@@ -20,3 +20,4 @@ coverage/
 .lighthouseci/
 .vercel
 .taste-skill/
+/frontend/next-env.d.ts

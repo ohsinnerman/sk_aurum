@@ -1,0 +1,62 @@
+import { useId } from "react";
+import { Sparkles } from "lucide-react";
+import { categoryIcons, hasCategoryIcon } from "@/lib/category-icons";
+import { cn, hashString } from "@/lib/utils";
+
+interface CategoryPlateProps {
+  slug: string;
+  /** Category name, used for the accessible label. */
+  name: string;
+  /** Defaults to the slug (iconKey equals slug in the contract). */
+  iconKey?: string;
+  className?: string;
+}
+
+/**
+ * Generated placeholder product visual (brief 2.6): black-to-gold gradient, subtle noise and the category icon
+ * in thin gold stroke. Deterministic per slug so each category always looks the same. Replaced by real photos
+ * when the client supplies them.
+ */
+export function CategoryPlate({ slug, name, iconKey, className }: CategoryPlateProps) {
+  const uid = useId().replace(/:/g, "");
+  const h = hashString(slug);
+  const angle = 120 + (h % 120); // 120 to 239 degrees
+  const gx = 20 + ((h >>> 8) % 60); // glow centre x
+  const gy = 15 + ((h >>> 16) % 55); // glow centre y
+  const key = iconKey ?? slug;
+  const Icon = hasCategoryIcon(key) ? categoryIcons[key] : Sparkles;
+
+  return (
+    <div
+      role="img"
+      aria-label={`${name}: placeholder visual`}
+      className={cn("relative isolate aspect-[4/5] w-full overflow-hidden bg-ink-900", className)}
+      style={{
+        backgroundImage: [
+          `radial-gradient(ellipse at ${gx}% ${gy}%, color-mix(in oklab, var(--color-gold-500) 34%, transparent), transparent 62%)`,
+          `linear-gradient(${angle}deg, var(--color-ink-950) 0%, var(--color-ink-800) 55%, color-mix(in oklab, var(--color-gold-700) 40%, var(--color-ink-900)) 100%)`,
+        ].join(", "),
+      }}
+    >
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 size-full opacity-[0.12] mix-blend-overlay"
+      >
+        <filter id={`plate-noise-${uid}`}>
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.85"
+            numOctaves="2"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter={`url(#plate-noise-${uid})`} />
+      </svg>
+      <div aria-hidden="true" className="absolute inset-3 border border-gold-500/20" />
+      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+        <Icon className="text-gold-500" width="30%" height="30%" strokeWidth={1.25} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,148 @@
+{
+  "content": {
+    "blocks": {
+      "home.hero.eyebrow": "WELCOME TO SK AURUM",
+      "home.hero.headline": "Quality Products for Every Lifestyle",
+      "home.hero.tagline": "Premium Quality. Affordable Prices.",
+      "home.marquee": [
+        "PREMIUM QUALITY",
+        "AFFORDABLE PRICES",
+        "TRUST",
+        "TRANSPARENCY",
+        "INNOVATION"
+      ],
+      "about.body": "SK AURUM is an emerging Indian consumer products brand founded by Sumanth Kumar M. We aim to bring a wide variety of quality products together under one trusted brand, with a focus on affordability, customer satisfaction and innovation.",
+      "vision": "To become one of India's most trusted and recognised consumer product brands.",
+      "mission": "To make quality products accessible and affordable to customers across India while building long-term customer relationships.",
+      "whyChoose.items": [
+        "Quality products",
+        "Affordable pricing",
+        "A wide range of product categories",
+        "Customer-focused service",
+        "A commitment to trust and transparency"
+      ],
+      "futurePlans.body": "We aim to establish a comprehensive e-commerce platform, expand our product range, create employment opportunities and serve customers across India.",
+      "futurePlans.steps": [
+        {
+          "title": "E-commerce platform",
+          "body": "We aim to establish a comprehensive e-commerce platform."
+        },
+        {
+          "title": "Expanded product range",
+          "body": "We aim to expand our product range."
+        },
+        {
+          "title": "Employment opportunities",
+          "body": "We aim to create employment opportunities."
+        },
+        {
+          "title": "Customers across India",
+          "body": "We aim to serve customers across India."
+        }
+      ],
+      "closing.headline": "One Brand. Endless Possibilities.",
+      "founder.bio": "Sumanth Kumar M founded SK AURUM, an emerging Indian consumer products brand. The aim is to bring a wide variety of quality products together under one trusted brand, with a focus on affordability, customer satisfaction and innovation.",
+      "careers.intro": "We are an emerging brand and we welcome people who share our focus on quality, trust and customer satisfaction. Tell us about your interests and we will be in touch when a suitable opportunity opens.",
+      "careers.emptyState": "Current openings will be announced here.",
+      "privacy.body": "> Draft only. To be reviewed by a qualified lawyer, including alignment with India's Digital Personal Data Protection Act, 2023.\n\nThis policy explains how SK AURUM handles personal information collected through this website. The site is informational: it does not sell products online and has no customer accounts, cart or payments.\n\n## Who we are\n\nSK AURUM is an emerging Indian consumer products brand founded by Sumanth Kumar M. You can reach us at sumanthsumanth29060@gmail.com or +91 9380658749.\n\n## What we collect\n\nWe collect only what you choose to send us through the contact form or the careers interest form:\n\n- Your name and email address.\n- Your phone number, if you provide it.\n- The product category you are asking about, if you choose one.\n- Your message, and for careers, the role you are interested in and an optional link to your resume.\n\nOur servers also keep basic technical records, such as your IP address and the time of the request, to keep the site secure and to prevent abuse. If you contact us by phone, email or WhatsApp instead, those providers handle your information under their own policies.\n\n## Why we use it\n\nWe use your details to read and reply to your enquiry or careers interest, to send an acknowledgement email if you ask for one, and to keep the site safe from spam and misuse. We do not use your details for advertising and we do not sell them.\n\n## How long we keep it\n\nWe keep enquiries and careers messages for up to 24 months, then delete them. You can ask us to delete yours sooner.\n\n## Who we share it with\n\nWe share information only with service providers that help us run the site, such as our email delivery provider and our hosting and database providers. They may only use it to provide their service to us. We may also disclose information where the law requires it.\n\n## Your rights\n\nYou can ask us to show you the information we hold about you, correct it, or delete it, and you can withdraw any consent you have given. Write to us at the email address below and we will respond within a reasonable time.\n\n## Cookies and analytics\n\nThe site does not use advertising cookies. Analytics are switched off unless stated otherwise here. If we turn on privacy-friendly analytics in future, we will update this policy first.\n\n## Changes to this policy\n\nWe may update this policy as the business grows, for example after incorporation. The date of the latest update is shown on this page.\n\n## Contact us\n\nFor any question about this policy or your information, email sumanthsumanth29060@gmail.com or call +91 9380658749.\n",
+      "privacy.updatedAt": "2026-12-16"
+    },
+    "settings": {
+      "brandName": "SK AURUM",
+      "companySuffix": "",
+      "phone": "+91 9380658749",
+      "email": "sumanthsumanth29060@gmail.com",
+      "whatsappNumber": "919380658749",
+      "social": {
+        "instagram": "",
+        "facebook": "",
+        "youtube": "",
+        "linkedin": "",
+        "x": ""
+      },
+      "analyticsEnabled": false
+    },
+    "publishedAt": null
+  },
+  "categories": [
+    {
+      "id": "cat-home-appliances",
+      "slug": "home-appliances",
+      "name": "Home Appliances",
+      "description": "Refrigerators, washing machines and other household appliances.",
+      "iconKey": "home-appliances",
+      "sortOrder": 1,
+      "seoTitle": "Home Appliances | SK AURUM",
+      "seoDescription": "Refrigerators, washing machines and other household appliances. Explore the Home Appliances category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    },
+    {
+      "id": "cat-beauty-personal-care",
+      "slug": "beauty-personal-care",
+      "name": "Beauty & Personal Care",
+      "description": "Skincare, cosmetics and personal care products.",
+      "iconKey": "beauty-personal-care",
+      "sortOrder": 2,
+      "seoTitle": "Beauty & Personal Care | SK AURUM",
+      "seoDescription": "Skincare, cosmetics and personal care products. Explore the Beauty & Personal Care category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    },
+    {
+      "id": "cat-electronics",
+      "slug": "electronics",
+      "name": "Electronics",
+      "description": "Mobile phones, computers and electronic accessories.",
+      "iconKey": "electronics",
+      "sortOrder": 3,
+      "seoTitle": "Electronics | SK AURUM",
+      "seoDescription": "Mobile phones, computers and electronic accessories. Explore the Electronics category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    },
+    {
+      "id": "cat-groceries-daily-essentials",
+      "slug": "groceries-daily-essentials",
+      "name": "Groceries & Daily Essentials",
+      "description": "Food products, groceries and everyday essentials.",
+      "iconKey": "groceries-daily-essentials",
+      "sortOrder": 4,
+      "seoTitle": "Groceries & Daily Essentials | SK AURUM",
+      "seoDescription": "Food products, groceries and everyday essentials. Explore the Groceries & Daily Essentials category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    },
+    {
+      "id": "cat-kitchen-household",
+      "slug": "kitchen-household",
+      "name": "Kitchen & Household",
+      "description": "Cookware, kitchen tools and household products.",
+      "iconKey": "kitchen-household",
+      "sortOrder": 5,
+      "seoTitle": "Kitchen & Household | SK AURUM",
+      "seoDescription": "Cookware, kitchen tools and household products. Explore the Kitchen & Household category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    },
+    {
+      "id": "cat-fashion-lifestyle",
+      "slug": "fashion-lifestyle",
+      "name": "Fashion & Lifestyle",
+      "description": "Clothing, footwear, accessories and more.",
+      "iconKey": "fashion-lifestyle",
+      "sortOrder": 6,
+      "seoTitle": "Fashion & Lifestyle | SK AURUM",
+      "seoDescription": "Clothing, footwear, accessories and more. Explore the Fashion & Lifestyle category from SK AURUM and enquire by phone, email or WhatsApp.",
+      "coverImage": null,
+      "items": [],
+      "media": []
+    }
+  ],
+  "openings": []
+}
