@@ -28,7 +28,7 @@
     {
       "binding": "DB",
       "database_name": "sk-aurum-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "3d6d75cc-2d5b-4639-bb78-ee5114b48479",
       "migrations_dir": "migrations",
     },
   ],
