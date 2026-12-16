@@ -2,5 +2,6 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist", "noEmit": false },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/test-utils"]
+  // src/cli/d1.ts runs with tsx from a developer machine (it imports the seed from prisma/), never from dist.
+  "exclude": ["src/**/*.test.ts", "src/test-utils", "src/cli/d1.ts"]
 }
