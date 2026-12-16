@@ -11,4 +11,4 @@ Each file is the full prompt given to a code-writer agent. To relaunch one after
 | F3-admin-ui.md              | Frontend Phase 7 admin + revalidate route                | started 2026-12-16              |
 | F4-integration-hardening.md | Phase 8 integration, a11y, SEO, CSP, Lighthouse, full CI | started 2026-12-16              |
 | D1-docs.md                  | Phase 9 docs, render.yaml, smoke script                  | started 2026-12-16              |
-| B3-vercel-backend.md | Backend on Vercel (cron, Blob, uploads, serverless mail, Neon) | started 2026-12-16 |
+| B3-vercel-backend.md | Backend on Vercel (cron, Blob, uploads, serverless mail, Neon) | PAUSED by client 2026-12-16; partial work on branch `wip/vercel-backend`, not on main |
