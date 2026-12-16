@@ -7,9 +7,11 @@ import { useUiStore } from "@/stores/ui";
 
 export const PRELOADER_STORAGE_KEY = "skaurum:preloader-seen";
 const LETTERS = Array.from("AURUM");
+/** Matches the failsafe animation delay on `.preloader` in globals.css. */
+const PRELOADER_FAILSAFE_MS = 3800;
 
 /**
- * Inline script (rendered in <head> by the root layout). It marks <html data-preload="1"> before first paint on a
+ * Inline script (rendered first in <body> by the root layout). It marks <html data-preload="1"> before first paint on a
  * first visit, so the overlay (hidden by CSS otherwise) covers the page with no flash. Without JS nothing is added
  * and the page is simply visible.
  */
@@ -48,9 +50,12 @@ export function Preloader() {
       seen = false;
     }
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    // The CSS failsafe in globals.css fades the overlay out 4s after load if the app has not taken over. If hydration
+    // was slower than that, skip the intro rather than bring the overlay back over a page the visitor is already reading.
+    const tooLate = window.performance.now() > PRELOADER_FAILSAFE_MS;
     // One-time client-only decision: sessionStorage and matchMedia cannot be read during SSR.
     /* eslint-disable react-hooks/set-state-in-effect */
-    if (reduced || seen) {
+    if (reduced || seen || tooLate) {
       finish();
       return;
     }

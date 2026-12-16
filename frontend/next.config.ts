@@ -91,6 +91,22 @@ const adminCsp = csp({
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  /**
+   * Development only. `next dev` refuses its scripts and live-reload socket to any host but localhost, so a site opened
+   * through a tunnel (ngrok, Cloudflare Tunnel) or a LAN IP never hydrates. Tunnel domains are allowed by default; add
+   * others (comma-separated hostnames, wildcards allowed) with DEV_ALLOWED_ORIGINS. Ignored by `next build`/`next start`.
+   */
+  allowedDevOrigins: [
+    "*.ngrok-free.dev",
+    "*.ngrok-free.app",
+    "*.ngrok.app",
+    "*.ngrok.io",
+    "*.trycloudflare.com",
+    ...(process.env.DEV_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, ...(api ? [api] : [])],
   },

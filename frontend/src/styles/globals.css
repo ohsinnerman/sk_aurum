@@ -287,6 +287,19 @@ html[data-preload="1"] .preloader,
   display: block;
 }
 
+/* Failsafe: if the page's JavaScript never runs (blocked script, network failure), the overlay fades itself out
+   instead of covering the site forever. Once the preloader component takes over it sets [data-active] and this stops. */
+html[data-preload="1"] .preloader:not([data-active]) {
+  animation: preloader-failsafe 400ms ease-out 4s forwards;
+}
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Reduced motion: movement becomes opacity-only; content stays readable */
 /* ------------------------------------------------------------------ */

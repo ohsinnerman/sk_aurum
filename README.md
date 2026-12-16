@@ -47,6 +47,10 @@ Without Docker, create a database yourself (`createdb skaurum`) and set `DATABAS
 
 Then open <http://localhost:3000>. The API's interactive docs are at <http://localhost:4000/docs>. If the API is unreachable the site still renders, from the copy bundled in `frontend/src/content/fallback.json`.
 
+### Sharing your local copy (ngrok, phone on the same Wi-Fi)
+
+`pnpm dev` only serves its scripts to `localhost` and to ngrok / Cloudflare quick-tunnel domains. For any other host (for example your laptop's LAN IP, to open the site on a phone), add it to `DEV_ALLOWED_ORIGINS` in `frontend/.env.local` and restart. For showing the site to someone, a production build is faster and has no such limit: `pnpm --filter frontend build && pnpm --filter frontend start`.
+
 ### Create the admin account (first run)
 
 There are **no default credentials**. Create the owner account once:
