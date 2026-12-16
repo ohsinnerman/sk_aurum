@@ -1,54 +1,37 @@
 # Project status and resume notes
 
-Last updated: 2026-12-16. Read this first when resuming in a new session.
+Last updated: 2026-12-16, at release `v0.1.0`. Read this first when resuming in a new session.
 
 ## How the work is run
 
-- Advisor (Opus) plans, writes specs, reviews, runs checks, commits. Code writer (Sonnet, medium effort) builds. Bug fixer (Haiku, high effort) fixes single failures. Roles: `.claude/agents/*.md`. Environment facts: `docs/AGENT_HANDOFF.md`.
+- Advisor (Opus) plans, writes specs, reviews, runs checks, commits. Code writer (Sonnet, medium effort) builds. Bug fixer (Haiku, high effort) fixes single failures. Roles: `.claude/agents/*.md`. Environment facts: `docs/AGENT_HANDOFF.md`. Every agent prompt is saved in `docs/agent-specs/` so it can be relaunched.
 - Source of truth: `SK_AURUM_CLAUDE_CODE_PROMPT.md`. **Amendment 1 at its top overrides the rest: the site is all white** (black only for text and hairlines, gold as accent, gold text in deep gold only).
-- Design system: `DESIGN.md` (white). API shapes: `docs/API_CONTRACT.md`.
+- Design system: `DESIGN.md`. API shapes: `docs/API_CONTRACT.md`.
 
-## Done and on `main`
+## Released: v0.1.0 (all on `main`, CI green on every job)
 
-| Phase | What                                                                                                                 | Checks                  |
-| ----- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 1     | Monorepo, tooling, CI skeleton, env examples, design docs                                                            | format passes           |
-| 5     | Backend foundation: Fastify, Prisma 7 schema + init migration, plugins, health, seed, Dockerfile                     | 84 tests, 93% lines     |
-| 6     | Backend features: public API, auth, admin API, media pipeline, retention, contract + security tests (commit 0055b9b) | 375 tests, 98% lines    |
-| 2-3   | Frontend foundation + core motion components, then retheme to all white                                              | 116 tests, build passes |
+| Phase | What                                                                                                                      | Evidence                                                    |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1     | Monorepo, tooling, design docs                                                                                            | format and lint gates                                       |
+| 2-3   | Frontend foundation, motion components, all-white retheme                                                                 | contrast test guards every text pair                        |
+| 4     | All 8 public pages + 6 category pages                                                                                     | 214 unit tests                                              |
+| 5-6   | Backend: Fastify, Prisma 7, public + admin API, auth, media pipeline, retention                                           | 389 tests, ~98% line coverage                               |
+| 7     | Admin panel, same-origin `/api/v1` rewrite, `/api/revalidate`                                                             | admin e2e against the real API                              |
+| 8     | axe on every page, keyboard, SEO, CSP, real-API integration, Lighthouse, full CI                                          | Lighthouse mobile: Perf 93-99, A11y 96-100, BP 100, SEO 100 |
+| 9     | README and all docs, `render.yaml`, `scripts/smoke.sh`                                                                    | smoke script 19/19 locally                                  |
+| fixes | Proxy-trust rate-limit bypass (hop count), intermittent hydration #418 (explicit `<head>` removed), CI integration config | regression tests; 15 clean cold starts                      |
 
-## In progress when this file was written (unfinished, NOT on `main`)
+## Not done / waiting on someone
 
-Snapshot on branch `wip/f2-b2-snapshot`. Full relaunch prompts: `docs/agent-specs/` (see its README).
-
-### B2: backend features (brief Phase 6) — DONE, on main as 0055b9b
-
-Owns `backend/` plus `frontend/src/content/fallback.json`. Scope:
-
-- Public: GET /content, /categories, /categories/:slug (ETag, Cache-Control, LRU), GET /careers/openings, POST /careers/interest, POST /enquiries (honeypot, <3s discard, Idempotency-Key, 5/hour/IP, owner email + optional ack, `emailFailed` on mail failure).
-- Auth: Argon2id, lockout after 5, JWT access cookie `ska_at`, rotating refresh `ska_rt` with family reuse detection, double-submit CSRF (`ska_csrf` cookie + `x-csrf-token` header), roles OWNER/EDITOR, `admin:create` CLI.
-- Admin: content, categories, items, media upload (magic-byte sniff, sharp re-encode, EXIF strip, variants, blur), enquiries (filter, CSV with formula-injection guard, delete-by-email, retry email), careers, settings, publish (calls frontend `/api/revalidate` with `x-revalidate-secret`), users, audit.
-- Retention job, `openapi:export`, security test suite, coverage 85% global and 100% on auth.
-- Copy decision: seed (`backend/prisma/seed-data.ts`) is canonical. futurePlans.steps titles "E-commerce platform", "Expanded product range", "Employment opportunities", "Nationwide reach" with short "We aim to ..." bodies; founder.bio = "Sumanth Kumar M founded SK AURUM, an emerging Indian consumer products brand. The aim is to bring a wide variety of quality products together under one trusted brand, with a focus on affordability, customer satisfaction and innovation."; keep seed careers.intro and privacy.body. `fallback:export` regenerates fallback.json; contract tests fail on drift and on form-schema mismatch.
-
-### F2: public pages on the white theme (brief Phase 4)
-
-Owns `frontend/src/` except fallback.json. Scope: HeroBackdrop (gold light on white), CategoryPanel, HorizontalScrollGallery, ValueCard, Timeline, Lightbox, ContactTiles, ContactForm, CareersInterestForm, TableOfContents, SignatureSVG, Markdown; all 8 pages + `/products/[slug]`; polished 404/error; unit tests; Playwright e2e (chromium locally). White-theme rules are listed in DESIGN.md (and contrast.test.ts guards them).
+- **Deployment** (Phase 10): not deployed. Steps in `docs/DEPLOYMENT.md` (site on Vercel, API on Render, Neon Postgres, Cloudinary, Resend). Needs the owner's accounts.
+- **Backend on Vercel**: requested then paused by the client. Spec `docs/agent-specs/B3-vercel-backend.md`; partial, unreviewed work on branch `wip/vercel-backend` (not on `main`).
+- **Client assets**: `docs/CLIENT_ASSETS_NEEDED.md` (logo, product photos, socials, founder photo and bio, address/GST/CIN after incorporation, lawyer review of the privacy policy draft).
+- **Open questions from the client**: Neon vs Supabase (either works; Supabase Storage would need a small storage adapter).
+- **Known limits**: captcha not wired (`CAPTCHA_PROVIDER` reserved); in-memory rate limits; crop-before-upload not built; the Dockerfile has never been built (no Docker in the build environment), so the first Render build is its first test.
+- **Dependabot PRs** bumping GitHub Actions versions are open and unreviewed.
 
 ## How to resume
 
-1. `git fetch origin wip/f2-b2-snapshot` and inspect `git diff main..origin/wip/f2-b2-snapshot --stat`. Decide per package: keep and finish, or rebuild from the scope above.
+1. Pull `main`. For local work: Postgres at `postgresql://postgres@localhost:5432` (dbs `skaurum`, `skaurum_test`); see `docs/AGENT_HANDOFF.md`.
 2. Verify: `pnpm --filter backend lint typecheck`, `DATABASE_URL_TEST=... pnpm --filter backend test:coverage`, `pnpm --filter frontend lint typecheck test build`, `pnpm format:check`.
-3. Commit each package to `main` only when its checks pass (backend and frontend together if the lockfile mixes both).
-
-## Remaining phases
-
-- Phase 7: admin UI under `/admin` (light theme) built from the B2 admin endpoints and `/docs/json`.
-- Phase 8: ISR revalidate route + webhook, full e2e (admin flow), axe on every page, Lighthouse budgets, overflow checks, cross-browser.
-- Phase 9: docs (README, ARCHITECTURE, API, DEPLOYMENT, SECURITY, TESTING, CLIENT_ASSETS_NEEDED, ADMIN_GUIDE, ROADMAP, CONTRIBUTING), full CI incl. Lighthouse.
-- Phase 10: Vercel (a Vercel MCP is available in the original session), API host prep (Render + Neon), `scripts/smoke.sh`, tag `v0.1.0`, final report.
-
-## Known follow-ups
-
-- OG image title renders in a fallback sans font; load Cormorant explicitly in `opengraph-image.tsx`.
-- Local Postgres here lives in `/tmp/pgdata` and does not survive a new container; start one with `docker compose up -d db` or see AGENT_HANDOFF.md.
+3. To continue the Vercel backend: relaunch a code writer with `docs/agent-specs/B3-vercel-backend.md` in resume mode from branch `wip/vercel-backend`.
