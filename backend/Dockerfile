@@ -4,7 +4,8 @@
 #   docker build -f backend/Dockerfile -t sk-aurum-api .
 # backend/docker-compose.yml does this for you (`docker compose --profile full up`).
 #
-# NOTE: this file was written without a Docker daemon available and has not been built yet.
+# Verified 2026-12-16: builds, applies migrations on start, passes its health check, and serves the API in production
+# mode. Also used by Cloudflare Containers (backend/wrangler.jsonc), where `wrangler deploy` builds it with local Docker.
 
 FROM node:22-slim AS base
 ENV PNPM_HOME=/pnpm \

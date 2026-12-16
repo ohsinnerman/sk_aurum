@@ -64,14 +64,18 @@ export async function runRetention(
 }
 
 export const RETENTION_INTERVAL_MS = DAY_MS;
+/** First run shortly after start-up, so hosts that stop idle servers (Cloudflare Containers) still run the job. */
+export const RETENTION_STARTUP_DELAY_MS = 60_000;
 
 /**
- * Runs the job once a day while the server is up. The timer is unref'd so it never keeps the
- * process alive, and nothing is scheduled when NODE_ENV=test. Callers may clearInterval the result.
+ * Runs the job once shortly after start-up, then once a day while the server is up. Timers are unref'd so they never
+ * keep the process alive, and nothing is scheduled when
+ * NODE_ENV=test. Callers may clearInterval the result.
  */
 export function startRetentionSchedule(
   app: FastifyInstance,
   intervalMs = RETENTION_INTERVAL_MS,
+  startupDelayMs = RETENTION_STARTUP_DELAY_MS,
 ): NodeJS.Timeout | null {
   if (app.env.NODE_ENV === "test") return null;
   const run = () => {
@@ -81,6 +85,8 @@ export function startRetentionSchedule(
       log: app.log,
     }).catch((err: unknown) => app.log.error({ err }, "retention job failed"));
   };
+  const first = setTimeout(run, startupDelayMs);
+  first.unref();
   const timer = setInterval(run, intervalMs);
   timer.unref();
   return timer;

@@ -141,21 +141,26 @@ describe("retention job", () => {
 
   it("schedules an unref'd daily timer outside tests", async () => {
     let clearTimerLater: () => void = () => undefined;
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const t = await createTestApp({ env: { NODE_ENV: "development" } });
     try {
-      const timer = startRetentionSchedule(t.app);
+      // Real timers with short periods (fake setTimeout would also freeze Prisma's transaction timers).
+      const timer = startRetentionSchedule(t.app, 400, 20);
       expect(timer).not.toBeNull();
       if (timer) clearTimerLater = () => clearInterval(timer);
       expect(timer?.hasRef()).toBe(false);
-      await vi.advanceTimersByTimeAsync(24 * 3_600_000);
+      // Start-up run first (hosts that stop idle servers would otherwise never reach the daily tick), then the interval.
       await vi.waitFor(async () => {
         expect(await prisma.auditLog.count({ where: { action: "retention.run" } })).toBe(1);
       });
+      await vi.waitFor(
+        async () => {
+          expect(await prisma.auditLog.count({ where: { action: "retention.run" } })).toBe(2);
+        },
+        { timeout: 3000 },
+      );
     } finally {
       clearTimerLater();
       await t.close();
-      vi.useRealTimers();
     }
   });
 

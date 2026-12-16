@@ -27,11 +27,14 @@
     "db:reset": "prisma migrate reset",
     "prisma:generate": "prisma generate",
     "admin:create": "tsx src/cli/admin-create.ts",
+    "cf:typecheck": "tsc -p cloudflare/tsconfig.json",
+    "cf:deploy": "wrangler deploy",
     "job:retention": "tsx src/cli/retention.ts",
     "openapi:export": "tsx src/cli/openapi-export.ts",
     "fallback:export": "tsx scripts/fallback-export.ts"
   },
   "dependencies": {
+    "@cloudflare/containers": "^0.3.7",
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
@@ -58,6 +61,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@eslint/js": "^9.0.0",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "^7.0.0",
@@ -70,6 +74,7 @@
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.174.0"
   }
 }
