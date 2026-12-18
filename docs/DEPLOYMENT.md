@@ -223,9 +223,32 @@ The file contains enquiries (personal data): store it somewhere private and dele
 | Changed the API address               | Rebuild and redeploy the site (step 5): addresses are baked in at build time                                            |
 | `d1:admin` says "UNIQUE constraint"   | That email already has an account: use `d1:admin:reset`                                                                 |
 
-## Later: your own domain
+## Your own domain
 
-Add the domain to Cloudflare (Dashboard → Add a domain), then attach it under each Worker → Settings → Domains & Routes (e.g. `www.yourdomain.com` for the site, `api.yourdomain.com` for the API, `media.yourdomain.com` for the photos bucket). Then update `CORS_ORIGINS`, `FRONTEND_REVALIDATE_URL` and `R2_PUBLIC_BASE_URL` in `backend/wrangler.jsonc`, redeploy the API, and redeploy the site with the new addresses (step 5).
+The live site uses `skaurum.com` (registered at GoDaddy, DNS on Cloudflare). To set up a domain from scratch:
+
+1. **Cloudflare → Add a domain** (Free plan, import DNS automatically). In the imported records, delete the
+   registrar's parking `A` records for the bare domain and the `www` `CNAME` (Workers cannot attach to names that
+   already have records). Keep `MX` and `TXT` records.
+2. **At the registrar**, turn DNSSEC off, then replace its nameservers with the two Cloudflare shows. Wait until the
+   domain shows **Active** in Cloudflare.
+3. **Photos:** R2 → `sk-aurum-media` → Settings → Custom Domains → Connect `media.<domain>`. When it shows Active,
+   you may disable the bucket's r2.dev URL.
+4. **Config:** the Workers' `routes` (`custom_domain: true`) in `backend/wrangler.jsonc` (`api.<domain>`) and
+   `frontend/wrangler.jsonc` (`<domain>`, `www.<domain>`); `CORS_ORIGINS`, `FRONTEND_REVALIDATE_URL` and
+   `R2_PUBLIC_BASE_URL` in `backend/wrangler.jsonc`. Deploying attaches the names and creates their DNS records.
+5. **Existing photos** store their full address. After changing `R2_PUBLIC_BASE_URL`, rewrite them once:
+
+   ```bash
+   pnpm --filter backend exec wrangler d1 execute DB --remote --command "UPDATE MediaAsset SET url = replace(url, '<old base>', '<new base>'), variants = replace(variants, '<old base>', '<new base>');"
+   ```
+
+6. **Deploy** the API (step 4), then the website (step 5) with `NEXT_PUBLIC_SITE_URL=https://<domain>`,
+   `NEXT_PUBLIC_API_URL` and `API_URL` = `https://api.<domain>`, `NEXT_PUBLIC_MEDIA_URL=https://media.<domain>`.
+7. **www:** Rules → Redirect Rules → template **"Redirect from WWW to root"**.
+8. Run `scripts/smoke.sh` and `pnpm security:check` against the new addresses.
+
+The workers.dev addresses keep working; `CORS_ORIGINS` still lists the old website address for that reason.
 
 ## Manual steps
 

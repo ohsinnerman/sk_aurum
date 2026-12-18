@@ -37,6 +37,8 @@
     },
   ],
   // Daily at 02:17 UTC: enquiry retention (src/jobs/retention.ts).
+  // Custom domain on the client's zone (skaurum.com): wrangler deploy attaches it and creates the DNS record.
+  "routes": [{ "pattern": "api.skaurum.com", "custom_domain": true }],
   "triggers": { "crons": ["17 2 * * *"] },
   // Non-secret settings.
   "vars": {
@@ -48,8 +50,8 @@
     "MAIL_PROVIDER": "console",
     "STORAGE_PROVIDER": "r2",
     "R2_BUCKET": "sk-aurum-media",
-    "CORS_ORIGINS": "https://sk-aurum-web.skaurum1.workers.dev",
-    "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.skaurum1.workers.dev/api/revalidate",
-    "R2_PUBLIC_BASE_URL": "https://pub-ea5119e6c3284743809b5d5947ce4d34.r2.dev",
+    "CORS_ORIGINS": "https://skaurum.com,https://www.skaurum.com,https://sk-aurum-web.skaurum1.workers.dev",
+    "FRONTEND_REVALIDATE_URL": "https://skaurum.com/api/revalidate",
+    "R2_PUBLIC_BASE_URL": "https://media.skaurum.com",
   },
 }

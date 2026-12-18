@@ -8,6 +8,12 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The client's domain: wrangler deploy attaches both names and creates their DNS records. www is redirected to
+  // the bare domain by a Cloudflare Redirect Rule (see docs/DEPLOYMENT.md, "Your own domain").
+  "routes": [
+    { "pattern": "skaurum.com", "custom_domain": true },
+    { "pattern": "www.skaurum.com", "custom_domain": true },
+  ],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "services": [
