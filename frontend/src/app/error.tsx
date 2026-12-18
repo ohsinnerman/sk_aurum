@@ -3,15 +3,17 @@
 import { useEffect } from "react";
 import { GoldButton } from "@/components/ui/GoldButton";
 import { siteConfig } from "@/lib/config/site.config";
+import { reloadOnceForStaleDeploy } from "@/lib/stale-deploy";
 
 export default function ErrorPage({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   useEffect(() => {
+    // A page left open across a deploy asks for files of the old version: reload once to get the new one.
+    if (reloadOnceForStaleDeploy(error)) return;
     console.error(error);
   }, [error]);
 
@@ -26,7 +28,8 @@ export default function ErrorPage({
         Please try again. If the problem continues, call us on {siteConfig.phone}.
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-        <GoldButton onClick={reset}>Try again</GoldButton>
+        {/* A full reload, not reset(): it also recovers when the page's code itself failed to load. */}
+        <GoldButton onClick={() => window.location.reload()}>Try again</GoldButton>
         <GoldButton href="/" variant="ghost">
           Go to the home page
         </GoldButton>
