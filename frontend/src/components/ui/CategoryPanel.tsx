@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { CategoryPlate } from "@/components/ui/CategoryPlate";
+import { CategoryCover } from "@/components/ui/CategoryCover";
 import { useFinePointer } from "@/hooks/useFinePointer";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -28,7 +28,7 @@ interface CategoryPanelProps {
  * specular sheen and a two-layer parallax inside the plate.
  */
 export function CategoryPanel({ category, index, className }: CategoryPanelProps) {
-  const { slug, name, description, iconKey } = category;
+  const { slug, name, description, iconKey, coverImage } = category;
   const Icon = hasCategoryIcon(iconKey) ? categoryIcons[iconKey] : categoryIcons["home-appliances"];
   const iconRef = useDrawOnEnter<HTMLSpanElement>({ start: "top 92%", duration: 1.4, delay: 0.1 });
   const rootRef = useRef<HTMLElement>(null);
@@ -42,26 +42,27 @@ export function CategoryPanel({ category, index, className }: CategoryPanelProps
     const root = rootRef.current;
     const plate = plateLayerRef.current;
     const icon = iconLayerRef.current;
-    if (!active || !root || !plate || !icon) return;
+    // The icon layer only exists over the placeholder plate; with a photo only the plate layer moves.
+    if (!active || !root || !plate) return;
     const ctx = gsap.context(() => {
       const px = gsap.quickTo(plate, "x", { duration: 0.8, ease: EASE.out });
       const py = gsap.quickTo(plate, "y", { duration: 0.8, ease: EASE.out });
-      const ix = gsap.quickTo(icon, "x", { duration: 0.8, ease: EASE.out });
-      const iy = gsap.quickTo(icon, "y", { duration: 0.8, ease: EASE.out });
+      const ix = icon ? gsap.quickTo(icon, "x", { duration: 0.8, ease: EASE.out }) : null;
+      const iy = icon ? gsap.quickTo(icon, "y", { duration: 0.8, ease: EASE.out }) : null;
       const move = (e: PointerEvent) => {
         const r = root.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width - 0.5;
         const ny = (e.clientY - r.top) / r.height - 0.5;
         px(-nx * 16);
         py(-ny * 16);
-        ix(nx * 26);
-        iy(ny * 26);
+        ix?.(nx * 26);
+        iy?.(ny * 26);
       };
       const leave = () => {
         px(0);
         py(0);
-        ix(0);
-        iy(0);
+        ix?.(0);
+        iy?.(0);
       };
       root.addEventListener("pointermove", move);
       root.addEventListener("pointerleave", leave);
@@ -71,7 +72,7 @@ export function CategoryPanel({ category, index, className }: CategoryPanelProps
       };
     }, root);
     return () => ctx.revert();
-  }, [active]);
+  }, [active, coverImage]);
 
   return (
     <TiltCard data-cursor="view" className={cn("h-full", className)}>
@@ -108,23 +109,26 @@ export function CategoryPanel({ category, index, className }: CategoryPanelProps
         <div className="relative aspect-[16/10] overflow-hidden border-t border-hairline sm:aspect-auto sm:w-[44%] sm:border-t-0 sm:border-l">
           <div data-scroll-parallax="" className="absolute inset-y-0 -inset-x-[8%]">
             <div ref={plateLayerRef} className="absolute -inset-[6%]">
-              <CategoryPlate
+              <CategoryCover
                 slug={slug}
                 name={name}
                 iconKey={iconKey}
+                cover={coverImage}
                 hideIcon
                 className="aspect-auto size-full"
               />
             </div>
-            <div
-              ref={iconLayerRef}
-              aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <span ref={iconRef} className="block size-[34%] min-w-14">
-                <Icon className="size-full text-gold-700" strokeWidth={1.25} />
-              </span>
-            </div>
+            {coverImage ? null : (
+              <div
+                ref={iconLayerRef}
+                aria-hidden="true"
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <span ref={iconRef} className="block size-[34%] min-w-14">
+                  <Icon className="size-full text-gold-700" strokeWidth={1.25} />
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </article>

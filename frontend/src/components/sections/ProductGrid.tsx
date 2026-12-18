@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { CategoryPlate } from "@/components/ui/CategoryPlate";
+import { CategoryCover } from "@/components/ui/CategoryCover";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { pad2 } from "@/lib/content";
@@ -120,10 +120,11 @@ export function ProductGrid({ categories }: { categories: readonly CategorySumma
                 <FadeIn delay={(i % 3) * 0.08}>
                   <TiltCard data-cursor="view">
                     <SpotlightCard className="group/card transition-transform duration-hover ease-out-expo hover:-translate-y-1">
-                      <CategoryPlate
+                      <CategoryCover
                         slug={c.slug}
                         name={c.name}
                         iconKey={c.iconKey}
+                        cover={c.coverImage}
                         className="aspect-[4/5]"
                       />
                       <div className="border-t border-hairline p-6">

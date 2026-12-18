@@ -63,3 +63,29 @@ describe("ProductGrid filter", () => {
     );
   });
 });
+
+describe("ProductGrid covers", () => {
+  it("shows a category's cover photograph, and the placeholder plate for categories without one", () => {
+    const cover = {
+      id: "m1",
+      url: "https://media.example.com/media/cover.webp",
+      alt: "A laptop, phone and earbuds on a grey desk",
+      width: 1600,
+      height: 2000,
+      blurDataUrl: null,
+    };
+    const withCover = categories.map((c) =>
+      c.slug === "electronics" ? { ...c, coverImage: cover } : { ...c, coverImage: null },
+    );
+    render(<ProductGrid categories={withCover} />);
+    const img = screen.getByRole("img", { name: cover.alt });
+    expect(img.tagName).toBe("IMG");
+    expect(img).toHaveAttribute("src", cover.url);
+    expect(
+      screen.queryByRole("img", { name: "Electronics: placeholder visual" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Fashion & Lifestyle: placeholder visual" }),
+    ).toBeInTheDocument();
+  });
+});
