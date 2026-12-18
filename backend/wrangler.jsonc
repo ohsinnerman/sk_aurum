@@ -47,7 +47,7 @@
     // Fill these in before deploying:
     "CORS_ORIGINS": "https://sk-aurum-web.skaurum1.workers.dev",
     "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.skaurum1.workers.dev/api/revalidate",
-    "R2_PUBLIC_BASE_URL": "https://media.example.com",
+    "R2_PUBLIC_BASE_URL": "https://pub-106c15cdc2fc431db5c9c12fa720a04c.r2.dev",
     "MAIL_FROM": "SK AURUM <noreply@example.com>",
   },
 }
