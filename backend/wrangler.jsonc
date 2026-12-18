@@ -41,13 +41,13 @@
     "NODE_ENV": "production",
     "LOG_LEVEL": "info",
     "COOKIE_SECURE": "true",
-    "MAIL_PROVIDER": "resend",
+    // "console" = no emails are sent; they are only written to the Worker log. To send real emails, set this to
+    // "resend", set MAIL_FROM to an address on a domain verified in Resend, and add the RESEND_API_KEY secret.
+    "MAIL_PROVIDER": "console",
     "STORAGE_PROVIDER": "r2",
     "R2_BUCKET": "sk-aurum-media",
-    // Fill these in before deploying:
     "CORS_ORIGINS": "https://sk-aurum-web.skaurum1.workers.dev",
     "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.skaurum1.workers.dev/api/revalidate",
     "R2_PUBLIC_BASE_URL": "https://pub-ea5119e6c3284743809b5d5947ce4d34.r2.dev",
-    "MAIL_FROM": "SK AURUM <noreply@example.com>",
   },
 }
