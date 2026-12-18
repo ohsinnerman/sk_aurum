@@ -148,7 +148,35 @@ describe("publish service timeout", () => {
         error: "Frontend did not respond within 5 seconds",
       });
       expect(calls[0]?.signal).toBeInstanceOf(AbortSignal);
-      expect(calls[0]?.redirect).toBe("error");
+      // "manual", not "error": Cloudflare Workers throw on redirect "error".
+      expect(calls[0]?.redirect).toBe("manual");
+    } finally {
+      await t.close();
+    }
+  });
+});
+
+describe("publish service redirects", () => {
+  it("does not follow a redirect from the frontend and reports it as a failure", async () => {
+    const t = await createTestApp();
+    try {
+      await seedTestData(t.prisma);
+      const fetchImpl = vi.fn(
+        async () =>
+          new Response(null, { status: 302, headers: { location: "https://evil.example/" } }),
+      ) as unknown as typeof fetch;
+      const service = createPublishService({
+        prisma: t.prisma,
+        env: t.env,
+        clock: t.clock,
+        audit: { record: async () => undefined, list: vi.fn() },
+        invalidate: () => undefined,
+        log: { warn: vi.fn() },
+        fetchImpl,
+      });
+      const res = await service.publish({ id: "u", email: "u@example.com" });
+      expect(res).toMatchObject({ revalidated: false, error: "Frontend responded with HTTP 302" });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
     } finally {
       await t.close();
     }

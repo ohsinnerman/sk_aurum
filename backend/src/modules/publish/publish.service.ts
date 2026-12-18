@@ -41,7 +41,9 @@ export function createPublishService(deps: {
           },
           body: JSON.stringify({ tags: REVALIDATE_TAGS }),
           signal: AbortSignal.timeout(REVALIDATE_TIMEOUT_MS),
-          redirect: "error",
+          // Never follow a redirect (it could carry the secret elsewhere): a 3xx simply counts as a failure below.
+          // Not "error": Cloudflare Workers reject that value outright, which made every Publish fail there.
+          redirect: "manual",
         });
         if (res.ok) revalidated = true;
         else error = `Frontend responded with HTTP ${res.status}`;
