@@ -35,8 +35,12 @@ bad() {
 }
 
 # status_of <method> <url>  -> prints the final HTTP status, or 000 when the request failed.
+# The body is captured and dropped instead of written to /dev/null, which some Windows curl builds cannot open.
 status_of() {
-  curl "${CURL_OPTS[@]}" --output /dev/null --write-out '%{http_code}' --request "$1" "$2" 2>/dev/null || printf '000'
+  local out
+  out="$(curl "${CURL_OPTS[@]}" --write-out '\n%{http_code}' --request "$1" "$2" 2>/dev/null)" || true
+  out="${out##*$'\n'}"
+  printf '%s' "${out:-000}"
 }
 
 # expect_status <label> <expected> <method> <url>
