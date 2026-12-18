@@ -3,6 +3,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sk-aurum-web",
+  // The client's Cloudflare account (pinned so wrangler never uses another login's account).
+  "account_id": "dc365322a1990bc95507afcb9168800c",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

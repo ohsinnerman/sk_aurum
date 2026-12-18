@@ -4,6 +4,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sk-aurum-api",
+  // The client's Cloudflare account (pinned so wrangler never uses another login's account).
+  "account_id": "dc365322a1990bc95507afcb9168800c",
   "main": "cloudflare/api-worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
