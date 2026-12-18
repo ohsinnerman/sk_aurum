@@ -11,7 +11,7 @@ process.env.ADMIN_E2E = "1";
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: ["admin.spec.ts", "integration.spec.ts"],
+  testMatch: ["admin.spec.ts", "admin-pages.spec.ts", "integration.spec.ts"],
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -32,6 +32,8 @@ export default defineConfig({
         FRONTEND_REVALIDATE_URL: "http://localhost:3000/api/revalidate",
         MAIL_PROVIDER: "console",
         STORAGE_PROVIDER: "local",
+        // The admin walkthrough opens every page several times in a row: more than a person would in a minute.
+        RATE_LIMIT_GLOBAL_MAX: "1000",
       },
     },
     {

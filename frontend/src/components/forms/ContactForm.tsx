@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/hooks/useHydrated";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -57,6 +58,7 @@ interface ContactFormProps {
  * anti-spam, and calm success and error states. The category can be preselected with `?category=slug`.
  */
 export function ContactForm({ categories, className }: ContactFormProps) {
+  const hydrated = useHydrated();
   const params = useSearchParams();
   const requested = params?.get("category") ?? "";
   const preselect = categories.some((c) => c.slug === requested) ? requested : "";
@@ -158,6 +160,7 @@ export function ContactForm({ categories, className }: ContactFormProps) {
 
   return (
     <form
+      method="post"
       onSubmit={onSubmit}
       noValidate
       aria-label="Enquiry form"
@@ -219,7 +222,12 @@ export function ContactForm({ categories, className }: ContactFormProps) {
       <div className="flex flex-col gap-4 md:col-span-2">
         <FormStatus id="enquiry-status" message={statusMessage} />
         <div>
-          <GoldButton type="submit" arrow disabled={submitting} aria-describedby="enquiry-status">
+          <GoldButton
+            type="submit"
+            arrow
+            disabled={submitting || !hydrated}
+            aria-describedby="enquiry-status"
+          >
             {submitting ? "Sending" : "Send enquiry"}
           </GoldButton>
         </div>

@@ -73,7 +73,7 @@ function DeleteByEmailDialog({ open, onClose }: { open: boolean; onClose: () => 
       title="Delete data by email"
       description="Privacy request: permanently deletes every enquiry and careers interest from this email address."
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
         {error ? <Notice tone="error">{error}</Notice> : null}
         <TextField
           label="Email address to erase"
@@ -266,7 +266,7 @@ export function EnquiriesView() {
             </option>
           ))}
         </SelectField>
-        <form onSubmit={onSearch} role="search" className="flex items-end gap-2">
+        <form method="post" onSubmit={onSearch} role="search" className="flex items-end gap-2">
           <TextField
             label="Search name or email"
             type="search"

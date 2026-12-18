@@ -23,6 +23,7 @@ import { runRetention } from "../src/jobs/retention.js";
 import { systemClock } from "../src/lib/clock.js";
 import { processImageOnWorkers } from "../src/modules/media/media.image.workers.js";
 import type { LiteLogger } from "./lite/fastify.js";
+import { httpsRedirect } from "./https-redirect.js";
 
 export interface Env {
   /** The D1 database (wrangler.jsonc, d1_databases). */
@@ -101,6 +102,8 @@ function configError(err: unknown): Response {
 
 export default {
   async fetch(request, env): Promise<Response> {
+    const redirect = httpsRedirect(request);
+    if (redirect) return redirect;
     let a: Api;
     try {
       a = await getApi(env);

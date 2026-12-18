@@ -132,6 +132,8 @@ const schema = z.object({
   REVALIDATE_SECRET: z.string().min(1, "REVALIDATE_SECRET is required"),
 
   ENQUIRY_RETENTION_MONTHS: z.coerce.number().int().min(1).max(120).default(24),
+  /** Requests per minute per IP across the whole API. Raise only for local end-to-end runs. */
+  RATE_LIMIT_GLOBAL_MAX: z.coerce.number().int().min(10).max(100_000).default(100),
 
   CAPTCHA_PROVIDER: z.enum(["off", "turnstile", "hcaptcha"]).default("off"),
   CAPTCHA_SECRET: optionalString,

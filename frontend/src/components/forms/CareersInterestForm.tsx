@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/hooks/useHydrated";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { GoldButton } from "@/components/ui/GoldButton";
@@ -59,6 +60,7 @@ export function CareersInterestForm({
   opening?: InterestOpening | null;
   className?: string;
 }) {
+  const hydrated = useHydrated();
   const { toast } = useToast();
   // Stamped once when the form is created (the API rejects submissions that arrive implausibly fast).
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -153,6 +155,7 @@ export function CareersInterestForm({
 
   return (
     <form
+      method="post"
       onSubmit={onSubmit}
       noValidate
       aria-label="Careers interest form"
@@ -204,7 +207,12 @@ export function CareersInterestForm({
       <div className="flex flex-col gap-4 md:col-span-2">
         <FormStatus id="interest-status" message={statusMessage} />
         <div>
-          <GoldButton type="submit" arrow disabled={submitting} aria-describedby="interest-status">
+          <GoldButton
+            type="submit"
+            arrow
+            disabled={submitting || !hydrated}
+            aria-describedby="interest-status"
+          >
             {submitting ? "Sending" : "Send my interest"}
           </GoldButton>
         </div>

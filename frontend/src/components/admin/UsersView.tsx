@@ -56,7 +56,7 @@ function NewUserForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-4">
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <TextField
         label="Email address"

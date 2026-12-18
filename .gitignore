@@ -21,6 +21,7 @@ coverage/
 /backend/src/generated/
 /frontend/test-results/
 /frontend/playwright-report/
+/frontend/uat-report/
 /frontend/blob-report/
 /frontend/storybook-static/
 .lighthouseci/

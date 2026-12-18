@@ -3,7 +3,14 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "coverage/**", "src/generated/**", "uploads*/**", "prisma/migrations/**"],
+    ignores: [
+      "dist/**",
+      ".wrangler/**",
+      "coverage/**",
+      "src/generated/**",
+      "uploads*/**",
+      "prisma/migrations/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

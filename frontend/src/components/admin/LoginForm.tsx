@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { AdminApiError, adminRequest, errorMessage } from "@/lib/admin/api";
 import { Button, Card, TextField } from "./ui";
 
 /** Email + password. Lockout and rate-limit messages come from the API and are shown plainly. No "remember me". */
 export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +55,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
         Use the account created for you by the site owner.
       </p>
       <form
+        method="post"
         onSubmit={onSubmit}
         noValidate
         className="mt-6 space-y-5"
@@ -90,7 +93,13 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
           error={fieldErrors.password}
           required
         />
-        <Button type="submit" variant="primary" loading={busy} className="w-full">
+        <Button
+          type="submit"
+          variant="primary"
+          loading={busy}
+          disabled={!hydrated}
+          className="w-full"
+        >
           Sign in
         </Button>
       </form>

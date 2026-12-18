@@ -148,6 +148,9 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // HTTPS only for 180 days (same as the API). Browsers ignore it on plain-HTTP responses, so local
+          // development over http://localhost is unaffected.
+          { key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" },
         ],
       },
       // Strict policy for the admin panel (own entry so the public one below does not also apply there).

@@ -78,7 +78,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     corsOrigins: env.CORS_ORIGINS,
     production: env.NODE_ENV === "production",
   });
-  await app.register(rateLimitPlugin, { global: deps.globalRateLimit });
+  await app.register(rateLimitPlugin, {
+    global: deps.globalRateLimit ?? { max: env.RATE_LIMIT_GLOBAL_MAX, timeWindow: "1 minute" },
+  });
   await app.register(cookie);
   if (deps.apiDocs !== false) await app.register(swaggerPlugin);
   if (env.STORAGE_PROVIDER === "local") await app.register(uploadsPlugin, { dir: env.UPLOAD_DIR });

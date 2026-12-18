@@ -15,7 +15,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "security:check": "node scripts/security-check.mjs"
   },
   "devDependencies": {
     "husky": "^9.1.7",

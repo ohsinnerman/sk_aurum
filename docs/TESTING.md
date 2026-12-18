@@ -106,6 +106,8 @@ pnpm --filter frontend test:e2e:admin
 
 `frontend/playwright.admin.config.ts` starts the backend (`tsx src/server.ts`, port 4000) and the production frontend (port 3000) with `API_URL` pointing at it and a fixed throwaway `REVALIDATE_SECRET`, runs a single worker on chromium, and sets `ADMIN_E2E=1` (without it `admin.spec.ts` skips itself). The flow tested: **log in, edit the tagline, upload an image with alt text, publish, log out**, which exercises cookies, CSRF, the rewrite proxy, the media pipeline and the revalidation webhook together. Because it starts servers on 3000 and 4000, stop anything already using those ports first, or the config will reuse it.
 
+`tests/e2e/admin-pages.spec.ts` walks every admin page as the Owner (desktop and phone) and as an Editor the Owner creates in the Users page: every page must open without browser errors, and Settings, Users and Audit must refuse the Editor in the UI and in the API (403). The config raises `RATE_LIMIT_GLOBAL_MAX` for its backend because the walk makes more requests per minute than a person would.
+
 `tests/e2e/integration.spec.ts` also runs under this config: it submits the public contact and careers forms against the real API and checks the rows in the database (mail provider `console`, so no real mail is sent). It waits 3.3 seconds before each submit because the API silently discards submissions made less than 3 seconds after the form rendered (anti-spam), so a faster test would pass the browser step and then find no row.
 
 ## Accessibility and keyboard checks
@@ -142,6 +144,25 @@ A Husky pre-commit hook runs Prettier on staged files.
 ## Post-deploy smoke test
 
 `scripts/smoke.sh` is not part of CI; it checks a **deployed** site and API (health, content, the six categories, sitemap, robots, the revalidate endpoint rejecting unauthenticated calls). Usage is in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Acceptance (UAT) and security checks against a deployment
+
+Both are read-only and safe against production; neither is part of CI. Results of the first run are in
+[UAT_SECURITY_REPORT.md](UAT_SECURITY_REPORT.md).
+
+```bash
+# Browser acceptance run, desktop and phone: the public e2e suites plus tests/uat/live.uat.ts
+# (every page, every link, browser errors, broken images, live API data, the admin gate).
+UAT_BASE_URL=https://<site> UAT_API_URL=https://<api> pnpm --filter frontend test:uat
+
+# Basic attacks from outside: headers, HTTPS, CORS, admin routes without a session, forged JWTs and CSRF,
+# login injection and brute force (made-up accounts only), injection and oversized bodies, exposed files,
+# the revalidate endpoint, and (with --media) the public photo bucket.
+pnpm security:check https://<site> https://<api> --media https://<public media origin>
+```
+
+The brute-force check needs a machine whose public IP stays the same between requests; on a network that rotates
+addresses it reports "skip" instead of a false failure.
 
 ## CI mapping
 

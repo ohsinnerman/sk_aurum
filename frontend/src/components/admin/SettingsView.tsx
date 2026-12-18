@@ -81,7 +81,7 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-8">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-8">
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <Card aria-labelledby="set-contact" className="space-y-4">
         <h2 id="set-contact" className="font-display text-2xl text-ink-900">

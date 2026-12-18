@@ -5,6 +5,12 @@ import { PrismaClient } from "../generated/prisma/client.js";
 
 /** Local file path from a `file:` URL (relative paths resolve from the backend folder, like Prisma does). */
 export function sqlitePath(url: string): string {
+  if (!url.startsWith("file:")) {
+    // An old PostgreSQL DATABASE_URL in backend/.env would otherwise become a folder named "postgresql:".
+    throw new Error(
+      `DATABASE_URL must be a SQLite file URL such as file:./data/dev.db (got "${url.split(":")[0]}:..."). Update backend/.env.`,
+    );
+  }
   const p = url.replace(/^file:/, "");
   return p === ":memory:" ? p : path.resolve(p);
 }
