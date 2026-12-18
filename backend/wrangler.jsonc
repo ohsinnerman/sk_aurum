@@ -28,7 +28,7 @@
     {
       "binding": "DB",
       "database_name": "sk-aurum-db",
-      "database_id": "3d6d75cc-2d5b-4639-bb78-ee5114b48479",
+      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations",
     },
   ],
@@ -43,8 +43,8 @@
     "STORAGE_PROVIDER": "r2",
     "R2_BUCKET": "sk-aurum-media",
     // Fill these in before deploying:
-    "CORS_ORIGINS": "https://sk-aurum-web.example.workers.dev",
-    "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.example.workers.dev/api/revalidate",
+    "CORS_ORIGINS": "https://sk-aurum-web.skaurum1.workers.dev",
+    "FRONTEND_REVALIDATE_URL": "https://sk-aurum-web.skaurum1.workers.dev/api/revalidate",
     "R2_PUBLIC_BASE_URL": "https://media.example.com",
     "MAIL_FROM": "SK AURUM <noreply@example.com>",
   },
