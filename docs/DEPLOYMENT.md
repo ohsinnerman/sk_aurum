@@ -248,7 +248,8 @@ The live site uses `skaurum.com` (registered at GoDaddy, DNS on Cloudflare). To 
 7. **www:** Rules → Redirect Rules → template **"Redirect from WWW to root"**.
 8. Run `scripts/smoke.sh` and `pnpm security:check` against the new addresses.
 
-The workers.dev addresses keep working; `CORS_ORIGINS` still lists the old website address for that reason.
+Once a Worker has a custom domain, wrangler switches its workers.dev address off; both configs say so explicitly
+(`workers_dev: false`). Deploy the API and the website back to back: the old website build calls the old API address.
 
 ## Manual steps
 
