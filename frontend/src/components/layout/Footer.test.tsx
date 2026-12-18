@@ -51,6 +51,13 @@ describe("Footer", () => {
     );
   });
 
+  it("links to the admin sign-in page without asking search engines to follow it", () => {
+    render(<Footer />);
+    const link = screen.getByRole("link", { name: "Admin sign-in" });
+    expect(link).toHaveAttribute("href", "/admin/login");
+    expect(link).toHaveAttribute("rel", "nofollow");
+  });
+
   it("has a back-to-top button and an id for the floating button to clear", () => {
     const { container } = render(<Footer />);
     expect(screen.getByRole("button", { name: /back to top/i })).toBeInTheDocument();

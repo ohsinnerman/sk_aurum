@@ -113,9 +113,20 @@ export function Footer({
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-ink-500">
-            &copy; {year} {name}. All rights reserved.
-          </p>
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
+            <p className="text-sm text-ink-500">
+              &copy; {year} {name}. All rights reserved.
+            </p>
+            {/* Discreet entry to the owner-only admin panel. /admin is already disallowed in robots.txt. */}
+            <Link
+              href="/admin/login"
+              rel="nofollow"
+              prefetch={false}
+              className="link-underline inline-flex min-h-11 items-center self-start font-sans text-sm text-ink-500 hover:text-gold-700 sm:self-auto"
+            >
+              Admin sign-in
+            </Link>
+          </div>
           <BackToTop />
         </div>
       </div>
