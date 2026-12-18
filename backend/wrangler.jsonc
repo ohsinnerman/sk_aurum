@@ -8,7 +8,9 @@
   "account_id": "dc365322a1990bc95507afcb9168800c",
   "main": "cloudflare/api-worker.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: send fetch() to the public internet even for hosts on this account (the website's
+  // workers.dev address). Without it Publish's refresh call to the website is routed internally and answers 404.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
   // Fastify and its plugins compile code at runtime, which Workers forbid: bundle the eval-free
   // stand-ins instead (cloudflare/lite, tested against the whole suite by `pnpm test:lite`).
