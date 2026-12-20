@@ -34,3 +34,7 @@ coverage/
 .open-next/
 .wrangler/
 .dev.vars
+
+# Understand-Anything knowledge graph: keep the graph, skip caches and trash
+.ua/cache/
+.ua/.trash-*/

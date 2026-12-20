@@ -1,0 +1,3559 @@
+{
+  "name": "sk-aurum",
+  "description": "Monorepo for the SK AURUM brand website (Next.js) and its API (Fastify), an editorial showcase for an Indian consumer products brand with product categories, enquiry channels and a small admin panel for editing content. Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
+  "languages": [
+    "css",
+    "javascript",
+    "json",
+    "markdown",
+    "prisma",
+    "shell",
+    "sql",
+    "typescript",
+    "yaml"
+  ],
+  "frameworks": [
+    "Next.js",
+    "React",
+    "Tailwind CSS",
+    "Zustand",
+    "TanStack Query",
+    "React Hook Form",
+    "Zod",
+    "OpenNext Cloudflare",
+    "Fastify",
+    "Prisma",
+    "Cloudflare D1",
+    "Cloudflare Workers (Wrangler)",
+    "Vitest",
+    "Playwright",
+    "GitHub Actions"
+  ],
+  "files": [
+    {
+      "path": ".claude/agents/advisor.md",
+      "language": "markdown",
+      "sizeLines": 16,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/agents/bug-fixer.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/agents/code-writer.md",
+      "language": "markdown",
+      "sizeLines": 20,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "language": "markdown",
+      "sizeLines": 23,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "language": "yaml",
+      "sizeLines": 1,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "language": "markdown",
+      "sizeLines": 20,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "language": "yaml",
+      "sizeLines": 13,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "yaml",
+      "sizeLines": 189,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".husky/pre-commit",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".nvmrc",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".prettierignore",
+      "language": "unknown",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".prettierrc.json",
+      "language": "json",
+      "sizeLines": 1,
+      "fileCategory": "config"
+    },
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 43,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "language": "markdown",
+      "sizeLines": 86,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "DESIGN.md",
+      "language": "markdown",
+      "sizeLines": 410,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 178,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "SK_AURUM_CLAUDE_CODE_PROMPT.md",
+      "language": "markdown",
+      "sizeLines": 598,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/.env.example",
+      "language": "config",
+      "sizeLines": 109,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/README.md",
+      "language": "markdown",
+      "sizeLines": 65,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/cloudflare/api-worker.ts",
+      "language": "typescript",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/https-redirect.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/cookie.ts",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/cors.ts",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/fastify.ts",
+      "language": "typescript",
+      "sizeLines": 1204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/helmet.ts",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/multipart.ts",
+      "language": "typescript",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/noop.ts",
+      "language": "typescript",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/rate-limit.ts",
+      "language": "typescript",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/sharp-stub.ts",
+      "language": "typescript",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/lite/swagger.ts",
+      "language": "typescript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/cloudflare/tsconfig.json",
+      "language": "json",
+      "sizeLines": 13,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/cloudflare/zod-jitless.ts",
+      "language": "typescript",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/eslint.config.js",
+      "language": "javascript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/migrations/0001_init.sql",
+      "language": "sql",
+      "sizeLines": 230,
+      "fileCategory": "data"
+    },
+    {
+      "path": "backend/openapi.json",
+      "language": "json",
+      "sizeLines": 11442,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/package.json",
+      "language": "json",
+      "sizeLines": 87,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/prisma.config.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/prisma/schema.prisma",
+      "language": "prisma",
+      "sizeLines": 245,
+      "fileCategory": "data"
+    },
+    {
+      "path": "backend/prisma/seed-data.ts",
+      "language": "typescript",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/prisma/seed.ts",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/scripts/fallback-export.ts",
+      "language": "typescript",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/admin-scope.ts",
+      "language": "typescript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/api-prefix.ts",
+      "language": "typescript",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/app.ts",
+      "language": "typescript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/admin-create.ts",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/d1.ts",
+      "language": "typescript",
+      "sizeLines": 129,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/db-diff.ts",
+      "language": "typescript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/migrate.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/openapi-export.ts",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/prompt.ts",
+      "language": "typescript",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/cli/retention.ts",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/config/env.ts",
+      "language": "typescript",
+      "sizeLines": 242,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/db/migrate.ts",
+      "language": "typescript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/db/node.ts",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/db/sql-dump.ts",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/jobs/retention.ts",
+      "language": "typescript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/admin-account.ts",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/antispam.ts",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/cache.ts",
+      "language": "typescript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/clock.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/csv.ts",
+      "language": "typescript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/diff.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/envelope.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/errors.ts",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/hash.ts",
+      "language": "typescript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/ids.ts",
+      "language": "typescript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/logger.ts",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/console.ts",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/index.ts",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/memory.ts",
+      "language": "typescript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/resend.ts",
+      "language": "typescript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/smtp.ts",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/mailer/types.ts",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/pagination.ts",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/password.ts",
+      "language": "typescript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/prisma-errors.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/reorder.ts",
+      "language": "typescript",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/sanitize.ts",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/cloudinary.ts",
+      "language": "typescript",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/index.ts",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/local.ts",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/memory.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/r2.ts",
+      "language": "typescript",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/lib/storage/types.ts",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/README.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/src/modules/audit/audit.repository.ts",
+      "language": "typescript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/audit/audit.routes.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/audit/audit.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/audit/audit.service.ts",
+      "language": "typescript",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.guards.ts",
+      "language": "typescript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.repository.ts",
+      "language": "typescript",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.routes.ts",
+      "language": "typescript",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.service.ts",
+      "language": "typescript",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/auth/auth.tokens.ts",
+      "language": "typescript",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/careers/careers.repository.ts",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/careers/careers.routes.ts",
+      "language": "typescript",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/careers/careers.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/careers/careers.service.ts",
+      "language": "typescript",
+      "sizeLines": 276,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/categories/categories.repository.ts",
+      "language": "typescript",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/categories/categories.routes.ts",
+      "language": "typescript",
+      "sizeLines": 200,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/categories/categories.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/categories/categories.service.ts",
+      "language": "typescript",
+      "sizeLines": 246,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.keys.ts",
+      "language": "typescript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.mapper.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.repository.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.routes.ts",
+      "language": "typescript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/content/content.service.ts",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/enquiries/enquiries.email.ts",
+      "language": "typescript",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/enquiries/enquiries.repository.ts",
+      "language": "typescript",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/enquiries/enquiries.routes.ts",
+      "language": "typescript",
+      "sizeLines": 163,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/enquiries/enquiries.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/enquiries/enquiries.service.ts",
+      "language": "typescript",
+      "sizeLines": 345,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/health/health.repository.ts",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/health/health.routes.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/health/health.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/health/health.service.ts",
+      "language": "typescript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/items/items.repository.ts",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/items/items.routes.ts",
+      "language": "typescript",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/items/items.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/items/items.service.ts",
+      "language": "typescript",
+      "sizeLines": 209,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.image.ts",
+      "language": "typescript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.image.workers.ts",
+      "language": "typescript",
+      "sizeLines": 180,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.mapper.ts",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.purge.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.repository.ts",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.routes.ts",
+      "language": "typescript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.service.ts",
+      "language": "typescript",
+      "sizeLines": 181,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/media/media.sniff.ts",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/publish/publish.routes.ts",
+      "language": "typescript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/publish/publish.service.ts",
+      "language": "typescript",
+      "sizeLines": 70,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/settings/settings.repository.ts",
+      "language": "typescript",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/settings/settings.routes.ts",
+      "language": "typescript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/settings/settings.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/settings/settings.service.ts",
+      "language": "typescript",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/users/users.repository.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/users/users.routes.ts",
+      "language": "typescript",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/users/users.schemas.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/modules/users/users.service.ts",
+      "language": "typescript",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/db.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/error-handler.ts",
+      "language": "typescript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/rate-limit.ts",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/request-id.ts",
+      "language": "typescript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/security.ts",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/swagger.ts",
+      "language": "typescript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/plugins/uploads.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/routes.ts",
+      "language": "typescript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/test-utils/app.ts",
+      "language": "typescript",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/test-utils/auth.ts",
+      "language": "typescript",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/test-utils/images.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/test-utils/multipart.ts",
+      "language": "typescript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/src/types/fastify.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/tsconfig.build.json",
+      "language": "json",
+      "sizeLines": 7,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/tsconfig.json",
+      "language": "json",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/vitest.config.ts",
+      "language": "typescript",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/vitest.lite.config.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/wrangler.jsonc",
+      "language": "jsonc",
+      "sizeLines": 60,
+      "fileCategory": "config"
+    },
+    {
+      "path": "docs/ADMIN_GUIDE.md",
+      "language": "markdown",
+      "sizeLines": 141,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/AGENT_HANDOFF.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/API.md",
+      "language": "markdown",
+      "sizeLines": 1485,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/API_CONTRACT.md",
+      "language": "markdown",
+      "sizeLines": 147,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "language": "markdown",
+      "sizeLines": 293,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/CLIENT_ASSETS_NEEDED.md",
+      "language": "markdown",
+      "sizeLines": 42,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "language": "markdown",
+      "sizeLines": 264,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/DESIGN_PRINCIPLES.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "language": "markdown",
+      "sizeLines": 57,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "language": "markdown",
+      "sizeLines": 161,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "language": "markdown",
+      "sizeLines": 181,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/UAT_SECURITY_REPORT.md",
+      "language": "markdown",
+      "sizeLines": 108,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/B2-backend-features.md",
+      "language": "markdown",
+      "sizeLines": 60,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/B3-vercel-backend.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/D1-docs.md",
+      "language": "markdown",
+      "sizeLines": 36,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/F2-public-pages.md",
+      "language": "markdown",
+      "sizeLines": 63,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/F3-admin-ui.md",
+      "language": "markdown",
+      "sizeLines": 49,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/F4-integration-hardening.md",
+      "language": "markdown",
+      "sizeLines": 27,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/F5-hydration-and-docs.md",
+      "language": "markdown",
+      "sizeLines": 19,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/agent-specs/README.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "frontend/.env.example",
+      "language": "config",
+      "sizeLines": 36,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 17,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "frontend/eslint.config.mjs",
+      "language": "javascript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/lighthouserc.js",
+      "language": "javascript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/next.config.ts",
+      "language": "typescript",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/open-next.config.ts",
+      "language": "typescript",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/package.json",
+      "language": "json",
+      "sizeLines": 62,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/playwright.admin.config.ts",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/playwright.uat.config.ts",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/postcss.config.mjs",
+      "language": "javascript",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/public/brand/README.md",
+      "language": "markdown",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "frontend/src/app/(dev)/components/ComponentsDemo.tsx",
+      "language": "typescript",
+      "sizeLines": 300,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(dev)/components/page.tsx",
+      "language": "typescript",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(dev)/layout.tsx",
+      "language": "typescript",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/about/page.tsx",
+      "language": "typescript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/careers/page.tsx",
+      "language": "typescript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/contact/page.tsx",
+      "language": "typescript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/founder/page.tsx",
+      "language": "typescript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/layout.tsx",
+      "language": "typescript",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/page.tsx",
+      "language": "typescript",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/privacy-policy/page.tsx",
+      "language": "typescript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/products/[slug]/page.tsx",
+      "language": "typescript",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/products/page.tsx",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/(site)/vision-mission/page.tsx",
+      "language": "typescript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/audit/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/careers/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/categories/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/content/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/enquiries/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/items/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/layout.tsx",
+      "language": "typescript",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/media/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/settings/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/(panel)/users/page.tsx",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/layout.tsx",
+      "language": "typescript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/admin/login/page.tsx",
+      "language": "typescript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/api/revalidate/route.ts",
+      "language": "typescript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/error.tsx",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/layout.tsx",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/manifest.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/not-found.tsx",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/opengraph-image.tsx",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/robots.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/app/sitemap.ts",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/AdminProviders.tsx",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/AdminShell.tsx",
+      "language": "typescript",
+      "sizeLines": 249,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/AuditView.tsx",
+      "language": "typescript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/CareersView.tsx",
+      "language": "typescript",
+      "sizeLines": 357,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/CategoriesView.tsx",
+      "language": "typescript",
+      "sizeLines": 332,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/ContentEditor.tsx",
+      "language": "typescript",
+      "sizeLines": 312,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/ContentView.tsx",
+      "language": "typescript",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/DashboardView.tsx",
+      "language": "typescript",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/EnquiriesView.tsx",
+      "language": "typescript",
+      "sizeLines": 368,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/EnquiryParts.tsx",
+      "language": "typescript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/GalleryManager.tsx",
+      "language": "typescript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/ItemsView.tsx",
+      "language": "typescript",
+      "sizeLines": 289,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/LoginForm.tsx",
+      "language": "typescript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/MediaParts.tsx",
+      "language": "typescript",
+      "sizeLines": 227,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/MediaView.tsx",
+      "language": "typescript",
+      "sizeLines": 151,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/OwnerOnly.tsx",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/SettingsView.tsx",
+      "language": "typescript",
+      "sizeLines": 180,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/SortableList.tsx",
+      "language": "typescript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/UsersView.tsx",
+      "language": "typescript",
+      "sizeLines": 191,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/ui.tsx",
+      "language": "typescript",
+      "sizeLines": 643,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/admin/user-context.ts",
+      "language": "typescript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/forms/CareersInterestForm.tsx",
+      "language": "typescript",
+      "sizeLines": 222,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/forms/ContactForm.tsx",
+      "language": "typescript",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/forms/FormParts.tsx",
+      "language": "typescript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/forms/fields.tsx",
+      "language": "typescript",
+      "sizeLines": 213,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/forms/resolver.ts",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/BackToTop.tsx",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/CustomCursor.tsx",
+      "language": "typescript",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/FloatingWhatsApp.tsx",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/Footer.tsx",
+      "language": "typescript",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/FooterWordmark.tsx",
+      "language": "typescript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/Header.tsx",
+      "language": "typescript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/Logo.tsx",
+      "language": "typescript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/MenuOverlay.tsx",
+      "language": "typescript",
+      "sizeLines": 199,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/PageTransition.tsx",
+      "language": "typescript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/Preloader.tsx",
+      "language": "typescript",
+      "sizeLines": 191,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/ScrollProgress.tsx",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/SiteShell.tsx",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/layout/SkipLink.tsx",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/FadeIn.tsx",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/HeroBackdrop.tsx",
+      "language": "typescript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/HeroBackdropCanvas.tsx",
+      "language": "typescript",
+      "sizeLines": 142,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/HorizontalScrollGallery.tsx",
+      "language": "typescript",
+      "sizeLines": 146,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/ImageReveal.tsx",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/MagneticButton.tsx",
+      "language": "typescript",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/Marquee.tsx",
+      "language": "typescript",
+      "sizeLines": 121,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/ParallaxLayer.tsx",
+      "language": "typescript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/ScrubbedParagraph.tsx",
+      "language": "typescript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/SignatureSVG.tsx",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "language": "typescript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/SplitTextReveal.tsx",
+      "language": "typescript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/TiltCard.tsx",
+      "language": "typescript",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/Timeline.tsx",
+      "language": "typescript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/heroField.ts",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/motion/splitText.tsx",
+      "language": "typescript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/providers/Providers.tsx",
+      "language": "typescript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/CareersSection.tsx",
+      "language": "typescript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/CategoryBody.tsx",
+      "language": "typescript",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/ClosingCta.tsx",
+      "language": "typescript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/EnquiryPanel.tsx",
+      "language": "typescript",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/FounderFrame.tsx",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/HomeHero.tsx",
+      "language": "typescript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/PageHero.tsx",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/ProductGallery.tsx",
+      "language": "typescript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/ProductGrid.tsx",
+      "language": "typescript",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/PulsingWhatsApp.tsx",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/Section.tsx",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/ValueCardGrid.tsx",
+      "language": "typescript",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/sections/VisionMissionSplit.tsx",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/seo/JsonLd.tsx",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/CategoryCover.tsx",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/CategoryPanel.tsx",
+      "language": "typescript",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/CategoryPlate.tsx",
+      "language": "typescript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/ContactTiles.tsx",
+      "language": "typescript",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/GoldButton.tsx",
+      "language": "typescript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/GoldGradientText.tsx",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/Lightbox.tsx",
+      "language": "typescript",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/Markdown.tsx",
+      "language": "typescript",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/Skeleton.tsx",
+      "language": "typescript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/SpotlightCard.tsx",
+      "language": "typescript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/TableOfContents.tsx",
+      "language": "typescript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "language": "typescript",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ui/ValueCard.tsx",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/content/fallback.json",
+      "language": "json",
+      "sizeLines": 148,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/src/hooks/useFinePointer.ts",
+      "language": "typescript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useHydrated.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "language": "typescript",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useLowPower.ts",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useMediaQuery.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/usePreloaderGate.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useReducedMotion.ts",
+      "language": "typescript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/api.ts",
+      "language": "typescript",
+      "sizeLines": 287,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/content-meta.ts",
+      "language": "typescript",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/format.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/hooks.ts",
+      "language": "typescript",
+      "sizeLines": 427,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/image-prep.ts",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/media-validate.ts",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/reorder.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/types.ts",
+      "language": "typescript",
+      "sizeLines": 166,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/useOptimisticList.ts",
+      "language": "typescript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/admin/useUnsavedGuard.ts",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/api-client.ts",
+      "language": "typescript",
+      "sizeLines": 205,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/category-icons.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/config/site.config.ts",
+      "language": "typescript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/content.ts",
+      "language": "typescript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/lightbox.ts",
+      "language": "typescript",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/markdown.ts",
+      "language": "typescript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/motion/draw.ts",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/motion/gsap.ts",
+      "language": "typescript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/schemas.ts",
+      "language": "typescript",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/seo.ts",
+      "language": "typescript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/stale-deploy.ts",
+      "language": "typescript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/types.ts",
+      "language": "typescript",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/utils.ts",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/lib/value-icons.ts",
+      "language": "typescript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/stores/ui.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/styles/globals.css",
+      "language": "css",
+      "sizeLines": 350,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "frontend/src/test/match-media.ts",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "language": "json",
+      "sizeLines": 28,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/vitest.config.mts",
+      "language": "mts",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/vitest.setup.ts",
+      "language": "typescript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/wrangler.jsonc",
+      "language": "jsonc",
+      "sizeLines": 42,
+      "fileCategory": "config"
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "sizeLines": 30,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "language": "yaml",
+      "sizeLines": 12,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scripts/openapi-to-md.mjs",
+      "language": "javascript",
+      "sizeLines": 408,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/security-check.mjs",
+      "language": "javascript",
+      "sizeLines": 508,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/smoke.sh",
+      "language": "shell",
+      "sizeLines": 97,
+      "fileCategory": "script"
+    }
+  ],
+  "totalFiles": 355,
+  "filteredByIgnore": 80,
+  "estimatedComplexity": "large",
+  "contentDigest": "eff533bb83109084c5d32f74407081908066f77c5d49aae9f305b784cbcaca31",
+  "excludePatterns": [],
+  "excludeAnalysisData": true,
+  "failures": [],
+  "importMap": {
+    ".claude/agents/advisor.md": [],
+    ".claude/agents/bug-fixer.md": [],
+    ".claude/agents/code-writer.md": [],
+    ".github/ISSUE_TEMPLATE/bug_report.md": [],
+    ".github/ISSUE_TEMPLATE/config.yml": [],
+    ".github/ISSUE_TEMPLATE/feature_request.md": [],
+    ".github/PULL_REQUEST_TEMPLATE.md": [],
+    ".github/dependabot.yml": [],
+    ".github/workflows/ci.yml": [],
+    ".husky/pre-commit": [],
+    ".nvmrc": [],
+    ".prettierignore": [],
+    ".prettierrc.json": [],
+    "AGENTS.md": [],
+    "CONTRIBUTING.md": [],
+    "DESIGN.md": [],
+    "README.md": [],
+    "SK_AURUM_CLAUDE_CODE_PROMPT.md": [],
+    "backend/.env.example": [],
+    "backend/README.md": [],
+    "backend/cloudflare/api-worker.ts": [
+      "backend/cloudflare/https-redirect.ts",
+      "backend/cloudflare/lite/fastify.ts",
+      "backend/cloudflare/zod-jitless.ts",
+      "backend/src/app.ts",
+      "backend/src/config/env.ts",
+      "backend/src/jobs/retention.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/modules/media/media.image.workers.ts"
+    ],
+    "backend/cloudflare/https-redirect.ts": [],
+    "backend/cloudflare/lite/cookie.ts": [],
+    "backend/cloudflare/lite/cors.ts": [],
+    "backend/cloudflare/lite/fastify.ts": [],
+    "backend/cloudflare/lite/helmet.ts": [],
+    "backend/cloudflare/lite/multipart.ts": [],
+    "backend/cloudflare/lite/noop.ts": [],
+    "backend/cloudflare/lite/rate-limit.ts": [],
+    "backend/cloudflare/lite/sharp-stub.ts": [],
+    "backend/cloudflare/lite/swagger.ts": [],
+    "backend/cloudflare/tsconfig.json": [],
+    "backend/cloudflare/zod-jitless.ts": [],
+    "backend/eslint.config.js": [],
+    "backend/migrations/0001_init.sql": [],
+    "backend/openapi.json": [],
+    "backend/package.json": [],
+    "backend/prisma.config.ts": [],
+    "backend/prisma/schema.prisma": [],
+    "backend/prisma/seed-data.ts": [],
+    "backend/prisma/seed.ts": [
+      "backend/prisma/seed-data.ts",
+      "backend/src/db/node.ts"
+    ],
+    "backend/scripts/fallback-export.ts": [
+      "backend/prisma/seed-data.ts"
+    ],
+    "backend/src/admin-scope.ts": [
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/auth/auth.routes.ts",
+      "backend/src/modules/careers/careers.routes.ts",
+      "backend/src/modules/categories/categories.routes.ts",
+      "backend/src/modules/content/content.routes.ts",
+      "backend/src/modules/enquiries/enquiries.routes.ts",
+      "backend/src/modules/items/items.routes.ts",
+      "backend/src/modules/media/media.routes.ts",
+      "backend/src/modules/publish/publish.routes.ts",
+      "backend/src/modules/settings/settings.routes.ts",
+      "backend/src/modules/users/users.routes.ts"
+    ],
+    "backend/src/api-prefix.ts": [],
+    "backend/src/app.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/cache.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/logger.ts",
+      "backend/src/lib/mailer/index.ts",
+      "backend/src/lib/storage/index.ts",
+      "backend/src/modules/media/media.image.ts",
+      "backend/src/plugins/db.ts",
+      "backend/src/plugins/error-handler.ts",
+      "backend/src/plugins/rate-limit.ts",
+      "backend/src/plugins/request-id.ts",
+      "backend/src/plugins/security.ts",
+      "backend/src/plugins/swagger.ts",
+      "backend/src/plugins/uploads.ts",
+      "backend/src/routes.ts",
+      "backend/src/types/fastify.ts"
+    ],
+    "backend/src/cli/admin-create.ts": [
+      "backend/src/cli/prompt.ts",
+      "backend/src/db/node.ts",
+      "backend/src/lib/admin-account.ts"
+    ],
+    "backend/src/cli/d1.ts": [
+      "backend/prisma/seed.ts",
+      "backend/src/cli/prompt.ts",
+      "backend/src/db/migrate.ts",
+      "backend/src/db/node.ts",
+      "backend/src/db/sql-dump.ts",
+      "backend/src/lib/admin-account.ts"
+    ],
+    "backend/src/cli/db-diff.ts": [
+      "backend/src/db/migrate.ts"
+    ],
+    "backend/src/cli/migrate.ts": [
+      "backend/src/db/migrate.ts",
+      "backend/src/db/node.ts"
+    ],
+    "backend/src/cli/openapi-export.ts": [
+      "backend/src/app.ts",
+      "backend/src/config/env.ts",
+      "backend/src/db/node.ts"
+    ],
+    "backend/src/cli/prompt.ts": [
+      "backend/src/lib/admin-account.ts"
+    ],
+    "backend/src/cli/retention.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/db/node.ts",
+      "backend/src/jobs/retention.ts",
+      "backend/src/lib/clock.ts"
+    ],
+    "backend/src/config/env.ts": [],
+    "backend/src/db/migrate.ts": [],
+    "backend/src/db/node.ts": [],
+    "backend/src/db/sql-dump.ts": [],
+    "backend/src/jobs/retention.ts": [
+      "backend/src/lib/clock.ts",
+      "backend/src/modules/audit/audit.repository.ts",
+      "backend/src/modules/audit/audit.service.ts"
+    ],
+    "backend/src/lib/admin-account.ts": [
+      "backend/src/lib/password.ts"
+    ],
+    "backend/src/lib/antispam.ts": [],
+    "backend/src/lib/cache.ts": [],
+    "backend/src/lib/clock.ts": [],
+    "backend/src/lib/csv.ts": [],
+    "backend/src/lib/diff.ts": [],
+    "backend/src/lib/envelope.ts": [
+      "backend/src/lib/pagination.ts"
+    ],
+    "backend/src/lib/errors.ts": [],
+    "backend/src/lib/hash.ts": [],
+    "backend/src/lib/ids.ts": [],
+    "backend/src/lib/logger.ts": [
+      "backend/src/config/env.ts"
+    ],
+    "backend/src/lib/mailer/console.ts": [
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/lib/mailer/index.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/mailer/console.ts",
+      "backend/src/lib/mailer/memory.ts",
+      "backend/src/lib/mailer/resend.ts",
+      "backend/src/lib/mailer/smtp.ts",
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/lib/mailer/memory.ts": [
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/lib/mailer/resend.ts": [
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/lib/mailer/smtp.ts": [
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/lib/mailer/types.ts": [],
+    "backend/src/lib/pagination.ts": [],
+    "backend/src/lib/password.ts": [
+      "backend/src/lib/errors.ts"
+    ],
+    "backend/src/lib/prisma-errors.ts": [],
+    "backend/src/lib/reorder.ts": [
+      "backend/src/lib/errors.ts"
+    ],
+    "backend/src/lib/sanitize.ts": [],
+    "backend/src/lib/storage/cloudinary.ts": [
+      "backend/src/lib/storage/types.ts"
+    ],
+    "backend/src/lib/storage/index.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/storage/cloudinary.ts",
+      "backend/src/lib/storage/local.ts",
+      "backend/src/lib/storage/memory.ts",
+      "backend/src/lib/storage/r2.ts",
+      "backend/src/lib/storage/types.ts"
+    ],
+    "backend/src/lib/storage/local.ts": [
+      "backend/src/lib/storage/types.ts"
+    ],
+    "backend/src/lib/storage/memory.ts": [
+      "backend/src/lib/storage/types.ts"
+    ],
+    "backend/src/lib/storage/r2.ts": [
+      "backend/src/lib/storage/types.ts"
+    ],
+    "backend/src/lib/storage/types.ts": [],
+    "backend/src/modules/README.md": [],
+    "backend/src/modules/audit/audit.repository.ts": [],
+    "backend/src/modules/audit/audit.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.repository.ts",
+      "backend/src/modules/audit/audit.schemas.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/auth/auth.guards.ts"
+    ],
+    "backend/src/modules/audit/audit.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/pagination.ts"
+    ],
+    "backend/src/modules/audit/audit.service.ts": [
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/modules/audit/audit.repository.ts"
+    ],
+    "backend/src/modules/auth/auth.guards.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.repository.ts",
+      "backend/src/modules/auth/auth.service.ts",
+      "backend/src/modules/auth/auth.tokens.ts",
+      "backend/src/types/fastify.ts"
+    ],
+    "backend/src/modules/auth/auth.repository.ts": [],
+    "backend/src/modules/auth/auth.routes.ts": [
+      "backend/src/api-prefix.ts",
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/auth/auth.schemas.ts",
+      "backend/src/modules/auth/auth.service.ts",
+      "backend/src/modules/auth/auth.tokens.ts",
+      "backend/src/plugins/rate-limit.ts"
+    ],
+    "backend/src/modules/auth/auth.schemas.ts": [
+      "backend/src/lib/envelope.ts"
+    ],
+    "backend/src/modules/auth/auth.service.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/hash.ts",
+      "backend/src/lib/password.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/auth/auth.repository.ts",
+      "backend/src/modules/auth/auth.tokens.ts",
+      "backend/src/types/fastify.ts"
+    ],
+    "backend/src/modules/auth/auth.tokens.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/hash.ts"
+    ],
+    "backend/src/modules/careers/careers.repository.ts": [],
+    "backend/src/modules/careers/careers.routes.ts": [
+      "backend/src/lib/cache.ts",
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/careers/careers.repository.ts",
+      "backend/src/modules/careers/careers.schemas.ts",
+      "backend/src/modules/careers/careers.service.ts",
+      "backend/src/plugins/rate-limit.ts"
+    ],
+    "backend/src/modules/careers/careers.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/pagination.ts"
+    ],
+    "backend/src/modules/careers/careers.service.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/antispam.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/csv.ts",
+      "backend/src/lib/diff.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/hash.ts",
+      "backend/src/lib/ids.ts",
+      "backend/src/lib/mailer/types.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/careers/careers.repository.ts",
+      "backend/src/modules/careers/careers.schemas.ts"
+    ],
+    "backend/src/modules/categories/categories.repository.ts": [],
+    "backend/src/modules/categories/categories.routes.ts": [
+      "backend/src/lib/cache.ts",
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/categories/categories.repository.ts",
+      "backend/src/modules/categories/categories.schemas.ts",
+      "backend/src/modules/categories/categories.service.ts",
+      "backend/src/modules/media/media.purge.ts",
+      "backend/src/modules/media/media.schemas.ts"
+    ],
+    "backend/src/modules/categories/categories.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/media/media.schemas.ts"
+    ],
+    "backend/src/modules/categories/categories.service.ts": [
+      "backend/src/lib/diff.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/ids.ts",
+      "backend/src/lib/prisma-errors.ts",
+      "backend/src/lib/reorder.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/categories/categories.repository.ts",
+      "backend/src/modules/categories/categories.schemas.ts",
+      "backend/src/modules/media/media.mapper.ts",
+      "backend/src/modules/media/media.purge.ts"
+    ],
+    "backend/src/modules/content/content.keys.ts": [
+      "backend/src/lib/sanitize.ts"
+    ],
+    "backend/src/modules/content/content.mapper.ts": [],
+    "backend/src/modules/content/content.repository.ts": [],
+    "backend/src/modules/content/content.routes.ts": [
+      "backend/src/lib/cache.ts",
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/content/content.repository.ts",
+      "backend/src/modules/content/content.schemas.ts",
+      "backend/src/modules/content/content.service.ts"
+    ],
+    "backend/src/modules/content/content.schemas.ts": [
+      "backend/src/lib/envelope.ts"
+    ],
+    "backend/src/modules/content/content.service.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/content/content.keys.ts",
+      "backend/src/modules/content/content.mapper.ts",
+      "backend/src/modules/content/content.repository.ts"
+    ],
+    "backend/src/modules/enquiries/enquiries.email.ts": [
+      "backend/src/lib/antispam.ts",
+      "backend/src/lib/mailer/types.ts"
+    ],
+    "backend/src/modules/enquiries/enquiries.repository.ts": [],
+    "backend/src/modules/enquiries/enquiries.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/enquiries/enquiries.repository.ts",
+      "backend/src/modules/enquiries/enquiries.schemas.ts",
+      "backend/src/modules/enquiries/enquiries.service.ts",
+      "backend/src/plugins/rate-limit.ts"
+    ],
+    "backend/src/modules/enquiries/enquiries.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/pagination.ts"
+    ],
+    "backend/src/modules/enquiries/enquiries.service.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/antispam.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/csv.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/hash.ts",
+      "backend/src/lib/ids.ts",
+      "backend/src/lib/mailer/types.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/lib/prisma-errors.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/enquiries/enquiries.email.ts",
+      "backend/src/modules/enquiries/enquiries.repository.ts",
+      "backend/src/modules/enquiries/enquiries.schemas.ts"
+    ],
+    "backend/src/modules/health/health.repository.ts": [],
+    "backend/src/modules/health/health.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/health/health.repository.ts",
+      "backend/src/modules/health/health.schemas.ts",
+      "backend/src/modules/health/health.service.ts"
+    ],
+    "backend/src/modules/health/health.schemas.ts": [
+      "backend/src/lib/envelope.ts"
+    ],
+    "backend/src/modules/health/health.service.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/health/health.repository.ts"
+    ],
+    "backend/src/modules/items/items.repository.ts": [],
+    "backend/src/modules/items/items.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/categories/categories.schemas.ts",
+      "backend/src/modules/items/items.repository.ts",
+      "backend/src/modules/items/items.schemas.ts",
+      "backend/src/modules/items/items.service.ts",
+      "backend/src/modules/media/media.purge.ts",
+      "backend/src/modules/media/media.schemas.ts"
+    ],
+    "backend/src/modules/items/items.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/modules/media/media.schemas.ts"
+    ],
+    "backend/src/modules/items/items.service.ts": [
+      "backend/src/lib/diff.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/ids.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/lib/prisma-errors.ts",
+      "backend/src/lib/reorder.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/items/items.repository.ts",
+      "backend/src/modules/media/media.mapper.ts",
+      "backend/src/modules/media/media.purge.ts"
+    ],
+    "backend/src/modules/media/media.image.ts": [
+      "backend/src/modules/media/media.sniff.ts"
+    ],
+    "backend/src/modules/media/media.image.workers.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/media/media.sniff.ts"
+    ],
+    "backend/src/modules/media/media.mapper.ts": [],
+    "backend/src/modules/media/media.purge.ts": [
+      "backend/src/lib/storage/types.ts",
+      "backend/src/modules/media/media.mapper.ts"
+    ],
+    "backend/src/modules/media/media.repository.ts": [],
+    "backend/src/modules/media/media.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/categories/categories.schemas.ts",
+      "backend/src/modules/media/media.purge.ts",
+      "backend/src/modules/media/media.repository.ts",
+      "backend/src/modules/media/media.schemas.ts",
+      "backend/src/modules/media/media.service.ts"
+    ],
+    "backend/src/modules/media/media.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/lib/pagination.ts"
+    ],
+    "backend/src/modules/media/media.service.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/lib/storage/types.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/media/media.mapper.ts",
+      "backend/src/modules/media/media.purge.ts",
+      "backend/src/modules/media/media.repository.ts",
+      "backend/src/modules/media/media.schemas.ts",
+      "backend/src/modules/media/media.sniff.ts"
+    ],
+    "backend/src/modules/media/media.sniff.ts": [],
+    "backend/src/modules/publish/publish.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/publish/publish.service.ts"
+    ],
+    "backend/src/modules/publish/publish.service.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/modules/audit/audit.service.ts"
+    ],
+    "backend/src/modules/settings/settings.repository.ts": [],
+    "backend/src/modules/settings/settings.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/settings/settings.repository.ts",
+      "backend/src/modules/settings/settings.schemas.ts",
+      "backend/src/modules/settings/settings.service.ts"
+    ],
+    "backend/src/modules/settings/settings.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/content/content.schemas.ts"
+    ],
+    "backend/src/modules/settings/settings.service.ts": [
+      "backend/src/lib/diff.ts",
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/sanitize.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/content/content.mapper.ts",
+      "backend/src/modules/settings/settings.repository.ts",
+      "backend/src/modules/settings/settings.schemas.ts"
+    ],
+    "backend/src/modules/users/users.repository.ts": [],
+    "backend/src/modules/users/users.routes.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/audit/audit.routes.ts",
+      "backend/src/modules/auth/auth.guards.ts",
+      "backend/src/modules/users/users.repository.ts",
+      "backend/src/modules/users/users.schemas.ts",
+      "backend/src/modules/users/users.service.ts"
+    ],
+    "backend/src/modules/users/users.schemas.ts": [
+      "backend/src/lib/envelope.ts",
+      "backend/src/modules/auth/auth.schemas.ts"
+    ],
+    "backend/src/modules/users/users.service.ts": [
+      "backend/src/lib/errors.ts",
+      "backend/src/lib/pagination.ts",
+      "backend/src/lib/password.ts",
+      "backend/src/lib/prisma-errors.ts",
+      "backend/src/modules/audit/audit.service.ts",
+      "backend/src/modules/users/users.repository.ts"
+    ],
+    "backend/src/plugins/db.ts": [],
+    "backend/src/plugins/error-handler.ts": [
+      "backend/src/lib/errors.ts"
+    ],
+    "backend/src/plugins/rate-limit.ts": [
+      "backend/src/lib/errors.ts"
+    ],
+    "backend/src/plugins/request-id.ts": [],
+    "backend/src/plugins/security.ts": [],
+    "backend/src/plugins/swagger.ts": [],
+    "backend/src/plugins/uploads.ts": [],
+    "backend/src/routes.ts": [
+      "backend/src/admin-scope.ts",
+      "backend/src/api-prefix.ts",
+      "backend/src/modules/auth/auth.routes.ts",
+      "backend/src/modules/careers/careers.routes.ts",
+      "backend/src/modules/categories/categories.routes.ts",
+      "backend/src/modules/content/content.routes.ts",
+      "backend/src/modules/enquiries/enquiries.routes.ts",
+      "backend/src/modules/health/health.routes.ts"
+    ],
+    "backend/src/server.ts": [
+      "backend/src/app.ts",
+      "backend/src/config/env.ts",
+      "backend/src/db/node.ts",
+      "backend/src/jobs/retention.ts"
+    ],
+    "backend/src/test-utils/app.ts": [
+      "backend/prisma/seed.ts",
+      "backend/src/app.ts",
+      "backend/src/config/env.ts",
+      "backend/src/db/node.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/mailer/memory.ts",
+      "backend/src/lib/storage/memory.ts"
+    ],
+    "backend/src/test-utils/auth.ts": [
+      "backend/src/lib/password.ts",
+      "backend/src/test-utils/app.ts"
+    ],
+    "backend/src/test-utils/images.ts": [],
+    "backend/src/test-utils/multipart.ts": [],
+    "backend/src/types/fastify.ts": [
+      "backend/src/config/env.ts",
+      "backend/src/lib/cache.ts",
+      "backend/src/lib/clock.ts",
+      "backend/src/lib/mailer/types.ts",
+      "backend/src/lib/storage/types.ts",
+      "backend/src/modules/media/media.sniff.ts"
+    ],
+    "backend/tsconfig.build.json": [],
+    "backend/tsconfig.json": [],
+    "backend/vitest.config.ts": [],
+    "backend/vitest.lite.config.ts": [
+      "backend/vitest.config.ts"
+    ],
+    "backend/wrangler.jsonc": [],
+    "docs/ADMIN_GUIDE.md": [],
+    "docs/AGENT_HANDOFF.md": [],
+    "docs/API.md": [],
+    "docs/API_CONTRACT.md": [],
+    "docs/ARCHITECTURE.md": [],
+    "docs/CLIENT_ASSETS_NEEDED.md": [],
+    "docs/DEPLOYMENT.md": [],
+    "docs/DESIGN_PRINCIPLES.md": [],
+    "docs/PROJECT_STATUS.md": [],
+    "docs/ROADMAP.md": [],
+    "docs/SECURITY.md": [],
+    "docs/TESTING.md": [],
+    "docs/UAT_SECURITY_REPORT.md": [],
+    "docs/agent-specs/B2-backend-features.md": [],
+    "docs/agent-specs/B3-vercel-backend.md": [],
+    "docs/agent-specs/D1-docs.md": [],
+    "docs/agent-specs/F2-public-pages.md": [],
+    "docs/agent-specs/F3-admin-ui.md": [],
+    "docs/agent-specs/F4-integration-hardening.md": [],
+    "docs/agent-specs/F5-hydration-and-docs.md": [],
+    "docs/agent-specs/README.md": [],
+    "frontend/.env.example": [],
+    "frontend/AGENTS.md": [],
+    "frontend/eslint.config.mjs": [],
+    "frontend/lighthouserc.js": [],
+    "frontend/next.config.ts": [],
+    "frontend/open-next.config.ts": [],
+    "frontend/package.json": [],
+    "frontend/playwright.admin.config.ts": [],
+    "frontend/playwright.config.ts": [],
+    "frontend/playwright.uat.config.ts": [],
+    "frontend/postcss.config.mjs": [],
+    "frontend/public/brand/README.md": [],
+    "frontend/src/app/(dev)/components/ComponentsDemo.tsx": [
+      "frontend/src/components/forms/CareersInterestForm.tsx",
+      "frontend/src/components/forms/ContactForm.tsx",
+      "frontend/src/components/layout/Preloader.tsx",
+      "frontend/src/components/motion/HeroBackdrop.tsx",
+      "frontend/src/components/motion/ImageReveal.tsx",
+      "frontend/src/components/motion/MagneticButton.tsx",
+      "frontend/src/components/motion/Marquee.tsx",
+      "frontend/src/components/motion/ScrubbedParagraph.tsx",
+      "frontend/src/components/motion/SignatureSVG.tsx",
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/components/motion/TiltCard.tsx",
+      "frontend/src/components/motion/Timeline.tsx",
+      "frontend/src/components/sections/ValueCardGrid.tsx",
+      "frontend/src/components/ui/CategoryPanel.tsx",
+      "frontend/src/components/ui/CategoryPlate.tsx",
+      "frontend/src/components/ui/ContactTiles.tsx",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/components/ui/GoldGradientText.tsx",
+      "frontend/src/components/ui/Markdown.tsx",
+      "frontend/src/components/ui/Skeleton.tsx",
+      "frontend/src/components/ui/SpotlightCard.tsx",
+      "frontend/src/components/ui/TableOfContents.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/app/(dev)/components/page.tsx": [
+      "frontend/src/app/(dev)/components/ComponentsDemo.tsx"
+    ],
+    "frontend/src/app/(dev)/layout.tsx": [
+      "frontend/src/components/layout/SiteShell.tsx"
+    ],
+    "frontend/src/app/(site)/about/page.tsx": [
+      "frontend/src/components/motion/ImageReveal.tsx",
+      "frontend/src/components/motion/ScrubbedParagraph.tsx",
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/sections/ValueCardGrid.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/components/ui/CategoryPlate.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/careers/page.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/sections/CareersSection.tsx",
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/contact/page.tsx": [
+      "frontend/src/components/forms/ContactForm.tsx",
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/components/ui/ContactTiles.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/founder/page.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/SignatureSVG.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/components/sections/FounderFrame.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/layout.tsx": [
+      "frontend/src/components/layout/SiteShell.tsx"
+    ],
+    "frontend/src/app/(site)/page.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/HorizontalScrollGallery.tsx",
+      "frontend/src/components/motion/Marquee.tsx",
+      "frontend/src/components/motion/ScrubbedParagraph.tsx",
+      "frontend/src/components/motion/Timeline.tsx",
+      "frontend/src/components/sections/ClosingCta.tsx",
+      "frontend/src/components/sections/HomeHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/sections/ValueCardGrid.tsx",
+      "frontend/src/components/sections/VisionMissionSplit.tsx",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/privacy-policy/page.tsx": [
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/components/ui/Markdown.tsx",
+      "frontend/src/components/ui/TableOfContents.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/markdown.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/products/[slug]/page.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/ParallaxLayer.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/components/sections/CategoryBody.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/components/ui/CategoryPlate.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/products/page.tsx": [
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/ProductGrid.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/(site)/vision-mission/page.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/components/motion/Timeline.tsx",
+      "frontend/src/components/sections/PageHero.tsx",
+      "frontend/src/components/sections/Section.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/admin/(panel)/audit/page.tsx": [
+      "frontend/src/components/admin/AuditView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/careers/page.tsx": [
+      "frontend/src/components/admin/CareersView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/categories/page.tsx": [
+      "frontend/src/components/admin/CategoriesView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/content/page.tsx": [
+      "frontend/src/components/admin/ContentView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/enquiries/page.tsx": [
+      "frontend/src/components/admin/EnquiriesView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/items/page.tsx": [
+      "frontend/src/components/admin/ItemsView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/layout.tsx": [
+      "frontend/src/components/admin/AdminShell.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/media/page.tsx": [
+      "frontend/src/components/admin/MediaView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/page.tsx": [
+      "frontend/src/components/admin/DashboardView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/settings/page.tsx": [
+      "frontend/src/components/admin/SettingsView.tsx"
+    ],
+    "frontend/src/app/admin/(panel)/users/page.tsx": [
+      "frontend/src/components/admin/UsersView.tsx"
+    ],
+    "frontend/src/app/admin/layout.tsx": [
+      "frontend/src/components/admin/AdminProviders.tsx"
+    ],
+    "frontend/src/app/admin/login/page.tsx": [
+      "frontend/src/components/admin/LoginForm.tsx"
+    ],
+    "frontend/src/app/api/revalidate/route.ts": [],
+    "frontend/src/app/error.tsx": [
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/stale-deploy.ts"
+    ],
+    "frontend/src/app/layout.tsx": [
+      "frontend/src/components/layout/Preloader.tsx",
+      "frontend/src/components/seo/JsonLd.tsx",
+      "frontend/src/lib/seo.ts",
+      "frontend/src/styles/globals.css"
+    ],
+    "frontend/src/app/manifest.ts": [
+      "frontend/src/lib/config/site.config.ts"
+    ],
+    "frontend/src/app/not-found.tsx": [
+      "frontend/src/components/ui/GoldButton.tsx"
+    ],
+    "frontend/src/app/opengraph-image.tsx": [
+      "frontend/src/lib/config/site.config.ts"
+    ],
+    "frontend/src/app/robots.ts": [
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/app/sitemap.ts": [
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/components/admin/AdminProviders.tsx": [
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts"
+    ],
+    "frontend/src/components/admin/AdminShell.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/admin/user-context.ts",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/admin/AuditView.tsx": [
+      "frontend/src/components/admin/OwnerOnly.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts"
+    ],
+    "frontend/src/components/admin/CareersView.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/CategoriesView.tsx": [
+      "frontend/src/components/admin/GalleryManager.tsx",
+      "frontend/src/components/admin/SortableList.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts",
+      "frontend/src/lib/admin/useOptimisticList.ts",
+      "frontend/src/lib/category-icons.ts",
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/components/admin/ContentEditor.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Markdown.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/content-meta.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/reorder.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/ContentView.tsx": [
+      "frontend/src/components/admin/ContentEditor.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/lib/admin/content-meta.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/useUnsavedGuard.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/admin/DashboardView.tsx": [
+      "frontend/src/components/admin/EnquiryParts.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/admin/user-context.ts",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/content-meta.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/EnquiriesView.tsx": [
+      "frontend/src/components/admin/EnquiryParts.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/admin/user-context.ts",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/EnquiryParts.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/GalleryManager.tsx": [
+      "frontend/src/components/admin/MediaParts.tsx",
+      "frontend/src/components/admin/SortableList.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/ItemsView.tsx": [
+      "frontend/src/components/admin/GalleryManager.tsx",
+      "frontend/src/components/admin/SortableList.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts",
+      "frontend/src/lib/admin/useOptimisticList.ts"
+    ],
+    "frontend/src/components/admin/LoginForm.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/hooks/useHydrated.ts",
+      "frontend/src/lib/admin/api.ts"
+    ],
+    "frontend/src/components/admin/MediaParts.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/media-validate.ts",
+      "frontend/src/lib/admin/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/admin/MediaView.tsx": [
+      "frontend/src/components/admin/MediaParts.tsx",
+      "frontend/src/components/admin/SortableList.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts",
+      "frontend/src/lib/admin/useOptimisticList.ts"
+    ],
+    "frontend/src/components/admin/OwnerOnly.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/admin/user-context.ts"
+    ],
+    "frontend/src/components/admin/SettingsView.tsx": [
+      "frontend/src/components/admin/OwnerOnly.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/SortableList.tsx": [
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/lib/admin/reorder.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/admin/UsersView.tsx": [
+      "frontend/src/components/admin/OwnerOnly.tsx",
+      "frontend/src/components/admin/ui.tsx",
+      "frontend/src/components/admin/user-context.ts",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/format.ts",
+      "frontend/src/lib/admin/hooks.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/admin/ui.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/admin/user-context.ts": [
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/components/forms/CareersInterestForm.tsx": [
+      "frontend/src/components/forms/FormParts.tsx",
+      "frontend/src/components/forms/fields.tsx",
+      "frontend/src/components/forms/resolver.ts",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/hooks/useHydrated.ts",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/schemas.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/forms/ContactForm.tsx": [
+      "frontend/src/components/forms/FormParts.tsx",
+      "frontend/src/components/forms/fields.tsx",
+      "frontend/src/components/forms/resolver.ts",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/components/ui/Toast.tsx",
+      "frontend/src/hooks/useHydrated.ts",
+      "frontend/src/lib/api-client.ts",
+      "frontend/src/lib/schemas.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/forms/FormParts.tsx": [
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/hooks/useReducedMotion.ts"
+    ],
+    "frontend/src/components/forms/fields.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/forms/resolver.ts": [],
+    "frontend/src/components/layout/BackToTop.tsx": [
+      "frontend/src/components/motion/SmoothScrollProvider.tsx"
+    ],
+    "frontend/src/components/layout/CustomCursor.tsx": [
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/components/layout/FloatingWhatsApp.tsx": [
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/layout/Footer.tsx": [
+      "frontend/src/components/layout/BackToTop.tsx",
+      "frontend/src/components/layout/FooterWordmark.tsx",
+      "frontend/src/content/fallback.json",
+      "frontend/src/lib/config/site.config.ts"
+    ],
+    "frontend/src/components/layout/FooterWordmark.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/components/layout/Header.tsx": [
+      "frontend/src/components/layout/Logo.tsx",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/utils.ts",
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/components/layout/Logo.tsx": [
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/layout/MenuOverlay.tsx": [
+      "frontend/src/components/layout/Header.tsx",
+      "frontend/src/components/layout/Logo.tsx",
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/utils.ts",
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/components/layout/PageTransition.tsx": [
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/hooks/useReducedMotion.ts"
+    ],
+    "frontend/src/components/layout/Preloader.tsx": [
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/components/layout/ScrollProgress.tsx": [],
+    "frontend/src/components/layout/SiteShell.tsx": [
+      "frontend/src/components/layout/CustomCursor.tsx",
+      "frontend/src/components/layout/FloatingWhatsApp.tsx",
+      "frontend/src/components/layout/Footer.tsx",
+      "frontend/src/components/layout/Header.tsx",
+      "frontend/src/components/layout/MenuOverlay.tsx",
+      "frontend/src/components/layout/PageTransition.tsx",
+      "frontend/src/components/layout/Preloader.tsx",
+      "frontend/src/components/layout/ScrollProgress.tsx",
+      "frontend/src/components/layout/SkipLink.tsx",
+      "frontend/src/components/providers/Providers.tsx"
+    ],
+    "frontend/src/components/layout/SkipLink.tsx": [],
+    "frontend/src/components/motion/FadeIn.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/usePreloaderGate.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/HeroBackdrop.tsx": [
+      "frontend/src/components/motion/HeroBackdropCanvas.tsx",
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/hooks/useLowPower.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/HeroBackdropCanvas.tsx": [
+      "frontend/src/components/motion/heroField.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/HorizontalScrollGallery.tsx": [
+      "frontend/src/components/ui/CategoryPanel.tsx",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useMediaQuery.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/components/motion/ImageReveal.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/MagneticButton.tsx": [
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/Marquee.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useLowPower.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/ParallaxLayer.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/ScrubbedParagraph.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/SignatureSVG.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/SmoothScrollProvider.tsx": [
+      "frontend/src/hooks/useMediaQuery.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/components/motion/SplitTextReveal.tsx": [
+      "frontend/src/components/motion/splitText.tsx",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts",
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/components/motion/TiltCard.tsx": [
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/Timeline.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/motion/heroField.ts": [],
+    "frontend/src/components/motion/splitText.tsx": [],
+    "frontend/src/components/providers/Providers.tsx": [
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/components/ui/Toast.tsx"
+    ],
+    "frontend/src/components/sections/CareersSection.tsx": [
+      "frontend/src/components/forms/CareersInterestForm.tsx",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/components/sections/CategoryBody.tsx": [
+      "frontend/src/components/sections/EnquiryPanel.tsx",
+      "frontend/src/components/sections/ProductGallery.tsx",
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/components/sections/ClosingCta.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/MagneticButton.tsx",
+      "frontend/src/components/sections/PulsingWhatsApp.tsx",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts"
+    ],
+    "frontend/src/components/sections/EnquiryPanel.tsx": [
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts"
+    ],
+    "frontend/src/components/sections/FounderFrame.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/components/sections/HomeHero.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/HeroBackdrop.tsx",
+      "frontend/src/components/motion/MagneticButton.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/components/ui/GoldButton.tsx",
+      "frontend/src/components/ui/GoldGradientText.tsx"
+    ],
+    "frontend/src/components/sections/PageHero.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/SplitTextReveal.tsx",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/sections/ProductGallery.tsx": [
+      "frontend/src/components/ui/CategoryPlate.tsx",
+      "frontend/src/components/ui/Lightbox.tsx",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/lightbox.ts",
+      "frontend/src/lib/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/sections/ProductGrid.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/components/motion/TiltCard.tsx",
+      "frontend/src/components/ui/CategoryCover.tsx",
+      "frontend/src/components/ui/SpotlightCard.tsx",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/sections/PulsingWhatsApp.tsx": [
+      "frontend/src/components/ui/GoldButton.tsx"
+    ],
+    "frontend/src/components/sections/Section.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/sections/ValueCardGrid.tsx": [
+      "frontend/src/components/ui/ValueCard.tsx",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/utils.ts",
+      "frontend/src/lib/value-icons.ts"
+    ],
+    "frontend/src/components/sections/VisionMissionSplit.tsx": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/components/seo/JsonLd.tsx": [
+      "frontend/src/lib/seo.ts"
+    ],
+    "frontend/src/components/ui/CategoryCover.tsx": [
+      "frontend/src/components/ui/CategoryPlate.tsx",
+      "frontend/src/lib/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/CategoryPanel.tsx": [
+      "frontend/src/components/motion/TiltCard.tsx",
+      "frontend/src/components/ui/CategoryCover.tsx",
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/category-icons.ts",
+      "frontend/src/lib/content.ts",
+      "frontend/src/lib/motion/draw.ts",
+      "frontend/src/lib/motion/gsap.ts",
+      "frontend/src/lib/types.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/CategoryPlate.tsx": [
+      "frontend/src/lib/category-icons.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/ContactTiles.tsx": [
+      "frontend/src/components/ui/SpotlightCard.tsx",
+      "frontend/src/lib/config/site.config.ts",
+      "frontend/src/lib/content.ts"
+    ],
+    "frontend/src/components/ui/GoldButton.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/GoldGradientText.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/Lightbox.tsx": [
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/lightbox.ts"
+    ],
+    "frontend/src/components/ui/Markdown.tsx": [
+      "frontend/src/lib/markdown.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/Skeleton.tsx": [
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/SpotlightCard.tsx": [
+      "frontend/src/hooks/useFinePointer.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/TableOfContents.tsx": [
+      "frontend/src/components/motion/SmoothScrollProvider.tsx",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/components/ui/Toast.tsx": [
+      "frontend/src/hooks/useReducedMotion.ts"
+    ],
+    "frontend/src/components/ui/ValueCard.tsx": [
+      "frontend/src/components/motion/FadeIn.tsx",
+      "frontend/src/lib/motion/draw.ts",
+      "frontend/src/lib/utils.ts"
+    ],
+    "frontend/src/content/fallback.json": [],
+    "frontend/src/hooks/useFinePointer.ts": [
+      "frontend/src/hooks/useMediaQuery.ts"
+    ],
+    "frontend/src/hooks/useHydrated.ts": [],
+    "frontend/src/hooks/useIsomorphicLayoutEffect.ts": [],
+    "frontend/src/hooks/useLowPower.ts": [],
+    "frontend/src/hooks/useMediaQuery.ts": [],
+    "frontend/src/hooks/usePreloaderGate.ts": [
+      "frontend/src/stores/ui.ts"
+    ],
+    "frontend/src/hooks/useReducedMotion.ts": [
+      "frontend/src/hooks/useMediaQuery.ts"
+    ],
+    "frontend/src/lib/admin/api.ts": [
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/lib/admin/content-meta.ts": [
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/lib/admin/format.ts": [],
+    "frontend/src/lib/admin/hooks.ts": [
+      "frontend/src/lib/admin/api.ts",
+      "frontend/src/lib/admin/image-prep.ts",
+      "frontend/src/lib/admin/types.ts"
+    ],
+    "frontend/src/lib/admin/image-prep.ts": [],
+    "frontend/src/lib/admin/media-validate.ts": [],
+    "frontend/src/lib/admin/reorder.ts": [],
+    "frontend/src/lib/admin/types.ts": [
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/lib/admin/useOptimisticList.ts": [],
+    "frontend/src/lib/admin/useUnsavedGuard.ts": [],
+    "frontend/src/lib/api-client.ts": [
+      "frontend/src/content/fallback.json",
+      "frontend/src/lib/schemas.ts",
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/lib/category-icons.ts": [
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/lib/config/site.config.ts": [],
+    "frontend/src/lib/content.ts": [
+      "frontend/src/lib/types.ts"
+    ],
+    "frontend/src/lib/lightbox.ts": [],
+    "frontend/src/lib/markdown.ts": [],
+    "frontend/src/lib/motion/draw.ts": [
+      "frontend/src/hooks/useIsomorphicLayoutEffect.ts",
+      "frontend/src/hooks/useReducedMotion.ts",
+      "frontend/src/lib/motion/gsap.ts"
+    ],
+    "frontend/src/lib/motion/gsap.ts": [],
+    "frontend/src/lib/schemas.ts": [],
+    "frontend/src/lib/seo.ts": [
+      "frontend/src/lib/config/site.config.ts"
+    ],
+    "frontend/src/lib/stale-deploy.ts": [],
+    "frontend/src/lib/types.ts": [],
+    "frontend/src/lib/utils.ts": [],
+    "frontend/src/lib/value-icons.ts": [],
+    "frontend/src/stores/ui.ts": [],
+    "frontend/src/styles/globals.css": [],
+    "frontend/src/test/match-media.ts": [],
+    "frontend/tsconfig.json": [],
+    "frontend/vitest.config.mts": [],
+    "frontend/vitest.setup.ts": [
+      "frontend/src/test/match-media.ts"
+    ],
+    "frontend/wrangler.jsonc": [],
+    "package.json": [],
+    "pnpm-workspace.yaml": [],
+    "scripts/openapi-to-md.mjs": [],
+    "scripts/security-check.mjs": [],
+    "scripts/smoke.sh": []
+  }
+}

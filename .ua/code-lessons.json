@@ -1,0 +1,3277 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-20T13:08:45.257Z",
+  "files": {
+    "README.md": {
+      "overview": "The project landing document for SK AURUM, a pnpm monorepo holding a Next.js brand website and a separate Fastify API. It is the first stop in the tour: it explains the product, the stack and how to run everything locally.",
+      "sections": [
+        {
+          "title": "Brand and placeholders",
+          "lineRange": [
+            1,
+            15
+          ],
+          "explanation": "Introduces SK AURUM and describes the site (public pages, categories, four enquiry channels, small admin panel). It flags that the logo, imagery and domain are placeholders, and that screenshots are still to be added.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Stack table",
+          "lineRange": [
+            16,
+            30
+          ],
+          "explanation": "A table of each layer, the chosen technology and the reason. It is a compact record of the main technical decisions that later tour steps implement.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Quick start",
+          "lineRange": [
+            31,
+            63
+          ],
+          "explanation": "Step-by-step local setup: install and create env files, create the database and seed content, run site and API, share via ngrok, and create the first admin account.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Environment variables",
+          "lineRange": [
+            64,
+            110
+          ],
+          "explanation": "Documents the frontend (.env.local) and backend (.env) variables. The backend list mirrors the Zod schema in config/env.ts.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Scripts and structure",
+          "lineRange": [
+            111,
+            158
+          ],
+          "explanation": "Lists the workspace scripts and the project directory layout, giving a map of where frontend, backend and docs live.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Docs and status",
+          "lineRange": [
+            159,
+            178
+          ],
+          "explanation": "Index of the deeper documentation (such as ARCHITECTURE.md) plus project status and licence information.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "pnpm-workspace.yaml": {
+      "overview": "The pnpm workspace manifest. It declares the two packages in the monorepo and which dependencies are allowed to run install scripts.",
+      "sections": [
+        {
+          "title": "Workspace packages",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Declares frontend and backend as workspace packages, so pnpm links them and recursive commands run across both.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Allowed build scripts",
+          "lineRange": [
+            4,
+            12
+          ],
+          "explanation": "pnpm 10 blocks dependency install scripts by default. onlyBuiltDependencies whitelists native or binary packages (sharp, Prisma engines, esbuild, workerd, better-sqlite3, Tailwind oxide and others) that genuinely need to build.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "package.json": {
+      "overview": "Root manifest of the monorepo. It holds no application code, only shared tooling and scripts that fan out to the frontend and backend packages.",
+      "sections": [
+        {
+          "title": "Package metadata",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Marks the root as private, pins pnpm 10.28.0 through packageManager, and requires Node 22 or newer.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Workspace scripts",
+          "lineRange": [
+            10,
+            20
+          ],
+          "explanation": "dev runs both packages in parallel; build, lint, typecheck and test run recursively with --if-present so packages lacking a script are skipped. It also wires husky via prepare and a security check script.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Tooling and lint-staged",
+          "lineRange": [
+            21,
+            30
+          ],
+          "explanation": "Shared dev dependencies (husky, lint-staged, prettier, TypeScript) and a lint-staged rule that formats staged files with prettier.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "docs/ARCHITECTURE.md": {
+      "overview": "The architecture reference for SK AURUM. It explains system structure, the five key data flows and the decision records behind major technology choices. The tour uses it as the mental model for the code that follows.",
+      "sections": [
+        {
+          "title": "System overview",
+          "lineRange": [
+            5,
+            59
+          ],
+          "explanation": "Describes the overall system: the website, the API, the database, storage and external services and how they connect.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Layout and layering",
+          "lineRange": [
+            60,
+            71
+          ],
+          "explanation": "Explains the repository layout and how code is layered so that dependencies point in one direction.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Public pages and publishing",
+          "lineRange": [
+            72,
+            129
+          ],
+          "explanation": "Flow 1 covers build-time fetching with ISR and a fallback; flow 2 covers the revalidation webhook the API calls when content is published.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Enquiries, auth and media",
+          "lineRange": [
+            130,
+            210
+          ],
+          "explanation": "Flows 3 to 5: enquiries are designed never to lose a lead, admin auth uses cookies, CSRF and refresh rotation, and media goes through an upload pipeline.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Decision records",
+          "lineRange": [
+            211,
+            282
+          ],
+          "explanation": "Eleven ADRs recording choices such as Fastify, Prisma 7 with driver adapters, the same-origin proxy, Cloudflare hosting, the Workers constraints (PBKDF2, no D1 transactions).",
+          "tourOrder": 2
+        },
+        {
+          "title": "Cross-cutting concerns",
+          "lineRange": [
+            283,
+            293
+          ],
+          "explanation": "Closing notes on concerns that cut across modules.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "backend/prisma/schema.prisma": {
+      "overview": "The Prisma data model for the API, defining enums and 14 models. It is the domain vocabulary the backend code is typed against, and the SQL migration mirrors it for Cloudflare D1.",
+      "sections": [
+        {
+          "title": "Generator and datasource",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "Configures the Prisma client generator and the SQLite datasource used by the Node server.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Enums",
+          "lineRange": [
+            21,
+            37
+          ],
+          "explanation": "Defines AdminRole, EnquirySource and EnquiryStatus, giving closed vocabularies for roles and enquiry handling.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Admin users and tokens",
+          "lineRange": [
+            38,
+            68
+          ],
+          "explanation": "AdminUser and RefreshToken support login, with refresh token families for rotation and reuse detection.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Categories and items",
+          "lineRange": [
+            69,
+            107
+          ],
+          "explanation": "Category and ProductItem model the catalogue, with publish flags and sort order.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Media assets",
+          "lineRange": [
+            108,
+            147
+          ],
+          "explanation": "MediaAsset plus the CategoryMedia and ItemMedia join models attach ordered images to categories and items.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Content and settings",
+          "lineRange": [
+            148,
+            171
+          ],
+          "explanation": "ContentBlock and SiteSetting store the editable site text and configuration.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Enquiries and idempotency",
+          "lineRange": [
+            172,
+            202
+          ],
+          "explanation": "Enquiry captures leads with source and status; IdempotencyRecord prevents duplicate submissions.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Careers and audit",
+          "lineRange": [
+            203,
+            245
+          ],
+          "explanation": "CareerOpening and CareerInterest cover recruitment, and AuditLog records admin actions.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "backend/migrations/0001_init.sql": {
+      "overview": "The initial D1/SQLite migration. It creates the 14 tables, with foreign keys, and then the indexes, matching the Prisma schema so production on Cloudflare D1 uses the same model.",
+      "sections": [
+        {
+          "title": "Auth and catalogue tables",
+          "lineRange": [
+            1,
+            60
+          ],
+          "explanation": "Creates AdminUser, RefreshToken, Category and ProductItem with their columns and foreign keys.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Media, content and settings",
+          "lineRange": [
+            61,
+            122
+          ],
+          "explanation": "Creates MediaAsset, the two media join tables, ContentBlock and SiteSetting.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Enquiry and career tables",
+          "lineRange": [
+            123,
+            175
+          ],
+          "explanation": "Creates Enquiry, IdempotencyRecord, CareerOpening and CareerInterest.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Audit table",
+          "lineRange": [
+            176,
+            187
+          ],
+          "explanation": "Creates AuditLog for the admin action trail.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Indexes",
+          "lineRange": [
+            188,
+            230
+          ],
+          "explanation": "Unique indexes enforce email, token hash, slugs and per-category item slugs. Composite indexes serve common queries such as published categories by sort order and enquiries by status and date.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "backend/src/server.ts": {
+      "overview": "The Node entry point for the API. It loads configuration, builds the Fastify app, wires graceful shutdown, starts listening and schedules the retention job.",
+      "sections": [
+        {
+          "title": "Imports and .env loading",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Imports the app factory, Node Prisma client, env loader and retention job. process.loadEnvFile loads backend/.env for local development and is silently skipped when absent.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Config validation",
+          "lineRange": [
+            13,
+            22
+          ],
+          "explanation": "Calls loadEnv and, on an EnvError, prints the problems and exits with code 1 instead of a stack trace. Other errors are rethrown.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Build the app",
+          "lineRange": [
+            24,
+            24
+          ],
+          "explanation": "Top-level await calls buildApp with the validated env and a Node Prisma client, and ownsPrisma: true so closing the app disconnects the database.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Graceful shutdown",
+          "lineRange": [
+            26,
+            37
+          ],
+          "explanation": "On SIGINT or SIGTERM, closes the app and exits 0, or logs the error and exits 1.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Listen and schedule",
+          "lineRange": [
+            39,
+            45
+          ],
+          "explanation": "Starts listening on env.PORT and HOST, then starts the retention schedule. Any startup failure is logged and exits.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "backend/src/app.ts": {
+      "overview": "The Fastify application factory. All dependencies are injected through AppDeps, so Node and the Cloudflare Worker, as well as tests, can reuse the same wiring.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "Brings in Fastify, the Zod type provider, the env type, library helpers (cache, clock, mailer, storage) and the plugins and routes that make up the app.",
+          "tourOrder": 4
+        },
+        {
+          "title": "AppDeps contract",
+          "lineRange": [
+            26,
+            45
+          ],
+          "explanation": "Describes what callers supply: env and prisma are required; image processor, mailer, storage, clock, rate limit, docs toggle and extra plugins are optional overrides. The comments note the Worker and test uses, and BODY_LIMIT_BYTES caps bodies at 1 MiB.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Fastify construction",
+          "lineRange": [
+            47,
+            63
+          ],
+          "explanation": "Creates Fastify with logger options, custom request ids (ignoring client-supplied ones), body limit and trust-proxy setting, and warns when TRUST_PROXY=true. Zod validator and serializer compilers give typed schemas.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Dependency decoration",
+          "lineRange": [
+            65,
+            72
+          ],
+          "explanation": "Decorates the app with env, clock, mailer, storage, cache and image processor, falling back to defaults, and adds an admin request property.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Plugin registration",
+          "lineRange": [
+            74,
+            92
+          ],
+          "explanation": "Registers plugins in order: request id, error handler, db, security, rate limit, cookies, optional docs and local uploads. Then it mounts apiV1 under the API prefix, applies any extra plugins and returns the app.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "backend/src/config/env.ts": {
+      "overview": "Defines, validates and types the backend configuration with Zod. It also enforces production rules, so unsafe deployments fail at startup.",
+      "sections": [
+        {
+          "title": "Placeholder secrets and helpers",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Lists the example placeholder secrets that must never reach production, and defines a boolish parser for true/false/1/0.",
+          "tourOrder": 4
+        },
+        {
+          "title": "TRUST_PROXY parsing",
+          "lineRange": [
+            13,
+            64
+          ],
+          "explanation": "Parses TRUST_PROXY into false, true, a hop count or a list of IP/CIDR entries, with validation. fastifyTrustProxy turns a hop count into a function, because Fastify 5 treats a bare number as trusting nothing.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Env schema",
+          "lineRange": [
+            66,
+            142
+          ],
+          "explanation": "The Zod object listing every variable with defaults and constraints: server, database, CORS origins, JWT and CSRF secrets, mail, storage, revalidation, retention, rate limit and captcha. Env is inferred from it.",
+          "tourOrder": 4
+        },
+        {
+          "title": "EnvError",
+          "lineRange": [
+            144,
+            151
+          ],
+          "explanation": "An error type that collects all problems into one readable message.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Production rules",
+          "lineRange": [
+            153,
+            186
+          ],
+          "explanation": "In production, secrets must be at least 32 characters, not placeholders, JWT secrets must differ, COOKIE_SECURE must be on and TRUST_PROXY must not be true.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Provider requirements",
+          "lineRange": [
+            188,
+            225
+          ],
+          "explanation": "Checks that each selected provider (resend, smtp, cloudinary, r2, captcha) has its required settings.",
+          "tourOrder": 4
+        },
+        {
+          "title": "loadEnv",
+          "lineRange": [
+            227,
+            242
+          ],
+          "explanation": "A pure function that parses a variable map, gathers every problem and throws one EnvError, otherwise returning the typed config.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "backend/src/routes.ts": {
+      "overview": "Registers all API modules under /api/v1, separating public routes from the protected admin area.",
+      "sections": [
+        {
+          "title": "Imports and exports",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "Imports each module's route plugin and the admin scope, and re-exports API_PREFIX for the app factory.",
+          "tourOrder": 5
+        },
+        {
+          "title": "apiV1 plugin",
+          "lineRange": [
+            13,
+            25
+          ],
+          "explanation": "Registers the public modules (health, content, categories, careers, enquiries), then the auth routes at /admin/auth, which are public or self-authenticating, and the guarded adminScope at /admin.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "backend/src/admin-scope.ts": {
+      "overview": "The guarded admin scope. Every route registered inside it passes through authentication and CSRF hooks, forming the security boundary for the admin API.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "Imports the guard hooks and the admin route plugins for each module.",
+          "tourOrder": 5
+        },
+        {
+          "title": "adminScope plugin",
+          "lineRange": [
+            15,
+            35
+          ],
+          "explanation": "Adds onRequest hooks requireAuth then requireCsrf, so unauthenticated callers receive 401 before bodies are parsed. It then registers the module admin routes, with careers under /careers. Role checks are per-route.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "backend/src/modules/auth/auth.guards.ts": {
+      "overview": "Fastify hooks and helpers that guard admin routes: access-token authentication, double-submit CSRF, role checks and Origin allow-listing.",
+      "sections": [
+        {
+          "title": "AuthService per app",
+          "lineRange": [
+            1,
+            25
+          ],
+          "explanation": "authServiceFor lazily builds one AuthService per app instance from decorated dependencies and caches it in a WeakMap.",
+          "tourOrder": 5
+        },
+        {
+          "title": "requireAuth",
+          "lineRange": [
+            27,
+            35
+          ],
+          "explanation": "Reads the access token cookie, authenticates it and sets req.admin, otherwise throws 401.",
+          "tourOrder": 5
+        },
+        {
+          "title": "requireCsrf",
+          "lineRange": [
+            37,
+            50
+          ],
+          "explanation": "Skips safe methods. For state-changing requests it compares the CSRF cookie and header, tied to the session id, and throws on mismatch.",
+          "tourOrder": 5
+        },
+        {
+          "title": "requireRole",
+          "lineRange": [
+            52,
+            58
+          ],
+          "explanation": "Factory returning a hook that authenticates if needed and throws forbidden unless the admin has the role.",
+          "tourOrder": 5
+        },
+        {
+          "title": "requireAllowedOrigin",
+          "lineRange": [
+            60,
+            66
+          ],
+          "explanation": "Rejects requests whose Origin is not in CORS_ORIGINS. Requests without Origin pass.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Principal accessors",
+          "lineRange": [
+            68,
+            78
+          ],
+          "explanation": "actorOf and principalOf return the signed-in admin for handlers, throwing if none is set.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "backend/src/lib/envelope.ts": {
+      "overview": "Defines the standard response envelopes of the API: `{ data }` for single resources, `{ data, meta }` for paginated lists and `{ error }` for failures. It provides both Zod schema builders (used in route response schemas and OpenAPI) and tiny runtime helpers. It is one of the most imported files in the backend, so every route shares one contract.",
+      "sections": [
+        {
+          "title": "Schema builders",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "`dataEnvelope` and `listEnvelope` are generic functions that wrap any Zod schema into the standard shapes, so each module can declare its response type in one line. `errorEnvelopeSchema` describes the error body (code, message, optional details and a required requestId) and is reused for 4xx/5xx entries in route schemas.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Runtime helpers",
+          "lineRange": [
+            23,
+            27
+          ],
+          "explanation": "`ok` and `okList` build the actual response objects. They are typed so the returned shape matches the `PageMeta` produced by the pagination helpers, keeping handlers one-liners.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "backend/src/lib/errors.ts": {
+      "overview": "Defines the error taxonomy of the API: a closed set of error codes, their HTTP statuses, and the `AppError` class that is safe to show to clients. Services throw these via small factory functions and the error-handler plugin turns them into JSON envelopes.",
+      "sections": [
+        {
+          "title": "Codes and status map",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "`ErrorCode` is a union of stable machine-readable codes, and `STATUS_BY_CODE` is a `Record` over that union so the compiler forces every new code to have an HTTP status.",
+          "tourOrder": 6
+        },
+        {
+          "title": "AppError class",
+          "lineRange": [
+            26,
+            39
+          ],
+          "explanation": "`AppError` extends `Error` and derives its `status` from the code. Its doc comment states the contract: code, message and details are public, so never put secrets in them. Anything that is not an `AppError` is treated as internal by the handler.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Factory helpers",
+          "lineRange": [
+            41,
+            56
+          ],
+          "explanation": "One factory per common failure (`notFound`, `conflict`, `forbidden`, ...) supplies a sensible default message. Call sites read as `throw notFound(\"Enquiry not found\")` and stay consistent in wording and status.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "backend/src/plugins/error-handler.ts": {
+      "overview": "A Fastify plugin that converts every failure into the single JSON error envelope with the request ID. It distinguishes Zod validation errors, `AppError`s, response serialization bugs, framework 4xx errors and unexpected 5xx errors, and decides what is safe to reveal.",
+      "sections": [
+        {
+          "title": "Imports and status mapping",
+          "lineRange": [
+            1,
+            40
+          ],
+          "explanation": "`codeForStatus` maps raw HTTP statuses from Fastify or plugins (such as rate limiting or body-size limits) to the API's error codes, and `PUBLIC_MESSAGES` overrides their messages with fixed client-safe text.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Body builder",
+          "lineRange": [
+            42,
+            44
+          ],
+          "explanation": "`body` assembles the `{ error: { code, message, details?, requestId } }` shape, adding `details` only when defined. This matches `errorEnvelopeSchema`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Plugin and handlers",
+          "lineRange": [
+            46,
+            95
+          ],
+          "explanation": "The plugin is wrapped with `fastify-plugin` so the handlers apply app-wide rather than being encapsulated. The 404 handler reports the route without its query string. The error handler runs in priority order: Zod validation errors become a 400 with per-field details, `AppError` uses its own status, response serialization errors are logged and returned as 500, other 4xx errors are passed through with safe messages, and everything else is logged and masked as an internal error.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Message helpers",
+          "lineRange": [
+            97,
+            109
+          ],
+          "explanation": "`internal` only includes the error name and message when `exposeInternals` is on (a development setting), so production never leaks internals. `clientMessage` trusts Fastify's own 4xx messages, such as bad JSON.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "backend/src/modules/enquiries/enquiries.routes.ts": {
+      "overview": "The HTTP layer of the enquiries module. It exposes a public, rate-limited contact-form endpoint and a set of admin endpoints for listing, CSV export, status changes, email retry and GDPR deletion. Routes only validate, call the service and wrap results in envelopes from Step 6.",
+      "sections": [
+        {
+          "title": "Imports and service factory",
+          "lineRange": [
+            1,
+            35
+          ],
+          "explanation": "`serviceFor` wires the service from the app's decorated dependencies (Prisma, mailer, clock, env, audit, logger) and builds the repository. This is manual dependency injection, so tests can swap a collaborator.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Public submission route",
+          "lineRange": [
+            37,
+            74
+          ],
+          "explanation": "Registers `POST /enquiries` with a rate limit and a full Zod schema for headers, body and responses, which also drives OpenAPI docs. An `onClose` hook drains in-flight emails on shutdown. The handler always answers 201 with the `ok` envelope, since bots get the same response as real users.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Admin list and CSV export",
+          "lineRange": [
+            76,
+            116
+          ],
+          "explanation": "Admin routes are mounted under `/admin`, so auth hooks from the admin scope already apply. The list route returns `okList` with pagination meta. The CSV route sets download headers and `no-store` so personal data is not cached.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Retry, deletion and status update",
+          "lineRange": [
+            118,
+            163
+          ],
+          "explanation": "Retry-email and status update use `actorOf(req)` so the audit log knows who acted. The privacy deletion route adds `requireRole(\"OWNER\")` as a route-level `onRequest` hook, restricting this destructive GDPR action to the owner. Each route declares the error envelopes it can return.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "backend/src/modules/enquiries/enquiries.schemas.ts": {
+      "overview": "Zod schemas for the enquiries module: request bodies, headers, query strings and response envelopes. They give runtime validation, inferred TypeScript types and the OpenAPI documentation from one definition. They deliberately mirror the frontend form schema.",
+      "sections": [
+        {
+          "title": "Public submission schemas",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "`enquiryBody` trims and bounds every field, validates email and phone formats, and includes the honeypot `website` field and a `startedAt` timestamp used for anti-spam timing. A comment notes a contract test keeps this in sync with the frontend schema. `enquiryHeaders` validates the optional `Idempotency-Key`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Admin entity and status",
+          "lineRange": [
+            29,
+            47
+          ],
+          "explanation": "`enquiryStatusSchema` is the shared status enum and `adminEnquirySchema` is the response shape for one enquiry, with dates as strings and nullable category and phone.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Admin queries and bodies",
+          "lineRange": [
+            49,
+            63
+          ],
+          "explanation": "The list query extends the shared pagination schema with optional status and search filters; export reuses the filters without paging. The delete-by-email body lowercases the address so matching is case-insensitive.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Response envelopes",
+          "lineRange": [
+            65,
+            72
+          ],
+          "explanation": "Responses are composed with `dataEnvelope` and `listEnvelope` from the shared envelope module, giving every endpoint the standard contract.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "backend/src/modules/enquiries/enquiries.service.ts": {
+      "overview": "The business logic for enquiries. It handles anti-spam, idempotent submission, sanitization, category lookup and asynchronous owner/visitor email delivery, plus admin operations with audit logging. It depends on injected abstractions (repository, mailer, clock, audit) and never touches Prisma directly.",
+      "sections": [
+        {
+          "title": "Constants and dependencies",
+          "lineRange": [
+            1,
+            50
+          ],
+          "explanation": "Imports and constants set the idempotency TTL (24 hours), the mail wait (3 seconds) and the CSV export cap. `EnquiriesServiceDeps` lists everything injected, which makes the service easy to test with fakes.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Mapping and filters",
+          "lineRange": [
+            52,
+            83
+          ],
+          "explanation": "`toAdminEnquiry` converts a database row to the API shape (ISO dates, flattened category name). `filterWhere` builds the Prisma filter; a comment notes SQLite/D1 `contains` is a case-insensitive LIKE for ASCII.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Email delivery helpers",
+          "lineRange": [
+            85,
+            135
+          ],
+          "explanation": "`notifyOwner` sends the owner notification, records the attempt and never rejects, so failed mail is flagged for retry rather than losing the enquiry. `acknowledge` only warns on failure. `deliver` races the work against a timeout: the request answers within `mailWaitMs` while slower delivery continues in the background and is tracked in a `pending` set for shutdown.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Idempotency replay",
+          "lineRange": [
+            137,
+            147
+          ],
+          "explanation": "`replayOrConflict` returns the stored response when the same key and request fingerprint are seen again, reports expiry after 24 hours, and throws a conflict if the key was reused for a different payload.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Submit flow",
+          "lineRange": [
+            149,
+            233
+          ],
+          "explanation": "Bots (honeypot or too-fast) get a fake success. Then the idempotency key is checked, inputs are sanitized and re-validated, and the category slug must be published. The enquiry is created with a hashed IP, and a unique-violation from a concurrent request with the same key is resolved by replaying the winner's response. Finally email is delivered and only an id and status are returned.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Drain and admin queries",
+          "lineRange": [
+            235,
+            304
+          ],
+          "explanation": "`drain` waits for pending mail on shutdown with a timeout. `list`, `updateStatus` (audited with a before/after diff) and `exportCsv` implement the admin features; export is capped and uses a CSV helper.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Privacy deletion and retry",
+          "lineRange": [
+            306,
+            345
+          ],
+          "explanation": "`deleteByEmail` removes personal data and audits only counts, not the address. `retryFailedEmails` resends up to 100 failed notifications and reports attempted, succeeded and failed counts. The final line exports the service type from the factory's return value.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "backend/src/modules/enquiries/enquiries.repository.ts": {
+      "overview": "The data access layer for enquiries and the only enquiries file that uses Prisma. It exposes small query functions and documents how it copes with D1's lack of transactions.",
+      "sections": [
+        {
+          "title": "Types and setup",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "`NewEnquiry` and `IdempotencyInput` describe write inputs. `withCategory` is a shared include that loads just the category name.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Lookups and idempotency",
+          "lineRange": [
+            24,
+            40
+          ],
+          "explanation": "Lookups for published categories, the notification address from the singleton site settings, and idempotency records.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Create with idempotency",
+          "lineRange": [
+            42,
+            68
+          ],
+          "explanation": "`createEnquiry` inserts the enquiry, then the idempotency record. Because D1 has no transactions, if the second insert fails (a concurrent request won) it deletes the enquiry again and rethrows. `recordMailAttempt` increments the attempt counter atomically.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Admin queries",
+          "lineRange": [
+            70,
+            101
+          ],
+          "explanation": "Listing runs the page query and the count in parallel, ordered by newest first with an id tiebreaker for stable pagination. Export and status update reuse the same include.",
+          "tourOrder": 7
+        },
+        {
+          "title": "GDPR deletion",
+          "lineRange": [
+            103,
+            117
+          ],
+          "explanation": "Uses raw SQL with `lower(email)` to delete case-insensitively from both tables. The two statements are idempotent, so re-running after a partial failure is safe.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "backend/src/modules/publish/publish.service.ts": {
+      "overview": "Implements the Publish action: it stamps the site settings, clears the API cache and calls the frontend revalidation webhook so the ISR site rebuilds changed pages. The outcome is audited and returned to the admin. It realises the publish flow described in the architecture step.",
+      "sections": [
+        {
+          "title": "Constants and dependencies",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "Defines the 5-second webhook timeout and the cache tags to revalidate. Dependencies are injected, including an overridable `fetchImpl` for tests.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Persist and invalidate",
+          "lineRange": [
+            23,
+            31
+          ],
+          "explanation": "Updates `lastPublishedAt` on the singleton settings row and fails with a 503 if it does not exist, then calls `invalidate()` to drop cached content.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Revalidation webhook",
+          "lineRange": [
+            33,
+            57
+          ],
+          "explanation": "POSTs the tags with a secret header and a timeout. Redirects are never followed so the secret cannot leak, and `manual` is used because Workers reject the value `error`. Failures produce a short, safe reason and never echo the URL or secret.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Audit and result",
+          "lineRange": [
+            59,
+            70
+          ],
+          "explanation": "Writes an audit record and returns the publish time and revalidation status, so a partial failure is visible to the admin without failing the publish.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "backend/src/modules/audit/audit.service.ts": {
+      "overview": "Records and lists admin actions. Writing is deliberately best-effort so that an audit failure never breaks the action being audited.",
+      "sections": [
+        {
+          "title": "Types",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "`AuditActor` identifies who acted, and `AuditRecord` is the input shape with an optional free-form diff.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Record entries",
+          "lineRange": [
+            19,
+            43
+          ],
+          "explanation": "`record` maps an entry to a repository row with nulls for missing fields and a clock timestamp. Errors are caught and logged, because the business change is already committed.",
+          "tourOrder": 8
+        },
+        {
+          "title": "List entries",
+          "lineRange": [
+            44,
+            68
+          ],
+          "explanation": "`list` applies pagination and optional entity and action filters, and serializes rows with ISO dates and a metadata block.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "backend/src/lib/storage/index.ts": {
+      "overview": "The storage factory and barrel file. It picks a media storage implementation from the `STORAGE_PROVIDER` setting and re-exports the types and adapters.",
+      "sections": [
+        {
+          "title": "Re-exports",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Re-exports the provider interface and every adapter so other modules import from a single place.",
+          "tourOrder": 8
+        },
+        {
+          "title": "createStorage factory",
+          "lineRange": [
+            13,
+            32
+          ],
+          "explanation": "Chooses Cloudinary, R2 or the local disk (the default) based on the validated env. Missing credentials default to empty strings, since `env.ts` is responsible for requiring them.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "backend/src/lib/storage/r2.ts": {
+      "overview": "A storage adapter for Cloudflare R2 using its S3-compatible API, signed with SigV4 through the small `aws4fetch` library instead of the AWS SDK, which suits Workers. It stores immutable, randomly named objects.",
+      "sections": [
+        {
+          "title": "Options",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "`R2Options` carries credentials, bucket, public URL and optional endpoint and fetch overrides for tests.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Constructor",
+          "lineRange": [
+            20,
+            46
+          ],
+          "explanation": "Builds the signing client with region `auto`. The global fetch is wrapped because calling it as a method of another object throws on Workers. Trailing slashes are trimmed and the folder defaults to `media`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "URL and signing",
+          "lineRange": [
+            48,
+            56
+          ],
+          "explanation": "`objectUrl` encodes each key segment. `send` signs and sends once with no hidden retries so failures surface to the admin.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Put and delete",
+          "lineRange": [
+            58,
+            77
+          ],
+          "explanation": "`put` generates a random key, uploads with a one-year immutable cache header and returns the public URL. `delete` treats 404 as success, as S3 delete is idempotent.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "backend/cloudflare/api-worker.ts": {
+      "overview": "The Cloudflare Worker entry that runs the same Fastify app as the Node server, using fastify-lite and a D1 database. The header lists the deliberate differences from Node. It builds the app once per isolate and serves requests and the daily cron.",
+      "sections": [
+        {
+          "title": "Header and imports",
+          "lineRange": [
+            1,
+            26
+          ],
+          "explanation": "The header documents the differences: D1 binding, PBKDF2 passwords, no image resizing, no /docs, R2 storage, per-isolate rate limits, and cron retention. Imports pull in the shared `buildApp` and the Workers build of Prisma.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Environment helpers and types",
+          "lineRange": [
+            28,
+            53
+          ],
+          "explanation": "`settings` copies string bindings into a plain object for `loadEnv` and drops any `DATABASE_URL`. `WorkerApp` and `Api` describe the subset of the app the Worker uses.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Lazy app creation",
+          "lineRange": [
+            55,
+            83
+          ],
+          "explanation": "`getApi` memoizes a promise so the app is built once per isolate, validates that storage is not local and that the D1 binding exists, and creates Prisma with the D1 adapter. On failure it resets the cache so the next request retries.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Startup warm-up",
+          "lineRange": [
+            85,
+            101
+          ],
+          "explanation": "Top-level await builds the app during isolate start-up, where CPU is not charged to a request. Errors are swallowed there and later reported by `configError` as a generic 503 without leaking settings.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Worker handlers",
+          "lineRange": [
+            103,
+            126
+          ],
+          "explanation": "`fetch` redirects HTTP to HTTPS, then forwards the request with the trusted `cf-connecting-ip` address, which rate limits use. `scheduled` runs the retention job on the cron trigger.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "backend/cloudflare/lite/fastify.ts": {
+      "overview": "fastify-lite is a hand-written, eval-free reimplementation of the subset of Fastify 5 that this API uses. Cloudflare Workers forbid `new Function`/`eval`, which Fastify's router needs, so the Worker build aliases `fastify` to this module and the same routes, plugins and hooks run on both Node and Workers. The whole backend test suite also runs against it, keeping the two in step. It is the core of tour step 9.",
+      "sections": [
+        {
+          "title": "Header, hook names, constants",
+          "lineRange": [
+            1,
+            56
+          ],
+          "explanation": "The doc comment lists exactly which Fastify features are supported and why the module exists. `HOOK_NAMES` defines the lifecycle hooks, `kSkipOverride` uses the same global symbol as fastify-plugin so non-encapsulated plugins behave identically, and `STATUS_TEXT` covers only the status codes the API emits.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Errors and logger",
+          "lineRange": [
+            57,
+            171
+          ],
+          "explanation": "`fstError` builds errors carrying Fastify-style `code` and `statusCode`, so error handlers see familiar shapes. The logger writes one JSON line per call like pino, filters by level and sends error and above to `console.error`. Redaction is built from pino `redact.paths` by last path segment and applied at every depth, which is deliberately stricter than pino.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Trusted proxy and client IP",
+          "lineRange": [
+            173,
+            230
+          ],
+          "explanation": "These helpers reimplement `trustProxy` handling. `cidrMatch` supports IPv4 CIDR rules, `compileTrust` turns a boolean, hop count, list or function into a predicate, and `clientIp` walks X-Forwarded-For from right to left until it meets an untrusted hop, as the proxy-addr library does. The result feeds rate limiting and IP hashing."
+        },
+        {
+          "title": "Route matching",
+          "lineRange": [
+            232,
+            289
+          ],
+          "explanation": "A `Route` stores its path segments, handler, owning instance, hooks and compiled validators and serializers. Matching is a plain loop over segments supporting params and wildcards with a score, so more specific routes win. There is no code generation, which is the point of the module.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Request and reply objects",
+          "lineRange": [
+            290,
+            437
+          ],
+          "explanation": "`LiteRequest` wraps the raw request and exposes Fastify-style getters such as `headers`, `hostname` and `protocol`. `LiteReply` offers `code`, `header` and `send`; `send` serializes buffers, strings and objects, using a schema serializer compiled lazily per status code (this is how fastify-type-provider-zod output is honored) or falling back to JSON.stringify. A second `send` only logs a warning."
+        },
+        {
+          "title": "Instance, plugins and registration",
+          "lineRange": [
+            438,
+            690
+          ],
+          "explanation": "`Instance` implements encapsulation: `register` creates a child instance with its own hooks and decorators unless the plugin carries the skip-override symbol, and serializes plugin loading through a promise queue so `ready()` can wait for everything. The rest are the decorator, hook, handler-compiler and route methods (`get`, `post`, and so on). This is how a guard hook can protect only the admin scope.",
+          "tourOrder": 9
+        },
+        {
+          "title": "inject and fetch entry points",
+          "lineRange": [
+            691,
+            757
+          ],
+          "explanation": "`inject` mimics light-my-request for tests. `fetch` is the Worker entry: it converts a Web `Request` into a `RawRequest`, delegates to `handle`, then converts the result back into a `Response`, returning a null body for 204, 304 and HEAD.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Request lifecycle",
+          "lineRange": [
+            758,
+            980
+          ],
+          "explanation": "`handle` waits for readiness, generates a request id, picks the best-scoring route (HEAD falls back to GET), builds request and reply with decorators and computes the client IP. It then runs the hooks, parsing, validation, handler and error handling (the route-running portion of this range), with a 404 path and a guard that raises FST_ERR_PROMISE_NOT_FULFILLED when nothing was sent. `createChild` and `runHooks` support encapsulation and hook chains.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Body parsing and validation",
+          "lineRange": [
+            981,
+            1117
+          ],
+          "explanation": "URL splitting and query parsing come first. `parseBody` follows Fastify's error codes (415 for missing media types, body limits, custom content-type parsers) and `hasForbiddenKeys` rejects `__proto__` and `constructor.prototype` keys to block prototype poisoning. `validate` runs the compiled validators for params, body, query and headers.",
+          "tourOrder": 9
+        },
+        {
+          "title": "inject response and factory",
+          "lineRange": [
+            1118,
+            1204
+          ],
+          "explanation": "`InjectResponse` and `parseSetCookie` give tests a light-my-request-shaped result including parsed cookies. The default export `Fastify(options)` creates the root instance and shared state: trust function, 1 MiB default body limit, request id generator and a redacting logger. It is what the Worker build gets whenever application code imports `fastify`.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "backend/wrangler.jsonc": {
+      "overview": "Wrangler configuration for the SK AURUM API deployed as a Cloudflare Worker. It points at the Worker entry, binds D1 and sets non-secret variables, and, importantly, aliases Fastify and its plugins to the eval-free fastify-lite stand-ins. It ties together the deployment side of tour step 9.",
+      "sections": [
+        {
+          "title": "Worker identity and flags",
+          "lineRange": [
+            1,
+            14
+          ],
+          "explanation": "Defines the worker name, pinned account, the entry `cloudflare/api-worker.ts` and the compatibility date. `nodejs_compat` enables Node APIs and `global_fetch_strictly_public` makes `fetch()` go to the public internet, which the comment says is needed so the publish-time call to the website is not routed internally and answered with 404.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Module aliases",
+          "lineRange": [
+            15,
+            28
+          ],
+          "explanation": "The bundler alias map replaces `fastify`, its cookie, cors, helmet, rate-limit and multipart plugins with lite versions, no-ops the swagger and static plugins, and stubs `sharp`. This is how unchanged application code avoids runtime code generation, which Workers forbid.",
+          "tourOrder": 9
+        },
+        {
+          "title": "D1 database binding",
+          "lineRange": [
+            29,
+            38
+          ],
+          "explanation": "Binds the D1 database as `DB` and names the `migrations` directory so `d1:migrate` applies the SQL files from the data-model step.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Routing, cron and vars",
+          "lineRange": [
+            39,
+            60
+          ],
+          "explanation": "Attaches the custom domain api.skaurum.com and disables workers.dev and preview URLs. A daily cron at 02:17 UTC runs enquiry retention. The `vars` block holds non-secret settings (secure cookies, console mail provider, R2 storage, CORS origins, revalidate URL); secrets are kept out and set with `wrangler secret put`.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "frontend/src/app/layout.tsx": {
+      "overview": "The Next.js App Router root layout. It loads the brand fonts as CSS variables, exports site-wide metadata and viewport settings, and renders the html and body shell. It also injects a pre-paint boot script and JSON-LD structured data. This is the first frontend file in tour step 10.",
+      "sections": [
+        {
+          "title": "Imports and fonts",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "Imports metadata types, `next/font/google`, global CSS and SEO helpers. Playfair Display (with italics) and Manrope are loaded with `display: swap` and exposed as CSS variables, which Tailwind tokens can then use.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Metadata and viewport",
+          "lineRange": [
+            22,
+            29
+          ],
+          "explanation": "`metadata` comes from `rootMetadata` in the SEO library. The viewport sets a fixed light color scheme and a theme color that duplicates a CSS token, because, as the comment notes, metadata cannot read CSS variables.",
+          "tourOrder": 10
+        },
+        {
+          "title": "RootLayout",
+          "lineRange": [
+            31,
+            45
+          ],
+          "explanation": "Renders `<html lang=\"en-IN\">` with both font variables and suppresses hydration warnings. A blocking inline script is placed first in `<body>` so it runs before paint, deliberately without an explicit `<head>` to avoid a React hydration race (error #418). Organization and website JSON-LD are emitted after the children.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "frontend/src/app/(site)/layout.tsx": {
+      "overview": "Layout for the (site) route group, which contains all public pages. It is a minimal wrapper that places every page inside SiteShell, so the header, footer and effects are shared without appearing in the URL.",
+      "sections": [
+        {
+          "title": "SiteLayout",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "Imports `SiteShell` and renders `children` inside it. Because (site) is a route group, this layout is nested under the root layout and wraps only the public pages, leaving other route trees such as admin free of the site chrome.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "frontend/src/components/layout/SiteShell.tsx": {
+      "overview": "Composes the complete site chrome around page content: providers, accessibility link, preloader, custom cursor, scroll progress, header, menu overlay, main region with page transitions, footer and floating WhatsApp button. It is a server component that mostly arranges client components.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Pulls in the Providers wrapper and each layout piece from sibling files.",
+          "tourOrder": 10
+        },
+        {
+          "title": "SiteShell composition",
+          "lineRange": [
+            13,
+            33
+          ],
+          "explanation": "The doc comment states it is used by the (site) layout and the component demo. Order matters: the skip link and preloader come first, then cursor and progress, header and menu overlay, then `<main id=\"main\" tabIndex={-1}>` (the skip link target) containing `PageTransition`, and finally the footer and WhatsApp button, all inside `Providers`.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "frontend/src/lib/config/site.config.ts": {
+      "overview": "Single source of truth for brand facts, contact details, navigation and category slugs. Components and SEO code import from here instead of hard-coding strings, and empty strings mean information not yet supplied, which the UI hides.",
+      "sections": [
+        {
+          "title": "Types and siteConfig",
+          "lineRange": [
+            1,
+            40
+          ],
+          "explanation": "Defines the nav item types and the `siteConfig` object: brand name, company suffix, taglines, contact data, social URLs, the site URL from `NEXT_PUBLIC_SITE_URL` (with a localhost default) and analytics provider read from the environment, with an `enabled` getter. It is `as const` for literal types.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Helpers",
+          "lineRange": [
+            42,
+            58
+          ],
+          "explanation": "`legalName` appends the suffix when set, `whatsappLink` builds a wa.me URL with the optional text URL-encoded, and `telLink`/`mailtoLink` are precomputed.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Navigation lists",
+          "lineRange": [
+            60,
+            78
+          ],
+          "explanation": "`primaryNav` is the four-link desktop header and `overlayNav` the eight-page overlay and footer list with a two-digit gold index.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Social links and categories",
+          "lineRange": [
+            80,
+            102
+          ],
+          "explanation": "`socialLinks` filters out empty URLs and maps keys to display labels. `categorySlugs` lists the six product category slugs as a const tuple.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "frontend/src/app/(site)/page.tsx": {
+      "overview": "The home page, an async server component that fetches CMS content and categories and renders the sections. It uses ISR with a 60-second revalidation window, the build-time flow from the architecture step, and composes motion and section components with text from content blocks.",
+      "sections": [
+        {
+          "title": "Imports and page config",
+          "lineRange": [
+            1,
+            23
+          ],
+          "explanation": "Imports section and motion components plus the content helpers. `export const revalidate = 60` enables ISR and `metadata` is built with `buildMetadata` from site config.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Data loading",
+          "lineRange": [
+            25,
+            28
+          ],
+          "explanation": "`getContent()` and `getCategories()` run in parallel via `Promise.all`. Neither throws, since the client falls back to bundled content, so the page always renders. `blockSteps` extracts the timeline data.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Hero, marquee and about",
+          "lineRange": [
+            29,
+            60
+          ],
+          "explanation": "Hero and marquee text, and the scrubbed about paragraph, come from named blocks read with the typed `blockString`/`blockStrings` helpers.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Products, values, vision",
+          "lineRange": [
+            62,
+            87
+          ],
+          "explanation": "Passes categories to the horizontal gallery, renders the why-choose cards and the vision and mission split.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Aims timeline and closing CTA",
+          "lineRange": [
+            89,
+            113
+          ],
+          "explanation": "The aims section is rendered only when steps exist. The closing call to action takes the headline, phone and WhatsApp number from CMS settings, with the secondary line as a fallback.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "frontend/src/lib/api-client.ts": {
+      "overview": "Typed client for the Fastify API. Server-side getters use ISR caching with tags and never throw: on missing config, timeout, non-2xx or malformed body they return bundled fallback content so the site always builds. Browser submission functions return a discriminated result for forms.",
+      "sections": [
+        {
+          "title": "Imports and constants",
+          "lineRange": [
+            1,
+            37
+          ],
+          "explanation": "Loads fallback.json, defines the 60 s revalidate and 4 s timeout, and the cache tags used for on-demand revalidation. `apiBase` returns null when `NEXT_PUBLIC_API_URL` is unset.",
+          "tourOrder": 11
+        },
+        {
+          "title": "fetchData",
+          "lineRange": [
+            39,
+            56
+          ],
+          "explanation": "A single GET helper using `AbortSignal.timeout` and Next's `revalidate` and `tags` options. It throws `NotFoundError` on 404, a generic error on other failures, and requires the `{ data }` envelope.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Content fetchers",
+          "lineRange": [
+            58,
+            112
+          ],
+          "explanation": "`getContent` merges API data over fallback blocks and settings so a partial CMS never blanks a section. `getCategories`, `getCategory` and `getOpenings` fall back on any error; only `getCategory` turns a real 404 into `null`. `toSummary` strips detail-only fields.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Submission result types",
+          "lineRange": [
+            114,
+            146
+          ],
+          "explanation": "`SubmitResult` is a union of ok, validation, rate_limited and network_error. `flattenDetails` normalizes several shapes of validation details into a field-to-message map for forms.",
+          "tourOrder": 11
+        },
+        {
+          "title": "post and exports",
+          "lineRange": [
+            148,
+            205
+          ],
+          "explanation": "`post` sends JSON with a fresh Idempotency-Key, maps 429 or RATE_LIMITED to a result with the Retry-After seconds, 400 or VALIDATION_ERROR to field errors, and everything else to user-friendly network errors. `submitEnquiry` and `submitCareerInterest` are thin wrappers.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "frontend/src/content/fallback.json": {
+      "overview": "Bundled copy of the site content used by api-client when the API is unavailable or incomplete. It mirrors the shapes returned by the API so pages render identically, and is also merged under live CMS data.",
+      "sections": [
+        {
+          "title": "Content blocks",
+          "lineRange": [
+            2,
+            49
+          ],
+          "explanation": "The `blocks` record holds keyed copy for home, about, vision, mission, why-choose items, future plans and steps, closing headline, founder bio, careers text and the privacy policy markdown. These are the keys read by `blockString`, `blockStrings` and `blockSteps`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Settings",
+          "lineRange": [
+            50,
+            66
+          ],
+          "explanation": "Site settings such as contact details, merged over live settings in `getContent`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Categories and openings",
+          "lineRange": [
+            67,
+            148
+          ],
+          "explanation": "Category detail objects with SEO text, empty items and media, used when the categories endpoint fails, plus an empty `openings` array.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "frontend/src/lib/content.ts": {
+      "overview": "Small typed readers for the loosely typed CMS blocks record, plus formatting helpers. Each reader degrades to an empty value so incomplete content never throws while rendering.",
+      "sections": [
+        {
+          "title": "Block readers",
+          "lineRange": [
+            1,
+            31
+          ],
+          "explanation": "`blockString` returns a non-blank string or a fallback, `blockStrings` filters an array to strings, and `blockSteps` validates `{title, body}` objects with `flatMap`, silently dropping malformed entries.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Formatting helpers",
+          "lineRange": [
+            33,
+            58
+          ],
+          "explanation": "`categoryWhatsAppText` builds a prefilled message, `telHref` strips formatting to make a tel: link, `formatDate` formats ISO dates in en-IN using UTC so server and browser output agree, and `pad2` converts a zero-based index into a two-digit label.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "frontend/src/lib/utils.ts": {
+      "overview": "Tiny shared utilities imported across the frontend, most importantly `cn`, the Tailwind-aware class merger.",
+      "sections": [
+        {
+          "title": "Tailwind merge setup and cn",
+          "lineRange": [
+            1,
+            23
+          ],
+          "explanation": "tailwind-merge is extended with the project's custom font-size tokens; otherwise `text-display-xl` would be treated as a colour and dropped next to a real text colour. `cn` combines clsx with this merger.",
+          "tourOrder": 12
+        },
+        {
+          "title": "hashString and clamp",
+          "lineRange": [
+            25,
+            36
+          ],
+          "explanation": "`hashString` is a deterministic 32-bit FNV-1a hash used for per-slug visual variation, and `clamp` bounds a number to a range.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "frontend/src/lib/motion/gsap.ts": {
+      "overview": "Client-only GSAP setup. Components import gsap and ScrollTrigger from here so plugins are registered once, and it holds shared easing, duration and stagger tokens.",
+      "sections": [
+        {
+          "title": "Usage contract",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "Marked `use client`. The comment documents the standard component pattern: a layout effect, a reduced-motion guard, `gsap.context` scoped to a ref and `ctx.revert()` cleanup, and animating only transform, opacity and clip-path.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Motion tokens",
+          "lineRange": [
+            23,
+            38
+          ],
+          "explanation": "Shared easing names, durations in seconds and the stagger range allowed by the design doc, kept in sync with CSS tokens.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Registration",
+          "lineRange": [
+            40,
+            51
+          ],
+          "explanation": "`registerGsap` registers ScrollTrigger and DrawSVGPlugin once, guarded by a flag and a window check, sets default easing and is invoked at import time.",
+          "tourOrder": 12
+        },
+        {
+          "title": "withWillChange and exports",
+          "lineRange": [
+            53,
+            67
+          ],
+          "explanation": "Returns tween callbacks that set `will-change` only while the tween runs and reset it after, then re-exports gsap and ScrollTrigger.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "frontend/src/hooks/useReducedMotion.ts": {
+      "overview": "A tiny client hook that reports whether the user has asked the OS for reduced motion. It wraps the generic useMediaQuery hook, and animation components use it to skip or simplify effects, as described in the Motion and UI Foundations tour step.",
+      "sections": [
+        {
+          "title": "Client directive and import",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "The `\"use client\"` directive marks this as a client-only module, since media queries need the browser. It builds on the shared `useMediaQuery` hook rather than reimplementing listener logic.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Reduced-motion hook",
+          "lineRange": [
+            5,
+            10
+          ],
+          "explanation": "Exports the media query string as a constant so other code (for example CSS-in-JS or tests) can reuse it. `useReducedMotion` passes `false` as the server fallback, so server rendering assumes motion is allowed and the value then updates live on the client if the preference changes.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "DESIGN.md": {
+      "overview": "The brand design system for SK AURUM, written as a YAML front matter of design tokens followed by prose guidance. It describes an all-white editorial luxury look with gold accents. The frontend tokens (Tailwind config, GSAP easing and durations) implement it, which is why it appears in the Motion and UI Foundations step.",
+      "sections": [
+        {
+          "title": "Design tokens front matter",
+          "lineRange": [
+            1,
+            153
+          ],
+          "explanation": "The YAML block defines machine-readable tokens: ink, gold and paper colour scales, gradients and hairlines, then typography styles, and further layout and component values. Notes in the file say gold gradients are for fills and lines only, never text.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Overview and brand decisions",
+          "lineRange": [
+            156,
+            175
+          ],
+          "explanation": "Explains the amendment that made white the primary colour and summarises the system in a decision table (mood, canvas, accent, rhythm, imagery, depth, anti-goals, resilience). It also states that the original brief wins on any conflict.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Colors, type, layout and depth",
+          "lineRange": [
+            176,
+            273
+          ],
+          "explanation": "Details how colour, typography, layout, elevation and shapes are used: black only as text and thin lines, deep gold for any gold text, and hairlines and tonal steps instead of heavy shadows.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Components",
+          "lineRange": [
+            274,
+            311
+          ],
+          "explanation": "Specifies how reusable components such as buttons and cards should look and behave so pages stay consistent.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Motion principles",
+          "lineRange": [
+            312,
+            353
+          ],
+          "explanation": "Defines the motion philosophy: every effect must communicate something, content works without JS and under reduced motion, and only transform, opacity and clip-path are animated. A token table gives the shared easing (cubic-bezier and GSAP power3.out) and bans overshoot and bounce, matching the constants in gsap.ts.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Voice, rules and responsiveness",
+          "lineRange": [
+            354,
+            405
+          ],
+          "explanation": "Covers copywriting voice, Do's and Don'ts, and responsive behaviour, giving contributors a checklist for staying on brand.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Change log",
+          "lineRange": [
+            406,
+            410
+          ],
+          "explanation": "A short history of design decisions so later readers can see why the system changed.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "frontend/src/lib/admin/api.ts": {
+      "overview": "The typed fetch wrapper that every admin screen uses to talk to the protected API. It always calls same-origin, adds the double-submit CSRF header on writes, converts the API error envelope into a typed error, and transparently refreshes an expired session once on 401. It is the client counterpart of the admin scope and guards described in the Admin Console tour step.",
+      "sections": [
+        {
+          "title": "Constants and error type",
+          "lineRange": [
+            1,
+            60
+          ],
+          "explanation": "The header comment documents the contract: same-origin calls so SameSite=Lax cookies are sent, CSRF header on writes, and a single refresh-and-retry on 401. `ApiErrorCode` is a string union with `(string & {})` so unknown server codes still type-check while autocomplete keeps the known ones. `AdminApiError` carries status, code, details and Retry-After.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Validation and cookie helpers",
+          "lineRange": [
+            62,
+            99
+          ],
+          "explanation": "`flattenDetails` normalises several possible validation-detail shapes (array of path/message, or a fieldErrors map) into a flat dotted-path map, keeping the first message per field. `readCookie` reads the non-httpOnly CSRF cookie and is safe on the server.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Login redirect hook and options",
+          "lineRange": [
+            101,
+            134
+          ],
+          "explanation": "`authHooks` is an exported object so tests can replace the redirect. The `redirecting` flag prevents repeated redirects and it never redirects when already on the login page. `buildUrl` drops empty query values.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Sending requests and mapping errors",
+          "lineRange": [
+            136,
+            192
+          ],
+          "explanation": "`send` builds headers, serialises JSON or passes FormData untouched so the browser sets the multipart boundary, and attaches the CSRF token for write methods. Network failures become a `NETWORK_ERROR` AdminApiError, but aborts are rethrown. `toError` parses the error envelope defensively and falls back to a generic message for non-JSON bodies.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Refresh and retry flow",
+          "lineRange": [
+            194,
+            228
+          ],
+          "explanation": "`refreshSession` shares one in-flight refresh promise among concurrent 401s, then clears it in a microtask. `adminRequestRaw` retries once after a successful refresh and otherwise redirects to login and throws. `skipRefresh` stops login and refresh calls from looping.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Convenience wrappers and helpers",
+          "lineRange": [
+            230,
+            287
+          ],
+          "explanation": "`adminRequest`, `apiData` and `apiList` unwrap the `{ data }` and `{ data, meta }` envelopes, with 204 returning null. `downloadFile` uses an object URL and a temporary anchor to save files through the same authenticated path. `errorMessage` turns any thrown value into user-friendly text, with a special message for rate limiting.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "frontend/src/lib/admin/hooks.ts": {
+      "overview": "A catalogue of TanStack Query hooks, one group per admin resource (session, content, categories, items, media, enquiries, careers, settings, users, audit). Each query uses the api.ts wrappers and each mutation invalidates the related query keys so screens refresh automatically. It sits between the admin UI and the API client in the Admin Console step.",
+      "sections": [
+        {
+          "title": "Imports, keys and invalidation",
+          "lineRange": [
+            1,
+            50
+          ],
+          "explanation": "A central `keys` object holds the query key roots so queries and invalidations agree. `useInvalidate` returns a helper that invalidates several keys in parallel.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Session and publishing",
+          "lineRange": [
+            52,
+            80
+          ],
+          "explanation": "`useMe` caches the current admin for five minutes with no retry, so a failed auth check surfaces fast. `usePublishedAt` reads the public content endpoint, and `usePublish` triggers publication then refreshes that timestamp.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Content blocks",
+          "lineRange": [
+            82,
+            101
+          ],
+          "explanation": "Lists content blocks and saves one by key (URL-encoded) with PUT, invalidating the content list.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Categories",
+          "lineRange": [
+            103,
+            154
+          ],
+          "explanation": "CRUD hooks for categories. Deleting also invalidates items, and reorder hooks use `onSettled` so the list refetches even if the request fails, which fits optimistic reordering in the UI.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Items",
+          "lineRange": [
+            156,
+            217
+          ],
+          "explanation": "Items are queried per category and the query is disabled until a category is selected. Mutations invalidate items and, where counts or media change, categories and media too.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Media",
+          "lineRange": [
+            219,
+            269
+          ],
+          "explanation": "Media lists keep previous data while paging. The upload hook first runs `prepareImage` in the browser, then builds FormData with text fields before the file so a streaming server sees them first.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Enquiries",
+          "lineRange": [
+            271,
+            327
+          ],
+          "explanation": "Paged, filterable enquiry queries plus status updates, an email-retry action and deletion by email address, which also invalidates career interests.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Careers",
+          "lineRange": [
+            329,
+            371
+          ],
+          "explanation": "Hooks for job openings and applicant interests; deleting an opening also invalidates interests.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Settings, users, audit and logout",
+          "lineRange": [
+            373,
+            427
+          ],
+          "explanation": "Settings, user management and the paged audit log follow the same pattern. `useLogout` skips the refresh logic since a 401 there is final.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "frontend/src/components/admin/ui.tsx": {
+      "overview": "The admin component library: buttons, form fields, layout pieces, query-state switch, pagination, tables and an accessible focus-trapped dialog. It uses design tokens only, 44px touch targets and relies on global focus-visible styles. Admin pages in the Admin Console step compose these instead of using raw HTML.",
+      "sections": [
+        {
+          "title": "Imports and kit conventions",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "A client component that pulls icons from lucide-react and uses the `cn` class merger. The header comment states the kit's principles: calm light theme, tokens only, large targets and visible focus.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Buttons",
+          "lineRange": [
+            20,
+            79
+          ],
+          "explanation": "Defines button variants (primary, secondary, ghost, danger) as class maps. `Button` forwards refs so callers can focus it, and `IconButton` provides a labelled icon-only version.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Form fields",
+          "lineRange": [
+            80,
+            274
+          ],
+          "explanation": "A shared control class and a `FieldShell` wire labels, hints and errors together, with `describedBy` producing the aria-describedby value. `TextField`, `TextAreaField`, `SelectField` and a keyboard-friendly `Switch` built on a native checkbox reuse it.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Layout components",
+          "lineRange": [
+            275,
+            387
+          ],
+          "explanation": "Page header, Card, Badge, Notice, Spinner and EmptyState give pages consistent structure and status messaging.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Query state and pagination",
+          "lineRange": [
+            388,
+            444
+          ],
+          "explanation": "`QueryState` is the standard loading, error or content switch for a TanStack Query result, with an optional retry button. `Pagination` renders page controls for list endpoints.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tables",
+          "lineRange": [
+            445,
+            464
+          ],
+          "explanation": "A scrollable, labelled table wrapper plus shared `th` and `td` class strings for consistent tables.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Focus-trapped dialog",
+          "lineRange": [
+            465,
+            601
+          ],
+          "explanation": "`Dialog` renders through a portal, remembers the previously focused element and restores it on close, locks body scroll, and focuses a `data-autofocus` element or the first focusable. Its key handler closes on Escape, cycles Tab within the panel, and stops propagation so nested dialogs work. It supports a side-panel variant.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Confirm dialog",
+          "lineRange": [
+            602,
+            643
+          ],
+          "explanation": "`ConfirmDialog` builds on Dialog for destructive confirmations, with busy and disabled states on the confirm button.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    ".github/workflows/ci.yml": {
+      "overview": "The GitHub Actions pipeline that gates every push and pull request to main. It runs static checks, backend tests on SQLite, frontend tests, builds including Cloudflare Worker dry runs, then Playwright end-to-end suites and Lighthouse budgets. It is the automation counterpart of the CI and Deployment step.",
+      "sections": [
+        {
+          "title": "Triggers and permissions",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "The header summarises the pipeline order. It runs on pushes and PRs to main, cancels superseded runs through a concurrency group and limits the token to read-only contents. All secrets are placeholders.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Lint and typecheck job",
+          "lineRange": [
+            20,
+            33
+          ],
+          "explanation": "Installs with a frozen lockfile on Node 22, then checks formatting, lint, typecheck and a separate Cloudflare-oriented backend typecheck.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Backend tests",
+          "lineRange": [
+            35,
+            64
+          ],
+          "explanation": "Sets placeholder secrets and console/local providers. Tests build their own SQLite DB from the migrations, mirroring D1. A second pass runs against fastify-lite, the subset used in the API Worker, and coverage is uploaded.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Frontend unit tests",
+          "lineRange": [
+            66,
+            76
+          ],
+          "explanation": "A short job that runs the frontend test suite.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Build job",
+          "lineRange": [
+            78,
+            102
+          ],
+          "explanation": "Waits for the three earlier jobs. Builds the monorepo, builds the OpenNext Worker bundle, runs a wrangler dry-run deploy to validate config, and builds the API Worker bundle, which must stay under the Free plan size limit.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Public e2e",
+          "lineRange": [
+            104,
+            124
+          ],
+          "explanation": "Installs Chromium and WebKit and runs the Playwright public suite, with API requests mocked; uploads the report.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Admin and integration e2e",
+          "lineRange": [
+            126,
+            163
+          ],
+          "explanation": "Runs migrations and seeds a local SQLite file, then starts the real API and production site to run admin and integration specs that write real rows.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Lighthouse CI",
+          "lineRange": [
+            165,
+            189
+          ],
+          "explanation": "Builds the site without an API URL on purpose, then audits URLs on the mobile preset and asserts budgets from lighthouserc.js.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "frontend/wrangler.jsonc": {
+      "overview": "Cloudflare Worker configuration for the SK AURUM website, built with Next.js through OpenNext. It names the Worker, pins the account, attaches the custom domains and declares the bindings OpenNext needs for its incremental cache. It is the website half of the CI and Deployment step.",
+      "sections": [
+        {
+          "title": "Identity and runtime",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Comments describe deploy usage and the need to create the bucket and database first. The Worker entry is the OpenNext output, with nodejs_compat enabled and a pinned compatibility date.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Domains and exposure",
+          "lineRange": [
+            10,
+            17
+          ],
+          "explanation": "Attaches the bare and www custom domains and turns off workers.dev and preview URLs so only the real domain serves traffic.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Assets, observability and self-reference",
+          "lineRange": [
+            18,
+            23
+          ],
+          "explanation": "Serves static assets via the ASSETS binding and enables observability. The service binding to itself is required by the OpenNext cache and must match the Worker name.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Cache storage bindings",
+          "lineRange": [
+            24,
+            35
+          ],
+          "explanation": "An R2 bucket stores the incremental cache, a D1 database holds the tag cache, and a Durable Object queue handles revalidation. The migration registers the DO class as SQLite-backed.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Images and build-time notes",
+          "lineRange": [
+            36,
+            42
+          ],
+          "explanation": "Adds an images binding and explains that the revalidation secret is a runtime secret, while NEXT_PUBLIC_* and API_URL values are read at build time.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "docs/DEPLOYMENT.md": {
+      "overview": "A step-by-step guide to deploying both Workers on Cloudflare's Free plan. It lists the architecture and costs, then walks through email, D1 and R2 setup, migrations, API and website deploys, testing, backups, troubleshooting and custom domains.",
+      "sections": [
+        {
+          "title": "Architecture and cost",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "A table maps each part (website, cache, API, database, media, email) to its location and config file, followed by the cost note.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Free plan fit and prerequisites",
+          "lineRange": [
+            20,
+            67
+          ],
+          "explanation": "Explains how the API is made to fit Free plan limits and what to prepare before starting.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Email and storage setup",
+          "lineRange": [
+            68,
+            98
+          ],
+          "explanation": "Setting up Resend email, then creating the D1 databases and R2 buckets.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Tables, content and owner login",
+          "lineRange": [
+            99,
+            124
+          ],
+          "explanation": "Applying migrations, seeding content and creating the owner account.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Deploying API and website",
+          "lineRange": [
+            125,
+            182
+          ],
+          "explanation": "Deploying the API Worker, then the website Worker, with the secrets and build-time variables each needs.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Testing and recovery",
+          "lineRange": [
+            183,
+            225
+          ],
+          "explanation": "A post-deploy test checklist, backup and rollback procedures, and troubleshooting.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Domain and manual steps",
+          "lineRange": [
+            226,
+            264
+          ],
+          "explanation": "Attaching the client's own domain and a list of the remaining manual actions.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "frontend/src/app/(site)/about/page.tsx": {
+      "overview": "About page route that renders CMS-backed about content with metadata, breadcrumb JSON-LD and links to the vision and founder pages.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/careers/page.tsx": {
+      "overview": "Careers route that loads careers content and open positions from the API in parallel and renders them with SEO metadata and breadcrumbs.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/contact/page.tsx": {
+      "overview": "Contact route combining CMS content and product categories to render the contact page with SEO metadata and breadcrumbs.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/founder/page.tsx": {
+      "overview": "Founder profile route rendering founder content with metadata, breadcrumb JSON-LD and the split-text and signature presentation.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/privacy-policy/page.tsx": {
+      "overview": "Privacy policy route that renders the draft policy markdown with a table of contents, extracted headings and a formatted last-updated date.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/products/[slug]/page.tsx": {
+      "overview": "Dynamic product category route that provides static params and per-category metadata, and renders the category body, gallery and enquiry panel with breadcrumbs and prev/next navigation.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/products/page.tsx": {
+      "overview": "Products index route that lists all product categories with SEO metadata and breadcrumbs.",
+      "sections": []
+    },
+    "frontend/src/app/(site)/vision-mission/page.tsx": {
+      "overview": "Vision and mission route that renders the approved statements as animated timeline sections with metadata and a closing call to action.",
+      "sections": []
+    },
+    "frontend/src/app/error.tsx": {
+      "overview": "Client-side error boundary that reports errors, reloads once on stale deployments and offers a retry action.",
+      "sections": []
+    },
+    "frontend/src/app/not-found.tsx": {
+      "overview": "404 page rendered for unknown routes, with a gold button back to the homepage.",
+      "sections": []
+    },
+    "frontend/src/app/robots.ts": {
+      "overview": "Generates robots metadata that allows crawlers and points them at the sitemap.",
+      "sections": []
+    },
+    "frontend/src/app/sitemap.ts": {
+      "overview": "Generates the XML sitemap from static routes and product category pages using absolute URLs.",
+      "sections": []
+    },
+    "frontend/src/components/forms/CareersInterestForm.tsx": {
+      "overview": "Client form for expressing interest in career openings, with react-hook-form and Zod validation, an anti-bot timing field, toast feedback and API submission.",
+      "sections": []
+    },
+    "frontend/src/components/forms/ContactForm.tsx": {
+      "overview": "Client enquiry form pre-filled from query parameters and product categories; validates with Zod and submits through the API with success and error states.",
+      "sections": []
+    },
+    "frontend/src/components/forms/FormParts.tsx": {
+      "overview": "Shared form UI pieces: a success panel that moves focus and respects reduced motion, an accessible status region, and a label-joining helper.",
+      "sections": []
+    },
+    "frontend/src/components/forms/fields.tsx": {
+      "overview": "Reusable accessible form field primitives (text, textarea, select, checkbox, honeypot, field message) built on forwardRef with described-by wiring.",
+      "sections": []
+    },
+    "frontend/src/components/forms/resolver.ts": {
+      "overview": "react-hook-form resolver adapter that normalizes values, runs a Zod schema and maps issues to field errors; also exports a blank-to-undefined helper.",
+      "sections": []
+    },
+    "frontend/src/components/sections/CareersSection.tsx": {
+      "overview": "Careers listing section that shows open roles or an empty state and scrolls to the interest form when a role is selected.",
+      "sections": []
+    },
+    "frontend/src/components/sections/CategoryBody.tsx": {
+      "overview": "Product category body section that lists items with selection state, feeding the selected item into the enquiry panel.",
+      "sections": []
+    },
+    "frontend/src/components/sections/EnquiryPanel.tsx": {
+      "overview": "Enquiry call-to-action panel offering WhatsApp, phone and form paths, pre-filled with category and item context.",
+      "sections": []
+    },
+    "frontend/src/components/sections/PageHero.tsx": {
+      "overview": "Shared page hero header with eyebrow, title, lead text and a motion-enabled headline reveal.",
+      "sections": []
+    },
+    "frontend/src/components/sections/PulsingWhatsApp.tsx": {
+      "overview": "Floating WhatsApp button that pulses while on screen, using IntersectionObserver to pause when scrolled out of view.",
+      "sections": []
+    },
+    "frontend/src/components/sections/Section.tsx": {
+      "overview": "Layout primitive section wrapper with tone, width and bleed options and a labelled region.",
+      "sections": []
+    },
+    "frontend/src/components/seo/JsonLd.tsx": {
+      "overview": "Component that emits a JSON-LD script tag with safely serialized structured data.",
+      "sections": []
+    },
+    "frontend/src/components/ui/ContactTiles.tsx": {
+      "overview": "Grid of contact method tiles (phone, email, WhatsApp) built from site configuration.",
+      "sections": []
+    },
+    "frontend/src/components/ui/GoldButton.tsx": {
+      "overview": "Gold accent button that renders an anchor for external, mailto and tel links and a button otherwise, with an optional arrow.",
+      "sections": []
+    },
+    "frontend/src/components/ui/Markdown.tsx": {
+      "overview": "Renders a markdown subset (headings, paragraphs, lists, inline links and emphasis) into React elements with generated heading IDs.",
+      "sections": []
+    },
+    "frontend/src/hooks/useHydrated.ts": {
+      "overview": "Hook that reports whether the component has hydrated on the client, implemented with useSyncExternalStore.",
+      "sections": []
+    },
+    "frontend/src/lib/markdown.ts": {
+      "overview": "Lightweight markdown parser that produces block and inline token trees, slug-based heading IDs, heading extraction and leading-quote splitting.",
+      "sections": []
+    },
+    "frontend/src/lib/schemas.ts": {
+      "overview": "Zod schemas for the enquiry and career interest forms, defining field length limits, the phone pattern and validation messages.",
+      "sections": []
+    },
+    "frontend/src/lib/seo.ts": {
+      "overview": "SEO helpers: an absolute URL builder, metadata builder with canonical and robots directives, root metadata, and organization, website and breadcrumb JSON-LD generators.",
+      "sections": []
+    },
+    "frontend/src/lib/stale-deploy.ts": {
+      "overview": "Detects stale-deployment chunk-load errors and reloads the page at most once per window, guarded by sessionStorage.",
+      "sections": []
+    },
+    "frontend/src/app/(dev)/components/ComponentsDemo.tsx": {
+      "overview": "Developer-only showcase page that renders every UI, motion, form and layout component with sample props so the design system can be reviewed visually in one place.",
+      "sections": []
+    },
+    "frontend/src/app/(dev)/components/page.tsx": {
+      "overview": "Next.js route for the dev-only /components page; forces dynamic rendering and mounts the ComponentsDemo client showcase.",
+      "sections": []
+    },
+    "frontend/src/app/(dev)/layout.tsx": {
+      "overview": "Layout for the (dev) route group that wraps dev pages in the SiteShell and marks them noindex via metadata.",
+      "sections": []
+    },
+    "frontend/src/app/manifest.ts": {
+      "overview": "Generates the PWA web app manifest (name, colours, icons) from the central site configuration.",
+      "sections": []
+    },
+    "frontend/src/app/opengraph-image.tsx": {
+      "overview": "Edge-generated default Open Graph image using next/og ImageResponse with the bundled Playfair Display font and brand tokens hard-coded because CSS variables are unavailable.",
+      "sections": []
+    },
+    "frontend/src/components/layout/BackToTop.tsx": {
+      "overview": "Footer button that scrolls the page back to the top through the smooth-scroll API (Lenis or native).",
+      "sections": []
+    },
+    "frontend/src/components/layout/CustomCursor.tsx": {
+      "overview": "Fine-pointer custom cursor: an ink dot with a trailing gold ring animated by GSAP, reacting to data-cursor view/magnet targets, text inputs and paragraphs; disabled on touch and under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/layout/FloatingWhatsApp.tsx": {
+      "overview": "Floating WhatsApp contact button that appears after scrolling, linking to the configured WhatsApp chat and respecting reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/layout/Footer.tsx": {
+      "overview": "Site footer with brand wordmark, navigation, product category and contact columns, social links and legal line, drawing copy from site config and the fallback content JSON.",
+      "sections": []
+    },
+    "frontend/src/components/layout/FooterWordmark.tsx": {
+      "overview": "Oversized brand wordmark in the footer that animates in on scroll with GSAP, static under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/layout/Header.tsx": {
+      "overview": "Sticky site header with logo, primary navigation highlighting the active route, and the menu toggle; condenses on scroll and exposes the isActive path matcher.",
+      "sections": []
+    },
+    "frontend/src/components/layout/Logo.tsx": {
+      "overview": "Brand logo link component rendering the SK AURUM mark image with accessible label from site config.",
+      "sections": []
+    },
+    "frontend/src/components/layout/MenuOverlay.tsx": {
+      "overview": "Full-screen navigation overlay listing all pages with staggered line reveals and pinned call/WhatsApp/email actions; traps focus, closes on Escape or route change and locks scrolling while open.",
+      "sections": []
+    },
+    "frontend/src/components/layout/PageTransition.tsx": {
+      "overview": "Route transition wrapper that fades/slides in each new page with a gold edge sweep, resets scroll, moves focus to the page h1 and announces the new title for assistive tech.",
+      "sections": []
+    },
+    "frontend/src/components/layout/Preloader.tsx": {
+      "overview": "Once-per-session branded preloader (gold SK ring, AURUM letters, progress bar, curtain split) with an inline boot script to avoid flashes; skippable, skipped under reduced motion, and signals completion through the UI store.",
+      "sections": []
+    },
+    "frontend/src/components/layout/ScrollProgress.tsx": {
+      "overview": "Thin gold reading-progress bar fixed to the top of the viewport that tracks page scroll position.",
+      "sections": []
+    },
+    "frontend/src/components/layout/SkipLink.tsx": {
+      "overview": "Accessibility skip-to-content link that becomes visible on keyboard focus.",
+      "sections": []
+    },
+    "frontend/src/components/motion/FadeIn.tsx": {
+      "overview": "Generic scroll-triggered fade/slide-in wrapper using GSAP ScrollTrigger, gated on the preloader finishing and disabled under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/motion/HeroBackdrop.tsx": {
+      "overview": "Hero background wrapper that lazily mounts the animated canvas field only when motion is allowed, the device is not low power and the pointer is fine, otherwise showing a static gradient.",
+      "sections": []
+    },
+    "frontend/src/components/motion/HeroBackdropCanvas.tsx": {
+      "overview": "2D canvas renderer for the hero field of drifting champagne orbs and gold motes, coloured from design tokens, with mouse parallax, DPR capping and pausing when off-screen or hidden.",
+      "sections": []
+    },
+    "frontend/src/components/motion/HorizontalScrollGallery.tsx": {
+      "overview": "Product category gallery that pins and scrubs horizontally on wide screens with motion, and falls back to an accessible CSS scroll-snap carousel on small screens or reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/motion/ImageReveal.tsx": {
+      "overview": "Image wrapper that reveals its picture with a scroll-triggered clip-path wipe and slight scale using GSAP.",
+      "sections": []
+    },
+    "frontend/src/components/motion/MagneticButton.tsx": {
+      "overview": "Wrapper giving buttons a magnetic pull toward the pointer on fine-pointer devices, and opting them into the custom cursor magnet mode.",
+      "sections": []
+    },
+    "frontend/src/components/motion/Marquee.tsx": {
+      "overview": "Infinite brand-word marquee with alternating filled/outlined type whose speed and direction follow scroll velocity; static wrapped list under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/motion/ParallaxLayer.tsx": {
+      "overview": "Wrapper that translates its children at a configurable speed relative to scroll for a parallax effect, disabled under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/motion/ScrubbedParagraph.tsx": {
+      "overview": "Paragraph whose words brighten from muted to ink as the user scrolls, scrubbed by GSAP ScrollTrigger.",
+      "sections": []
+    },
+    "frontend/src/components/motion/SignatureSVG.tsx": {
+      "overview": "Founder signature SVG that draws its stroke path in on scroll using stroke-dash animation.",
+      "sections": []
+    },
+    "frontend/src/components/motion/SmoothScrollProvider.tsx": {
+      "overview": "React context provider running Lenis smooth scroll on the GSAP ticker, with native fallbacks, scroll lock/unlock and a useSmoothScroll hook for scrollTo; disabled under reduced motion and on coarse pointers.",
+      "sections": []
+    },
+    "frontend/src/components/motion/SplitTextReveal.tsx": {
+      "overview": "Headline component that splits text into words/characters and reveals them with a staggered masked rise, waiting for the preloader and falling back to plain text under reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/motion/TiltCard.tsx": {
+      "overview": "Card wrapper that tilts in 3D toward the pointer with a moving sheen on fine-pointer devices, clamped to a maximum angle.",
+      "sections": []
+    },
+    "frontend/src/components/motion/Timeline.tsx": {
+      "overview": "Vertical process timeline rendering numbered content steps with a gold progress line drawn on scroll.",
+      "sections": []
+    },
+    "frontend/src/components/motion/heroField.ts": {
+      "overview": "Pure helper module that generates deterministic orb and mote particle layouts for the hero backdrop canvas from a seeded PRNG and hex colour parsing.",
+      "sections": []
+    },
+    "frontend/src/components/motion/splitText.tsx": {
+      "overview": "Provides a helper that flattens React children into plain text and splits them into word and character tokens for staged reveal animations.",
+      "sections": []
+    },
+    "frontend/src/components/providers/Providers.tsx": {
+      "overview": "Client-side root provider that wraps the app in the TanStack Query client, the toast provider and the smooth-scroll provider.",
+      "sections": []
+    },
+    "frontend/src/components/sections/ClosingCta.tsx": {
+      "overview": "Closing call-to-action section on the site that splits a headline into sentences and offers phone, WhatsApp and magnetic-button contact actions.",
+      "sections": []
+    },
+    "frontend/src/components/sections/FounderFrame.tsx": {
+      "overview": "Founder portrait section that animates corner frame accents into place with GSAP and respects reduced-motion preferences.",
+      "sections": []
+    },
+    "frontend/src/components/sections/HomeHero.tsx": {
+      "overview": "Home page hero section that renders an eyebrow, headline with an emphasised word, and tagline together with the animated hero backdrop and CTAs.",
+      "sections": []
+    },
+    "frontend/src/components/sections/ProductGallery.tsx": {
+      "overview": "Category product gallery that lays out media thumbnails in aspect-ratio plates and opens them in a lazily loaded lightbox.",
+      "sections": []
+    },
+    "frontend/src/components/sections/ProductGrid.tsx": {
+      "overview": "Product category grid with filter chips whose selection is synced to the URL query string and to the browser history.",
+      "sections": []
+    },
+    "frontend/src/components/sections/ValueCardGrid.tsx": {
+      "overview": "Grid of value cards with a GSAP staggered entrance and optional connector line, respecting reduced motion.",
+      "sections": []
+    },
+    "frontend/src/components/sections/VisionMissionSplit.tsx": {
+      "overview": "Two-column vision and mission section with a GSAP timeline that draws a divider line and opens the two panels' clip paths.",
+      "sections": []
+    },
+    "frontend/src/components/ui/CategoryCover.tsx": {
+      "overview": "Presentational cover for a product category that renders either the category image or the CategoryPlate fallback.",
+      "sections": []
+    },
+    "frontend/src/components/ui/CategoryPanel.tsx": {
+      "overview": "Interactive category card with a magnetic tilt on fine pointers, a draw-on icon animation and a cover image, linking into the category page.",
+      "sections": []
+    },
+    "frontend/src/components/ui/CategoryPlate.tsx": {
+      "overview": "Generated gradient plate used as a category placeholder, with its angle and glow position derived deterministically from the category slug.",
+      "sections": []
+    },
+    "frontend/src/components/ui/GoldGradientText.tsx": {
+      "overview": "Typographic wrapper that renders text with a gold gradient fill and an optional shimmer and italic style.",
+      "sections": []
+    },
+    "frontend/src/components/ui/Lightbox.tsx": {
+      "overview": "Accessible full-screen image lightbox with keyboard navigation, focus trapping, swipe gestures and smooth-scroll pausing.",
+      "sections": []
+    },
+    "frontend/src/components/ui/Skeleton.tsx": {
+      "overview": "Loading placeholder block with an accessible label, used while content is fetched.",
+      "sections": []
+    },
+    "frontend/src/components/ui/SpotlightCard.tsx": {
+      "overview": "Card wrapper that tracks the pointer and writes spotlight coordinates as CSS variables, only on fine-pointer devices.",
+      "sections": []
+    },
+    "frontend/src/components/ui/TableOfContents.tsx": {
+      "overview": "Sticky table of contents that highlights the section currently in view via IntersectionObserver and smooth-scrolls on click.",
+      "sections": []
+    },
+    "frontend/src/components/ui/ValueCard.tsx": {
+      "overview": "Numbered value card showing an icon, title and index, with a draw-on icon animation when it enters the viewport.",
+      "sections": []
+    },
+    "frontend/src/hooks/useFinePointer.ts": {
+      "overview": "Hook that reports whether the primary input is a fine pointer such as a mouse, built on the media-query hook.",
+      "sections": []
+    },
+    "frontend/src/hooks/useIsomorphicLayoutEffect.ts": {
+      "overview": "Exports a layout-effect hook that falls back to useEffect during server rendering to avoid SSR warnings.",
+      "sections": []
+    },
+    "frontend/src/hooks/useLowPower.ts": {
+      "overview": "Hook and helper that detect a low-power device state from the Navigator API using useSyncExternalStore.",
+      "sections": []
+    },
+    "frontend/src/hooks/useMediaQuery.ts": {
+      "overview": "Generic media-query hook built on useSyncExternalStore that returns a server-safe default during rendering.",
+      "sections": []
+    },
+    "frontend/src/hooks/usePreloaderGate.ts": {
+      "overview": "Hook that decides when the preloader can be dismissed, combining the UI store flag with a forced timeout.",
+      "sections": []
+    },
+    "frontend/src/lib/category-icons.ts": {
+      "overview": "Maps each product category icon key to a lucide icon component and provides a type guard for valid keys.",
+      "sections": []
+    },
+    "frontend/src/lib/lightbox.ts": {
+      "overview": "Tiny module that derives the shared-element layout id used to link a gallery thumbnail to its lightbox stage.",
+      "sections": []
+    },
+    "frontend/src/lib/motion/draw.ts": {
+      "overview": "Hook that draws SVG strokes in on scroll entry through a GSAP context, skipped when reduced motion is set.",
+      "sections": []
+    },
+    "frontend/src/lib/types.ts": {
+      "overview": "Shared TypeScript type definitions for content, categories, products, media, site settings, careers and fallback data.",
+      "sections": []
+    },
+    "frontend/src/lib/value-icons.ts": {
+      "overview": "Defines the ordered icon set for the five value propositions and returns an icon by index with wraparound and a default.",
+      "sections": []
+    },
+    "frontend/src/stores/ui.ts": {
+      "overview": "Zustand-style UI store holding global interface flags such as preloader state and mobile menu visibility.",
+      "sections": []
+    },
+    "backend/src/api-prefix.ts": {
+      "overview": "Single-constant module exporting the shared /api/v1 path prefix used for route registration and cookie paths.",
+      "sections": []
+    },
+    "backend/src/lib/antispam.ts": {
+      "overview": "Anti-spam and safety helpers for public forms: honeypot/fill-time bot detection, deterministic JSON fingerprinting for idempotency, and HTML escaping for emails.",
+      "sections": []
+    },
+    "backend/src/lib/cache.ts": {
+      "overview": "In-memory LRU response cache for public GET endpoints with weak ETag generation, If-None-Match matching and Cache-Control headers that return 304 when clients are current.",
+      "sections": []
+    },
+    "backend/src/lib/csv.ts": {
+      "overview": "Minimal CSV serialiser with formula-injection-safe cell escaping, used for admin exports.",
+      "sections": []
+    },
+    "backend/src/lib/diff.ts": {
+      "overview": "Computes before/after field diffs between two records for audit log entries.",
+      "sections": []
+    },
+    "backend/src/lib/ids.ts": {
+      "overview": "Identifier helpers: random fake IDs for silently-dropped bot submissions and URL slug generation.",
+      "sections": []
+    },
+    "backend/src/lib/pagination.ts": {
+      "overview": "Pagination constants, Zod query schema and helpers that turn page/pageSize query params into skip/take and build response meta.",
+      "sections": []
+    },
+    "backend/src/lib/prisma-errors.ts": {
+      "overview": "Predicates that recognise Prisma unique-constraint (P2002) and record-not-found (P2025) errors.",
+      "sections": []
+    },
+    "backend/src/lib/reorder.ts": {
+      "overview": "Validation helper for reorder requests ensuring the submitted IDs exactly match the existing set.",
+      "sections": []
+    },
+    "backend/src/lib/sanitize.ts": {
+      "overview": "Text sanitisation for user and admin input: strips HTML, normalises whitespace and control characters for plain text and Markdown.",
+      "sections": []
+    },
+    "backend/src/modules/audit/audit.repository.ts": {
+      "overview": "Prisma data access for the audit log: inserting entries, paginated filtered listing and retention deletion.",
+      "sections": []
+    },
+    "backend/src/modules/audit/audit.routes.ts": {
+      "overview": "Admin audit log endpoint plus the auditFor helper that provides a per-app AuditService instance.",
+      "sections": []
+    },
+    "backend/src/modules/audit/audit.schemas.ts": {
+      "overview": "Zod schemas for audit log query parameters, entry shape and the paginated list response.",
+      "sections": []
+    },
+    "backend/src/modules/auth/auth.routes.ts": {
+      "overview": "Admin authentication endpoints (login, refresh, logout) with session cookie management and the /me endpoint for the current admin.",
+      "sections": []
+    },
+    "backend/src/modules/auth/auth.schemas.ts": {
+      "overview": "Zod schemas for admin roles, login body and login/refresh/me response envelopes.",
+      "sections": []
+    },
+    "backend/src/modules/careers/careers.repository.ts": {
+      "overview": "Prisma data access for career openings and career-interest submissions, including counts and listing.",
+      "sections": []
+    },
+    "backend/src/modules/careers/careers.routes.ts": {
+      "overview": "Public careers endpoints (cached openings list, rate-limited interest submission) and admin endpoints for managing openings and exporting interests as CSV.",
+      "sections": []
+    },
+    "backend/src/modules/careers/careers.schemas.ts": {
+      "overview": "Zod schemas for career interest submissions, public and admin opening shapes, CRUD bodies, queries and responses.",
+      "sections": []
+    },
+    "backend/src/modules/careers/careers.service.ts": {
+      "overview": "Careers business logic: bot-filtered interest submissions with sanitisation and owner email notification, opening CRUD with audit diffs, and interest CSV export.",
+      "sections": []
+    },
+    "backend/src/modules/categories/categories.repository.ts": {
+      "overview": "Prisma data access for product categories with their media, items and gallery ordering.",
+      "sections": []
+    },
+    "backend/src/modules/categories/categories.routes.ts": {
+      "overview": "Public cached category listing/detail endpoints and admin endpoints for category CRUD, reordering and gallery ordering.",
+      "sections": []
+    },
+    "backend/src/modules/categories/categories.schemas.ts": {
+      "overview": "Zod schemas for category icon keys, public summary/detail, admin shape, CRUD and reorder bodies, and response envelopes.",
+      "sections": []
+    },
+    "backend/src/modules/categories/categories.service.ts": {
+      "overview": "Category business logic mapping rows to public/admin shapes and implementing CRUD, slug uniqueness, reordering, gallery ordering and media purge with audit logging.",
+      "sections": []
+    },
+    "backend/src/modules/content/content.keys.ts": {
+      "overview": "Registry of editable site content keys with per-key Zod validators and sanitisers (plain text, Markdown, lists, dates).",
+      "sections": []
+    },
+    "backend/src/modules/content/content.mapper.ts": {
+      "overview": "Maps site settings rows to the public site settings shape.",
+      "sections": []
+    },
+    "backend/src/modules/content/content.repository.ts": {
+      "overview": "Prisma data access for content blocks and site settings.",
+      "sections": []
+    },
+    "backend/src/modules/content/content.routes.ts": {
+      "overview": "Public cached content endpoint and admin endpoints to list, read and update content blocks.",
+      "sections": []
+    },
+    "backend/src/modules/content/content.schemas.ts": {
+      "overview": "Zod schemas for site settings, public content response, content key params, content blocks and update body.",
+      "sections": []
+    },
+    "backend/src/modules/content/content.service.ts": {
+      "overview": "Content service that reads public site settings and admin content blocks, validates and sanitizes updates to known content keys, and writes audit entries with cache invalidation.",
+      "sections": []
+    },
+    "backend/src/modules/enquiries/enquiries.email.ts": {
+      "overview": "Builds the owner notification and visitor acknowledgement emails for new enquiries, HTML-escaping user-supplied fields.",
+      "sections": []
+    },
+    "backend/src/modules/health/health.repository.ts": {
+      "overview": "Minimal repository exposing a database ping query used by readiness checks.",
+      "sections": []
+    },
+    "backend/src/modules/health/health.routes.ts": {
+      "overview": "Fastify routes exposing liveness and readiness health-check endpoints.",
+      "sections": []
+    },
+    "backend/src/modules/health/health.schemas.ts": {
+      "overview": "Zod response envelope schemas for liveness and readiness endpoints.",
+      "sections": []
+    },
+    "backend/src/modules/health/health.service.ts": {
+      "overview": "Health service reporting liveness and database-backed readiness, translating DB failures into an unavailable error.",
+      "sections": []
+    },
+    "backend/src/modules/items/items.repository.ts": {
+      "overview": "Prisma repository for product items, covering filtered listing, CRUD, ordering within categories and gallery media ordering.",
+      "sections": []
+    },
+    "backend/src/modules/items/items.routes.ts": {
+      "overview": "Admin Fastify routes for product items: list, get, create, update, publish/unpublish, delete, reorder and gallery reorder, with role guards and auditing.",
+      "sections": []
+    },
+    "backend/src/modules/items/items.schemas.ts": {
+      "overview": "Zod schemas for admin product items, item queries, create/update/reorder bodies and response envelopes.",
+      "sections": []
+    },
+    "backend/src/modules/items/items.service.ts": {
+      "overview": "Product item business logic: slug generation, sanitized create/update with field diff auditing, publishing, deletion with media purge, and category/gallery reordering.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.mapper.ts": {
+      "overview": "Mappers converting stored media asset rows into public and admin API shapes, including safe parsing of the variants JSON column.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.purge.ts": {
+      "overview": "Media purger that deletes MediaAsset rows then best-effort removes their stored files and variants, logging storage failures.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.repository.ts": {
+      "overview": "Prisma repository for media assets: create, list with category/item filters, lookup, alt-text updates, deletion and ordering.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.routes.ts": {
+      "overview": "Admin Fastify routes for media: multipart image upload with size limit, list, get, alt-text update and delete, guarded by role and audited.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.schemas.ts": {
+      "overview": "Zod schemas for public/admin media objects, upload fields, alt-text updates, list queries, reorder bodies and responses.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.service.ts": {
+      "overview": "Media business logic: sniffs and validates uploaded image types, stores files via the storage provider, records assets, and supports listing, alt-text edits and audited deletion with purge.",
+      "sections": []
+    },
+    "backend/src/modules/publish/publish.routes.ts": {
+      "overview": "Admin route that triggers a site publish, revalidating the frontend cache, guarded by role and audited.",
+      "sections": []
+    },
+    "backend/src/modules/settings/settings.repository.ts": {
+      "overview": "Repository for reading and writing the site settings content block.",
+      "sections": []
+    },
+    "backend/src/modules/settings/settings.routes.ts": {
+      "overview": "Admin routes to read and update site settings, with role guard and auditing.",
+      "sections": []
+    },
+    "backend/src/modules/settings/settings.schemas.ts": {
+      "overview": "Zod schemas for partial site settings updates (HTTPS-only URLs or empty) and the settings response.",
+      "sections": []
+    },
+    "backend/src/modules/settings/settings.service.ts": {
+      "overview": "Settings service merging sanitized partial updates into site settings, diffing changes for the audit log and invalidating caches.",
+      "sections": []
+    },
+    "backend/src/modules/users/users.repository.ts": {
+      "overview": "Thin Prisma repository for admin user records.",
+      "sections": []
+    },
+    "backend/src/modules/users/users.routes.ts": {
+      "overview": "Owner-only admin routes for listing, creating and deleting admin users, with auditing.",
+      "sections": []
+    },
+    "backend/src/modules/users/users.schemas.ts": {
+      "overview": "Zod schemas for admin users, create-user bodies, id params and response envelopes.",
+      "sections": []
+    },
+    "backend/src/modules/users/users.service.ts": {
+      "overview": "Admin user management service: paginated listing, creation with strong-password enforcement and hashing, and deletion guarded against self-removal, all audited.",
+      "sections": []
+    },
+    "backend/src/plugins/rate-limit.ts": {
+      "overview": "Fastify rate-limit plugin with global per-IP limits and route-level helpers for enquiry and login throttling, returning RATE_LIMITED app errors.",
+      "sections": []
+    },
+    "backend/cloudflare/https-redirect.ts": {
+      "overview": "Helper that redirects plain-HTTP requests to HTTPS with a 308 for non-localhost hosts, protecting credentials on workers.dev and custom domains.",
+      "sections": []
+    },
+    "backend/cloudflare/zod-jitless.ts": {
+      "overview": "Side-effect module imported first by the API Worker that switches Zod to jitless mode, since Workers forbid new Function.",
+      "sections": []
+    },
+    "backend/prisma/seed-data.ts": {
+      "overview": "Single source of approved SK AURUM site copy: content blocks, product categories, site settings, career openings and the draft privacy policy, used by the seed and the frontend fallback export.",
+      "sections": []
+    },
+    "backend/prisma/seed.ts": {
+      "overview": "Idempotent database seed that upserts content blocks, categories and the singleton site settings from seed-data without overwriting admin edits by default; runnable as a CLI.",
+      "sections": []
+    },
+    "backend/scripts/fallback-export.ts": {
+      "overview": "Script that regenerates frontend/src/content/fallback.json from seed-data so the website has offline fallback content matching the API contract.",
+      "sections": []
+    },
+    "backend/src/cli/admin-create.ts": {
+      "overview": "CLI (admin:create) that prompts for owner credentials and creates the OWNER admin account in the local database.",
+      "sections": []
+    },
+    "backend/src/cli/d1.ts": {
+      "overview": "CLI for Cloudflare D1 content and admin management: runs seed or admin creation against a temporary migrated SQLite file, dumps the result to SQL and applies it via wrangler (remote or --local).",
+      "sections": []
+    },
+    "backend/src/cli/db-diff.ts": {
+      "overview": "CLI (db:diff) that generates the next numbered D1 migration SQL by diffing prisma/schema.prisma against a scratch database built from existing migrations.",
+      "sections": []
+    },
+    "backend/src/cli/migrate.ts": {
+      "overview": "CLI (db:migrate) that applies pending SQL migrations to the local SQLite database from DATABASE_URL.",
+      "sections": []
+    },
+    "backend/src/cli/openapi-export.ts": {
+      "overview": "CLI (openapi:export) that builds the app with dummy settings and writes the generated OpenAPI spec to backend/openapi.json without a database.",
+      "sections": []
+    },
+    "backend/src/cli/prompt.ts": {
+      "overview": "Terminal prompt helpers for CLIs: hidden password input in raw mode, email input, and credential collection with confirmation.",
+      "sections": []
+    },
+    "backend/src/cli/retention.ts": {
+      "overview": "CLI (job:retention) that runs the privacy data-retention job once against the local database and exits.",
+      "sections": []
+    },
+    "backend/src/db/migrate.ts": {
+      "overview": "Applies numbered SQL migrations from backend/migrations to a better-sqlite3 database, tracking them in a D1-compatible d1_migrations table.",
+      "sections": []
+    },
+    "backend/src/db/node.ts": {
+      "overview": "Node-side Prisma client factory using the better-sqlite3 adapter over a file: DATABASE_URL.",
+      "sections": []
+    },
+    "backend/src/db/sql-dump.ts": {
+      "overview": "Turns the rows of a SQLite database into INSERT statements so data prepared locally can be applied to D1 via wrangler.",
+      "sections": []
+    },
+    "backend/src/jobs/retention.ts": {
+      "overview": "Privacy data-retention job that deletes old enquiries, career interests, expired idempotency records and dead refresh tokens, audits the counts, and schedules daily runs on Node.",
+      "sections": []
+    },
+    "backend/src/lib/admin-account.ts": {
+      "overview": "Creates or resets the OWNER admin account with email validation and password strength checks, never shipping default credentials.",
+      "sections": []
+    },
+    "backend/src/lib/clock.ts": {
+      "overview": "Injectable clock abstraction with a system clock and a fixed clock for deterministic tests.",
+      "sections": []
+    },
+    "backend/src/lib/hash.ts": {
+      "overview": "SHA-256 helpers for salted IP hashing and hex digests.",
+      "sections": []
+    },
+    "backend/src/lib/logger.ts": {
+      "overview": "Builds pino logger options with sensitive-field redaction and optional pino-pretty output in development.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/console.ts": {
+      "overview": "Mailer implementation that logs outgoing messages instead of sending them, for development.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/index.ts": {
+      "overview": "Mailer barrel and factory that re-exports mailer types and implementations and selects Resend, SMTP or console based on MAIL_PROVIDER.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/memory.ts": {
+      "overview": "In-memory mailer used by tests to capture sent messages and simulate delivery failures.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/resend.ts": {
+      "overview": "Mailer implementation that posts transactional emails to the Resend HTTP API, with a request timeout and status-only error reporting.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/smtp.ts": {
+      "overview": "Mailer implementation that sends through a Nodemailer SMTP transport, enabling TLS on port 465 and optional credentials; a transport can be injected for tests.",
+      "sections": []
+    },
+    "backend/src/lib/mailer/types.ts": {
+      "overview": "Shared mail contract: the MailMessage shape and the Mailer interface that every delivery adapter implements.",
+      "sections": []
+    },
+    "backend/src/lib/password.ts": {
+      "overview": "PBKDF2-SHA256 password hashing and verification over WebCrypto, plus the password strength policy (length bounds and character-class mix).",
+      "sections": []
+    },
+    "backend/src/lib/storage/cloudinary.ts": {
+      "overview": "Cloudinary REST storage adapter that signs upload and destroy requests with SHA-1 and calls the API through fetch without an SDK.",
+      "sections": []
+    },
+    "backend/src/lib/storage/local.ts": {
+      "overview": "Local-disk storage adapter that writes uploads under random names in UPLOAD_DIR and validates extensions and keys to block path traversal.",
+      "sections": []
+    },
+    "backend/src/lib/storage/memory.ts": {
+      "overview": "In-memory storage test double that keeps objects in a Map and can be switched into a failure mode.",
+      "sections": []
+    },
+    "backend/src/lib/storage/types.ts": {
+      "overview": "Storage contract types: PutOptions, StoredObject and the StorageProvider interface shared by every storage adapter.",
+      "sections": []
+    },
+    "backend/src/modules/auth/auth.repository.ts": {
+      "overview": "Prisma data-access layer for admin users and refresh tokens, including conditional refresh-token rotation and family revocation.",
+      "sections": []
+    },
+    "backend/src/modules/auth/auth.service.ts": {
+      "overview": "Core admin authentication service: login with lockout and timing equalization, refresh with token-reuse detection, logout, access-token authentication and CSRF validation.",
+      "sections": []
+    },
+    "backend/src/modules/auth/auth.tokens.ts": {
+      "overview": "Token primitives for admin auth: HS256 JWT access tokens via jose, opaque refresh tokens stored as SHA-256 digests, HMAC-bound double-submit CSRF tokens, and cookie names.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.image.ts": {
+      "overview": "Sharp-based image pipeline that re-encodes uploads to WebP with EXIF orientation applied, a 2400px long-edge cap, responsive variants and a blur placeholder.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.image.workers.ts": {
+      "overview": "Pure-TypeScript image processor for Cloudflare Workers that parses JPEG, PNG and WebP headers, enforces a pixel limit and strips metadata without a native decoder.",
+      "sections": []
+    },
+    "backend/src/modules/media/media.sniff.ts": {
+      "overview": "Magic-byte sniffer that identifies jpeg, png, webp and avif uploads, and holds the ImageProcessor result types shared by both image pipelines.",
+      "sections": []
+    },
+    "backend/src/plugins/db.ts": {
+      "overview": "Fastify plugin that decorates the app with the Prisma client and disconnects it on close when the app owns the client.",
+      "sections": []
+    },
+    "backend/src/plugins/request-id.ts": {
+      "overview": "Request-ID plugin that accepts a well-formed incoming x-request-id or generates a UUID, and echoes it on every response.",
+      "sections": []
+    },
+    "backend/src/plugins/security.ts": {
+      "overview": "Security plugin that registers helmet with a strict JSON-API policy, cross-origin resource policy and production HSTS, plus CORS limited to an origin allowlist.",
+      "sections": []
+    },
+    "backend/src/plugins/swagger.ts": {
+      "overview": "Plugin that generates OpenAPI 3.0.3 from the zod route schemas and mounts the Swagger UI at /docs, reporting the version from package.json.",
+      "sections": []
+    },
+    "backend/src/plugins/uploads.ts": {
+      "overview": "Plugin that serves LocalStorage files under /uploads with immutable one-year caching, dotfile denial and nosniff and CORP headers.",
+      "sections": []
+    },
+    "backend/src/test-utils/app.ts": {
+      "overview": "Test harness that builds the app with memory mailer and storage over a shared SQLite test database, truncates tables, freezes the clock and seeds test data.",
+      "sections": []
+    },
+    "backend/src/test-utils/auth.ts": {
+      "overview": "Test helpers that create admin users, sign in through the real login route, and build cookie and CSRF headers for authenticated requests.",
+      "sections": []
+    },
+    "backend/src/types/fastify.ts": {
+      "overview": "Fastify module augmentation declaring the app decorators (env, prisma, mailer, storage, clock, cache, processImage) and the AdminPrincipal request type.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/audit/page.tsx": {
+      "overview": "Route entry for the admin audit log page; sets the page metadata and renders the AuditView component inside the admin panel shell.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/careers/page.tsx": {
+      "overview": "Route entry for the admin careers page; sets the page metadata and renders the CareersView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/categories/page.tsx": {
+      "overview": "Route entry for the admin categories page; sets the page metadata and renders the CategoriesView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/content/page.tsx": {
+      "overview": "Route entry for the admin content page; sets the page metadata and renders the ContentView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/enquiries/page.tsx": {
+      "overview": "Route entry for the admin enquiries page; sets the page metadata and renders the EnquiriesView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/items/page.tsx": {
+      "overview": "Route entry for the admin items page; sets the page metadata and renders the ItemsView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/layout.tsx": {
+      "overview": "Layout for the authenticated admin panel routes that wraps every panel page in the AdminShell navigation and chrome.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/media/page.tsx": {
+      "overview": "Route entry for the admin media library page; sets the page metadata and renders the MediaView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/page.tsx": {
+      "overview": "Index route for the admin panel that sets the page metadata and renders the DashboardView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/settings/page.tsx": {
+      "overview": "Route entry for the admin settings page; sets the page metadata and renders the SettingsView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/(panel)/users/page.tsx": {
+      "overview": "Route entry for the admin users page; sets the page metadata and renders the UsersView component.",
+      "sections": []
+    },
+    "frontend/src/app/admin/layout.tsx": {
+      "overview": "Root layout for the admin area with noindex metadata and a skip-to-content link; it opts out of the public site chrome and wraps children in AdminProviders.",
+      "sections": []
+    },
+    "frontend/src/app/admin/login/page.tsx": {
+      "overview": "Admin sign-in page that shows the SK AURUM Admin branding and renders the LoginForm component on a plain paper background.",
+      "sections": []
+    },
+    "frontend/src/components/admin/AdminProviders.tsx": {
+      "overview": "Client-side provider wrapper for the admin that creates a TanStack QueryClient with a 15 second stale time, skips retries on 4xx API errors, and supplies the toast provider.",
+      "sections": []
+    },
+    "frontend/src/components/admin/AdminShell.tsx": {
+      "overview": "Main admin panel shell providing the sidebar navigation filtered by user role, a publish control with the last-published timestamp, and the logout flow.",
+      "sections": []
+    },
+    "frontend/src/components/admin/AuditView.tsx": {
+      "overview": "Owner-only view that pages through the audit log and shows when, who, action and entity for each recorded change.",
+      "sections": []
+    },
+    "frontend/src/components/admin/CareersView.tsx": {
+      "overview": "Admin careers manager that lists job openings and interest submissions and provides a form for creating and editing openings with client-side validation.",
+      "sections": []
+    },
+    "frontend/src/components/admin/CategoriesView.tsx": {
+      "overview": "Admin categories manager with drag-to-reorder list, optimistic updates, a create/edit form including SEO fields and icon picker, and a gallery manager per category.",
+      "sections": []
+    },
+    "frontend/src/components/admin/ContentEditor.tsx": {
+      "overview": "Structured editor for a single content block that renders list and step sub-editors, validates the draft, tracks dirty state and saves through the content mutation.",
+      "sections": []
+    },
+    "frontend/src/components/admin/ContentView.tsx": {
+      "overview": "Admin content screen that groups editable content blocks by section, reads the selected key from the URL, and guards against losing unsaved edits.",
+      "sections": []
+    },
+    "frontend/src/components/admin/DashboardView.tsx": {
+      "overview": "Admin dashboard showing the publish status, recent enquiries, summary counts and quick links to the other admin sections.",
+      "sections": []
+    },
+    "frontend/src/components/admin/EnquiriesView.tsx": {
+      "overview": "Admin enquiries manager with a list, a detail drawer for status changes, retry-email and delete-by-email actions, and filtering by status.",
+      "sections": []
+    },
+    "frontend/src/components/admin/EnquiryParts.tsx": {
+      "overview": "Shared enquiry presentation pieces: a status label map and a StatusBadge that highlights NEW enquiries in gold.",
+      "sections": []
+    },
+    "frontend/src/components/admin/GalleryManager.tsx": {
+      "overview": "Admin gallery panel for one category or item: uploads photos, reorders them via drag-and-drop (first photo becomes the cover), edits alt text and deletes media.",
+      "sections": []
+    },
+    "frontend/src/components/admin/ItemsView.tsx": {
+      "overview": "Admin page for managing product items: lists items with category filter, create/edit form, publish toggle, delete confirmation, drag reordering with optimistic state, and per-item gallery management.",
+      "sections": []
+    },
+    "frontend/src/components/admin/LoginForm.tsx": {
+      "overview": "Admin login form that posts credentials to the auth API, shows field and lockout errors, manages focus for accessibility, and redirects into the admin panel on success.",
+      "sections": []
+    },
+    "frontend/src/components/admin/MediaParts.tsx": {
+      "overview": "Reusable media building blocks for the admin: a drag-and-drop image uploader with client-side validation and a media card for editing alt text, previewing variants and deleting photos.",
+      "sections": []
+    },
+    "frontend/src/components/admin/MediaView.tsx": {
+      "overview": "Admin media library page that lists uploaded photos with category filtering and pagination, uploads to a chosen category or item, and reorders a gallery optimistically.",
+      "sections": []
+    },
+    "frontend/src/components/admin/OwnerOnly.tsx": {
+      "overview": "Guard component that renders its children only for the OWNER role, otherwise showing an 'Owner only' notice (the API also enforces this with 403).",
+      "sections": []
+    },
+    "frontend/src/components/admin/SettingsView.tsx": {
+      "overview": "Owner-facing site settings page with a validated form for contact email, phone, WhatsApp number, company suffix and social profile URLs.",
+      "sections": []
+    },
+    "frontend/src/components/admin/SortableList.tsx": {
+      "overview": "Generic accessible reorderable list supporting native HTML5 drag and drop plus keyboard-friendly up/down buttons, with live-region announcements of moves.",
+      "sections": []
+    },
+    "frontend/src/components/admin/UsersView.tsx": {
+      "overview": "Owner-only admin user management page listing editors, creating new users with email/password validation and deleting users (excluding oneself).",
+      "sections": []
+    },
+    "frontend/src/components/admin/user-context.ts": {
+      "overview": "React context holding the signed-in admin user and a useUser hook that reads it.",
+      "sections": []
+    },
+    "frontend/src/components/ui/Toast.tsx": {
+      "overview": "Toast notification system: a context provider that queues animated, auto-dismissing toasts (respecting reduced motion) and a useToast hook to trigger them.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/content-meta.ts": {
+      "overview": "Metadata for every editable site content key (labels, groups, kinds, length limits mirroring the backend) plus draft conversion, validation and comparison helpers for the content editor.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/format.ts": {
+      "overview": "Formats ISO timestamps into a localized date-time string for admin tables.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/image-prep.ts": {
+      "overview": "Browser-side image preparation before upload: applies EXIF rotation, scales the longest edge to 2400 px and re-encodes to WebP/JPEG, since the Workers API cannot resize images.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/media-validate.ts": {
+      "overview": "Client-side upload validation for admin images (allowed MIME types, max size, alt text length) and a human-readable byte formatter.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/reorder.ts": {
+      "overview": "Pure helper that moves an array element from one index to another, clamping the target index.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/types.ts": {
+      "overview": "TypeScript types for the admin API payloads: users and roles, pagination, content blocks, media, categories, items, enquiries, openings, interests, settings, audit entries and publish results.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/useOptimisticList.ts": {
+      "overview": "Hook that lets a server-fetched list be shown in a locally reordered state until the source data changes on refetch.",
+      "sections": []
+    },
+    "frontend/src/lib/admin/useUnsavedGuard.ts": {
+      "overview": "Hook that warns before losing unsaved edits, using the beforeunload prompt and intercepting in-app link clicks to show a confirm step.",
+      "sections": []
+    },
+    ".claude/agents/advisor.md": {
+      "overview": "Subagent definition for the advisor role (Opus) that plans SK AURUM work packages, writes specs for the code writer, reviews finished work against the client brief and DESIGN.md, and routes failures to the bug fixer.",
+      "sections": []
+    },
+    ".claude/agents/bug-fixer.md": {
+      "overview": "Subagent definition for a Haiku-based bug fixer that resolves one contained failure (failing test, type, lint or build error) in the SK AURUM monorepo with the smallest root-cause fix and no test weakening.",
+      "sections": []
+    },
+    ".claude/agents/code-writer.md": {
+      "overview": "Subagent definition for the Sonnet-based code writer that implements feature code from an advisor spec under strict TypeScript, token-only styling, no invented business facts, and reduced-motion rules.",
+      "sections": []
+    },
+    ".github/ISSUE_TEMPLATE/bug_report.md": {
+      "overview": "GitHub issue template for bug reports, pre-filling the title prefix 'fix:' and the bug label, with sections for what happened, expected behaviour, reproduction steps, environment, and logs.",
+      "sections": []
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "overview": "GitHub issue chooser configuration that disables blank issues, forcing contributors to pick one of the provided issue templates.",
+      "sections": []
+    },
+    ".github/ISSUE_TEMPLATE/feature_request.md": {
+      "overview": "GitHub issue template for feature requests, pre-filling the 'feat:' title prefix and the enhancement label, with sections for problem, proposed solution, alternatives, and context.",
+      "sections": []
+    },
+    ".prettierrc.json": {
+      "overview": "Prettier formatter configuration for the monorepo: double quotes, semicolons, 100-column print width and trailing commas everywhere.",
+      "sections": []
+    },
+    "AGENTS.md": {
+      "overview": "Guide for coding agents working in the SK AURUM repo, covering the frontend/backend layout, verification commands, non-negotiable rules (no invented business facts, no secrets, white-only design, no hard-coded domain) and Cloudflare hosting constraints.",
+      "sections": []
+    },
+    "CONTRIBUTING.md": {
+      "overview": "Contributor guide defining ground rules, branching table, Conventional Commits format, pull request checklist, code standards, agent roles and the security-reporting process.",
+      "sections": []
+    },
+    "SK_AURUM_CLAUDE_CODE_PROMPT.md": {
+      "overview": "Master build prompt for Claude Code describing the SK AURUM brand showcase: operating rules, approved copy, page list, product categories, design tokens and the home page motion choreography.",
+      "sections": []
+    },
+    "backend/.env.example": {
+      "overview": "Template of every environment variable the API reads (server, database, JWT and cookie settings, mail, R2/Cloudinary storage, revalidation, captcha), with development-safe example values and no real secrets.",
+      "sections": []
+    },
+    "backend/README.md": {
+      "overview": "API README covering local setup, the two runtimes (Node/Fastify and Cloudflare Worker with D1), the rule that D1 has no transactions, database migration steps, and the script reference table.",
+      "sections": []
+    },
+    "backend/openapi.json": {
+      "overview": "Generated OpenAPI 3.0.3 specification for the SK AURUM REST API, describing the public and admin /api/v1 endpoints such as health, content, categories, enquiries, auth, media, settings, publish and users.",
+      "sections": []
+    },
+    "backend/package.json": {
+      "overview": "Backend package manifest declaring the ESM Fastify/Prisma API package, its Node 22 engine requirement, and the scripts for dev, build, lint, test, database, Cloudflare Worker and OpenAPI/fallback tasks.",
+      "sections": []
+    },
+    "backend/tsconfig.build.json": {
+      "overview": "Build-only TypeScript configuration that extends the base backend tsconfig and limits emitted compilation to the source tree, excluding tests and other non-production files.",
+      "sections": []
+    },
+    "backend/tsconfig.json": {
+      "overview": "Base TypeScript compiler configuration for the backend in strict ESM mode, with its include list defining which sources are type-checked.",
+      "sections": []
+    },
+    "docs/ADMIN_GUIDE.md": {
+      "overview": "Owner-facing guide to the SK AURUM admin panel covering login, editing site copy, photo uploads and ordering, categories and items, enquiries, publishing, careers openings, settings, privacy deletion requests and lockout recovery.",
+      "sections": []
+    },
+    "docs/AGENT_HANDOFF.md": {
+      "overview": "Short handoff note for coding agents recording verified environment facts: roles, toolchain versions, local database setup, network notes and file ownership.",
+      "sections": []
+    },
+    "docs/API.md": {
+      "overview": "Full HTTP API reference for the SK AURUM Fastify backend, listing conventions (envelopes, error codes, auth, CSRF, rate limits, idempotency, CORS) and every public and admin endpoint with its request and response behaviour.",
+      "sections": []
+    },
+    "docs/API_CONTRACT.md": {
+      "overview": "Contract document defining the shared envelopes, types, content block keys, public and admin endpoint bodies, and fallback content agreed between the Next.js frontend and the Fastify backend.",
+      "sections": []
+    },
+    "docs/CLIENT_ASSETS_NEEDED.md": {
+      "overview": "Checklist of assets, content, decisions and placeholder items the client still has to supply before the SK AURUM site can be finalised.",
+      "sections": []
+    },
+    "docs/DESIGN_PRINCIPLES.md": {
+      "overview": "Records the design references studied for SK AURUM, what was adopted and how, where the brief overrides those references, and which patterns were deliberately rejected.",
+      "sections": []
+    },
+    "docs/PROJECT_STATUS.md": {
+      "overview": "Project status and resume notes: how work is run, the released v0.1.0 state on main, outstanding items waiting on others, and how to pick the project back up.",
+      "sections": []
+    },
+    "docs/ROADMAP.md": {
+      "overview": "Roadmap noting that e-commerce is out of scope today, outlining the reserved Phase 2 e-commerce work breakdown and migration path, and listing near-term items.",
+      "sections": []
+    },
+    "docs/SECURITY.md": {
+      "overview": "Security document for SK AURUM covering the threat model, authentication and CSRF design, rate limits, upload pipeline, CSP and headers, secrets handling, IP hashing and retention, dependency auditing, accepted risks and open gaps.",
+      "sections": []
+    },
+    "docs/TESTING.md": {
+      "overview": "Testing guide describing the strategy and commands for backend, frontend unit and component, Playwright end-to-end, accessibility, Lighthouse, static checks, post-deploy smoke and UAT/security tests, plus the CI job mapping.",
+      "sections": []
+    },
+    "docs/UAT_SECURITY_REPORT.md": {
+      "overview": "Report of acceptance and security testing run against production and a local copy, listing findings and fixes, observations, the scope tested, remaining manual checks and how to repeat the tests.",
+      "sections": []
+    },
+    "docs/agent-specs/README.md": {
+      "overview": "Index of the agent relaunch prompts in this folder, with a status table showing which work packages (B2, B3, D1, F2-F5) are done, in progress, or paused.",
+      "sections": []
+    },
+    "docs/agent-specs/B2-backend-features.md": {
+      "overview": "Backend Phase 6 brief defining public content/categories/careers/enquiries modules, Argon2id admin auth with cookie JWT and CSRF, admin CRUD and media pipeline, retention job, OpenAPI generation, and copy alignment for the fallback content.",
+      "sections": []
+    },
+    "docs/agent-specs/B3-vercel-backend.md": {
+      "overview": "Paused backend brief for running the Fastify API on Vercel, covering a serverless entrypoint, a cron-triggered retention route, Vercel Blob storage, upload size limits, serverless-safe mail delivery, and Neon database URLs.",
+      "sections": []
+    },
+    "docs/agent-specs/D1-docs.md": {
+      "overview": "Phase 9 brief for the project documentation set and deployment files, including README, architecture, API, deployment, security, testing, admin and roadmap docs, render.yaml, and a smoke-test script.",
+      "sections": []
+    },
+    "docs/agent-specs/F2-public-pages.md": {
+      "overview": "Phase 4 frontend brief for the public all-white SK AURUM site: animated components, the home, about, products, vision, founder, careers, contact and privacy pages, plus accessibility, SEO and Playwright quality requirements.",
+      "sections": []
+    },
+    "docs/agent-specs/F3-admin-ui.md": {
+      "overview": "Phase 7 frontend brief for the admin panel under a separate route group, a same-origin API rewrite for SameSite cookies, a typed fetch wrapper with CSRF handling, content, media, enquiry, careers and settings screens, and the revalidation route.",
+      "sections": []
+    },
+    "docs/agent-specs/F4-integration-hardening.md": {
+      "overview": "Phase 8 brief for integration and hardening: axe accessibility and SEO e2e specs, real-API integration tests, a Content-Security-Policy for the admin route, Lighthouse budgets, an OG image font fix, and the full CI pipeline.",
+      "sections": []
+    },
+    "docs/agent-specs/F5-hydration-and-docs.md": {
+      "overview": "Short brief to find and fix an intermittent React #418 hydration mismatch that appears on some cold production starts, plus factual follow-up edits to the security, testing and deployment docs.",
+      "sections": []
+    },
+    "frontend/.env.example": {
+      "overview": "Template of environment variables for the Next.js website: public site and API URLs, the revalidation secret, analytics provider selection, R2 media URL and dev-only origins. Only this example file is committed; real values stay out of git.",
+      "sections": []
+    },
+    "frontend/AGENTS.md": {
+      "overview": "Short agent-facing note for the frontend workspace that requires reading the bundled Next.js docs before writing code and records the Next.js CLI upgrade-reminder blocks that are regenerated by next dev and next build.",
+      "sections": []
+    },
+    "frontend/package.json": {
+      "overview": "Package manifest for the Next.js 16 frontend workspace, defining dev, build, lint, typecheck, Vitest, Playwright, Lighthouse and OpenNext Cloudflare scripts plus the React, Tailwind, GSAP and form/validation dependencies.",
+      "sections": []
+    },
+    "frontend/tsconfig.json": {
+      "overview": "TypeScript compiler configuration for the frontend in strict, no-emit mode with bundler module resolution, the Next.js TypeScript plugin and an @/* path alias mapped to src.",
+      "sections": []
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "overview": "GitHub pull request template with Summary, Type, Checklist and Screenshots sections that contributors fill in for every change.",
+      "sections": []
+    },
+    ".github/dependabot.yml": {
+      "overview": "Dependabot version-update configuration that schedules automated dependency update checks for the repository.",
+      "sections": []
+    },
+    ".husky/pre-commit": {
+      "overview": "Git pre-commit hook that runs lint-staged through pnpm so staged files are linted before each commit.",
+      "sections": []
+    },
+    ".nvmrc": {
+      "overview": "Pins the Node.js version to 22 for nvm and other version managers used in local development.",
+      "sections": []
+    },
+    ".prettierignore": {
+      "overview": "Lists paths Prettier must skip, such as lockfiles, build output, generated Prisma client code, migrations and the OpenAPI file.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/cookie.ts": {
+      "overview": "Lite stand-in for @fastify/cookie that adds cookie parsing, setCookie and clearCookie decorators using the Fastify hook API without eval.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/cors.ts": {
+      "overview": "Lite replacement for @fastify/cors that sets CORS headers per origin, answers preflight OPTIONS requests and rejects disallowed origins.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/helmet.ts": {
+      "overview": "Lite replacement for @fastify/helmet that adds security headers, including a serialized Content-Security-Policy built from directive objects.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/multipart.ts": {
+      "overview": "Lite replacement for @fastify/multipart that parses multipart/form-data bodies into fields and files with size limits, without native dependencies.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/noop.ts": {
+      "overview": "No-op plugin stub that stands in for @fastify/swagger-ui and @fastify/static in the lite build so they register without effect.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/rate-limit.ts": {
+      "overview": "Lite replacement for @fastify/rate-limit with an in-memory fixed-window store capped at 5000 keys, plus window-string parsing for route-level limits.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/sharp-stub.ts": {
+      "overview": "Stub for the native sharp image library that throws on use, since Cloudflare Workers run media processing through a different module.",
+      "sections": []
+    },
+    "backend/cloudflare/lite/swagger.ts": {
+      "overview": "Lite replacement for @fastify/swagger that collects route metadata into an OpenAPI-style document without the full swagger toolchain.",
+      "sections": []
+    },
+    "backend/cloudflare/tsconfig.json": {
+      "overview": "TypeScript configuration for the Cloudflare lite shims in strict, no-emit mode with Workers and Node type definitions.",
+      "sections": []
+    },
+    "backend/eslint.config.js": {
+      "overview": "ESLint flat configuration for the backend package that layers TypeScript-aware rules over the project source and tests.",
+      "sections": []
+    },
+    "backend/prisma.config.ts": {
+      "overview": "Prisma CLI configuration that points to prisma/schema.prisma, loads environment variables and sets the migration seed command.",
+      "sections": []
+    },
+    "backend/src/modules/README.md": {
+      "overview": "Architecture guide for backend feature modules describing the routes, service and repository layering, required file layout, and test conventions.",
+      "sections": []
+    },
+    "backend/src/test-utils/images.ts": {
+      "overview": "Test helpers that generate a PNG and a JPEG with EXIF metadata via sharp, used to exercise image upload and metadata handling.",
+      "sections": []
+    },
+    "backend/src/test-utils/multipart.ts": {
+      "overview": "Test helper that assembles multipart/form-data request bodies with random boundaries for fastify.inject calls.",
+      "sections": []
+    },
+    "backend/vitest.config.ts": {
+      "overview": "Vitest configuration for the backend test suite, defining test environment, coverage and file patterns.",
+      "sections": []
+    },
+    "backend/vitest.lite.config.ts": {
+      "overview": "Vitest configuration that reruns the backend suite against the Cloudflare lite shims by aliasing fastify and its plugins to files in cloudflare/lite.",
+      "sections": []
+    },
+    "frontend/eslint.config.mjs": {
+      "overview": "ESLint flat configuration for the Next.js frontend using the defineConfig helper and global ignore patterns for build output.",
+      "sections": []
+    },
+    "frontend/lighthouserc.js": {
+      "overview": "Lighthouse CI configuration that defines the URLs to audit, the headless Chrome launch flags and the performance and accessibility assertions.",
+      "sections": []
+    },
+    "frontend/next.config.ts": {
+      "overview": "Next.js configuration that sets image remote patterns, dev allowed origins, the same-origin admin API rewrite, and per-route security headers including separate Content-Security-Policies for public pages and the admin panel.",
+      "sections": []
+    },
+    "frontend/open-next.config.ts": {
+      "overview": "OpenNext adapter configuration that wires the Next.js incremental cache to R2, the tag cache to D1, and the revalidation queue to a Durable Object on Cloudflare Workers.",
+      "sections": []
+    },
+    "frontend/playwright.admin.config.ts": {
+      "overview": "Playwright configuration for the admin and integration end-to-end suites, starting a real backend on port 4000 and the production frontend on port 3000 with a shared revalidate secret.",
+      "sections": []
+    },
+    "frontend/playwright.config.ts": {
+      "overview": "Default Playwright configuration for the public end-to-end suite across Chromium, WebKit and a mobile profile, serving the built frontend with an API URL configured at build time.",
+      "sections": []
+    },
+    "frontend/playwright.uat.config.ts": {
+      "overview": "Playwright user-acceptance configuration that runs the read-only public suites and UAT specs against a deployed site and API, selected through environment variables.",
+      "sections": []
+    },
+    "frontend/postcss.config.mjs": {
+      "overview": "PostCSS configuration that registers the Tailwind CSS v4 PostCSS plugin for the frontend build.",
+      "sections": []
+    },
+    "frontend/public/brand/README.md": {
+      "overview": "Short note explaining that the brand logo and monogram SVGs are placeholders to be replaced by the client's final logo files, and which components reference them.",
+      "sections": []
+    },
+    "frontend/src/app/api/revalidate/route.ts": {
+      "overview": "Next.js route handler for POST /api/revalidate that authenticates the backend's publish call with a constant-time shared secret, validates an allow-listed tag array, and revalidates the matching cache tags and the root layout.",
+      "sections": []
+    },
+    "frontend/src/styles/globals.css": {
+      "overview": "Global Tailwind v4 stylesheet defining the SK AURUM design tokens (ink, gold and paper color scales) and base styles for the all-white brand design.",
+      "sections": []
+    },
+    "frontend/src/test/match-media.ts": {
+      "overview": "Test helper that installs a controllable window.matchMedia mock, letting tests flip media queries and notify listeners.",
+      "sections": []
+    },
+    "frontend/vitest.config.mts": {
+      "overview": "Vitest configuration enabling the React plugin, a jsdom environment, the @ path alias to src, and the shared setup file for frontend unit tests.",
+      "sections": []
+    },
+    "frontend/vitest.setup.ts": {
+      "overview": "Vitest setup file that registers jest-dom matchers, cleans up rendered components and browser storage after each test, and stubs ResizeObserver, IntersectionObserver and scrollTo for jsdom.",
+      "sections": []
+    },
+    "scripts/openapi-to-md.mjs": {
+      "overview": "Zero-dependency Node script that renders docs/API.md from backend/openapi.json, combining a hand-written overview with tag-grouped endpoint tables derived from the OpenAPI spec, with a --check mode for drift detection.",
+      "sections": []
+    },
+    "scripts/security-check.mjs": {
+      "overview": "Standalone live security probe that runs a suite of HTTP checks against a deployed site and API (headers, admin auth refusal, form validation, rate limiting, path and redirect hygiene) and exits non-zero on failure.",
+      "sections": []
+    },
+    "scripts/smoke.sh": {
+      "overview": "Read-only bash smoke test run after deployment that checks site pages, category routes and API health, and confirms the unauthenticated revalidate POST is rejected.",
+      "sections": []
+    }
+  }
+}

@@ -10,3 +10,4 @@ backend/openapi.json
 .open-next/
 .wrangler/
 frontend/.open-next/
+.ua/
