@@ -162,11 +162,15 @@ Worker's cron trigger.
 
 ## 5. Website (Worker)
 
-The site reads these at **build** time, so set them in the same terminal before deploying:
+The site reads these at **build** time, so set them in the same terminal before **every** website deploy (a new
+terminal window starts without them). For skaurum.com:
 
 ```bash
-export NEXT_PUBLIC_SITE_URL=https://sk-aurum-web.<subdomain>.workers.dev NEXT_PUBLIC_API_URL=https://sk-aurum-api.<subdomain>.workers.dev API_URL=https://sk-aurum-api.<subdomain>.workers.dev NEXT_PUBLIC_MEDIA_URL=https://pub-xxxx.r2.dev
+export NEXT_PUBLIC_SITE_URL=https://skaurum.com NEXT_PUBLIC_API_URL=https://api.skaurum.com API_URL=https://api.skaurum.com NEXT_PUBLIC_MEDIA_URL=https://media.skaurum.com
 ```
+
+`cf:deploy` checks them first and stops if any is missing or points at localhost. Without them the build links to
+`http://localhost:3000` and shows the bundled fallback text without photos.
 
 (PowerShell: set each with `$env:NAME='value'`.)
 
