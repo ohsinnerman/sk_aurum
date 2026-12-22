@@ -32,7 +32,10 @@ export function ValueCard({ title, index, icon: Icon, className }: ValueCardProp
           </span>
           <span className="eyebrow tabular">{String(index + 1).padStart(2, "0")}</span>
         </div>
-        <h3 className="font-display text-display-md text-ink-900">{title}</h3>
+        {/* Five cards share one row from lg up, so long words such as "transparency" need a smaller size there. */}
+        <h3 className="font-display text-display-md text-ink-900 break-words lg:text-[clamp(1.25rem,1.9vw,1.75rem)]">
+          {title}
+        </h3>
       </article>
     </FadeIn>
   );
