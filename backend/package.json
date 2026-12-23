@@ -53,7 +53,7 @@
     "@prisma/adapter-d1": "7.10.1",
     "@prisma/client": "7.10.1",
     "aws4fetch": "^1.0.20",
-    "better-sqlite3": "12.11.1",
+    "better-sqlite3": "13.2.0",
     "cookie": "^2.0.2",
     "fastify": "^5.12.10",
     "fastify-plugin": "^5.1.0",
