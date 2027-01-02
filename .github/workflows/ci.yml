@@ -56,7 +56,7 @@ jobs:
       - run: pnpm --filter backend test:coverage
       # Same suite against fastify-lite, the eval-free Fastify subset the API Worker is bundled with.
       - run: pnpm --filter backend test:lite
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage
@@ -116,7 +116,7 @@ jobs:
       - run: pnpm --filter frontend exec playwright install --with-deps chromium webkit
       # playwright.config.ts builds the site (API URL set, requests mocked in the tests), starts it and runs chromium, webkit and mobile.
       - run: pnpm --filter frontend test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -155,7 +155,7 @@ jobs:
       # playwright.admin.config.ts starts the real API (port 4000) and the production site (port 3000), then runs
       # admin.spec.ts and integration.spec.ts (the forms write real rows, checked in the SQLite file, then deleted).
       - run: pnpm --filter frontend test:e2e:admin
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-admin-report
@@ -181,7 +181,7 @@ jobs:
       # The runner's Google Chrome is used. `pnpm lhci` starts `next start`, audits 4 URLs 3 times each on the mobile
       # preset and asserts the budgets in frontend/lighthouserc.js.
       - run: pnpm --filter frontend lhci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lhci-report
